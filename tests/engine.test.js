@@ -18,6 +18,10 @@ function testMapAndVents() {
       assert(MapMod.VENT_MAP[tid].targets.includes(v.id), `Vent symmetry ${v.id} <-> ${tid}`);
     }
   }
+  for (const rm of MapMod.ROOMS) {
+    assert(!/[（(]/.test(rm.name), `Room name must not contain parenthetical furigana: ${rm.name}`);
+  }
+  assert(!/[（(]/.test(MapMod.getRoomName('corridor', false)), 'Corridor name must not contain parenthetical furigana');
   console.log('✓ Map 12x12 reachability & vent symmetry');
 }
 

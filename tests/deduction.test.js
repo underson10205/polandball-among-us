@@ -50,6 +50,7 @@ function testImpostorLiesContradictionAndLieLog() {
   placeInRoom(det, 'electrical', 15, 0);
   st.elapsedRoundSec = 10;
   Deduction.recordTickObservations(st, 10, 1.0);
+  st.worldTruth.vents.push({ playerId: imp.id, roomId: 'electrical', time: 9 });
 
   // Move everyone else far away so imp doesn't match other rooms
   for (const p of st.players) {
@@ -92,6 +93,7 @@ function testHumanQuickQuestionsAndHumanImpostorLie() {
   const human = st.players[0];
   human.role = 'impostor';
   const cpuCrew = st.players.find((p) => p.isCpu && p.role === 'crewmate');
+  cpuCrew.personality = 'detective';
   const cpuImp = st.players.find((p) => p.isCpu && p.role === 'impostor');
 
   placeInRoom(human, 'reactor', 0, 0);

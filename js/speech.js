@@ -62,6 +62,7 @@ window.PBAmongSpeech = (function () {
 
   function cleanText(text) {
     var s = String(text || '');
+    s = s.replace(/[（(][ぁ-んー・、]+[）)]/g, '');
     s = s.replace(/→/g, ' から ');
     s = s.replace(/[⚡💦📢〇✕△？❓👥📍🚨🕳️⏭️💫👻✨⭐🎤🗣️💬]/g, '');
     s = s.replace(/\s+/g, ' ').trim();

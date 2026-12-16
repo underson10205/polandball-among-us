@@ -162,10 +162,12 @@ async function saveShot(page, name) {
       const allFast = profs.length === 16 && profs.every(p => p.rate >= 1.35 && p.rate <= 1.75);
       const p1 = PBAmongSpeech.getProfile('japan');
       const p2 = PBAmongSpeech.getProfile('usa');
+      const cleaned = PBAmongSpeech.cleanText('武器庫（ぶきこ）で見た！') === '武器庫で見た！';
+      const noRoomParens = PBAmongMap.ROOMS.every(r => !/[（(]/.test(r.name));
       PBAmongSpeech.speakMessage({ senderId: 'p1', text: 'テスト発話→カフェテリア' }, 'japan', '日本');
-      return allFast && p1.pitch !== p2.pitch;
+      return allFast && p1.pitch !== p2.pitch && cleaned && noRoomParens;
     })()`);
-    if (!voiceCheck) throw new Error('Expected 16 fast 1.5x voice profiles with distinct pitches');
+    if (!voiceCheck) throw new Error('Expected 16 fast 1.5x voice profiles with distinct pitches and no furigana');
 
     // Advance twice via "みんなに聞く / つぎの人へ" so CPUs speak in turn & populate summary board
     await desk.ev("document.getElementById('btn-meet-next').click()");

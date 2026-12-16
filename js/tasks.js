@@ -68,7 +68,7 @@ window.PBAmongTasks = (function () {
     container.appendChild(wrap);
 
     if (taskId === 'wiring') {
-      titleEl.textContent = easy ? '🔌 おなじ いろを つなごう！' : '🔌 配線（はいせん）つなぎ — 同じ色をつなごう！';
+      titleEl.textContent = easy ? '🔌 おなじ いろを つなごう！' : '🔌 配線つなぎ — 同じ色をつなごう！';
       var colors = [
         { id: 'red', hex: '#ef4444', label: 'あか' },
         { id: 'blue', hex: '#3b82f6', label: 'あお' },
@@ -428,7 +428,7 @@ window.PBAmongTasks = (function () {
       body.appendChild(rBtn);
     } else if (taskId === 'sabotage_o2') {
       var code = String(1000 + Math.floor(Math.random() * 9000));
-      titleEl.textContent = easy ? '🫧 さんそ コードを いれよう！' : '🫧 O2（酸素）供給復旧';
+      titleEl.textContent = easy ? '🫧 さんそ コードを いれよう！' : '🫧 O2供給復旧';
       var codeBox = document.createElement('div');
       codeBox.className = 'o2-code-memo';
       codeBox.textContent = 'コード: ' + code;

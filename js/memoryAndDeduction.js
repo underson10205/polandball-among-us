@@ -648,8 +648,8 @@
           var tr = rName(state, together.roomId);
           return {
             text: easy
-              ? tr + ' で ' + pn + ' と すれちがった（いっしょだった）よ！'
-              : tr + ' で ' + pn + ' と一緒（またはすれ違い）だったよ！',
+              ? tr + ' で ' + pn + ' と すれちがったよ！'
+              : tr + ' で ' + pn + ' と一緒だったよ！',
             tag: 'alibi'
           };
         }
@@ -985,7 +985,7 @@
       }
     } else if (action.kind === 'claim_saw_vent' && action.targetId) {
       var wn = pName(state, action.targetId);
-      msgText = easy ? wn + ' が ベント／キルしたのを みた！！' : wn + ' がベントに入る（またはキルする）のを見た！！';
+      msgText = easy ? wn + ' が ベント／キルしたのを みた！！' : wn + ' がベントに入るかキルするのを見た！！';
       tag = 'witness';
       if (actor.role === 'impostor') {
         registerAlibiClaim(state, brain, actorId, MapMod.getNearestRoomId(actor.x, actor.y), null, true, 'frame_innocent', msgText, getActualLatestTruthText(state, actorId));

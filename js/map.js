@@ -17,7 +17,7 @@
     },
     {
       id: 'medbay',
-      name: '医務室（いむしつ）',
+      name: '医務室',
       kana: 'いむしつ',
       rect: { x: 560, y: 300, w: 250, h: 190 },
       floorColor: '#23424c',
@@ -35,7 +35,7 @@
     },
     {
       id: 'weapons',
-      name: '武器庫（ぶきこ）',
+      name: '武器庫',
       kana: 'ぶきこ',
       rect: { x: 1440, y: 80, w: 280, h: 240 },
       floorColor: '#2c3645',
@@ -62,7 +62,7 @@
     },
     {
       id: 'electrical',
-      name: '電気室（でんきしつ）',
+      name: '電気室',
       kana: 'でんきしつ',
       rect: { x: 640, y: 580, w: 220, h: 240 },
       floorColor: '#312e2b',
@@ -80,7 +80,7 @@
     },
     {
       id: 'o2',
-      name: 'O2（さんそしつ）',
+      name: 'O2',
       kana: 'さんそしつ',
       rect: { x: 1280, y: 390, w: 210, h: 180 },
       floorColor: '#213a4a',
@@ -351,7 +351,7 @@
   }
 
   function getRoomName(roomId, easyMode) {
-    if (roomId === 'corridor') return easyMode ? 'ろうか' : '廊下（ろうか）';
+    if (roomId === 'corridor') return easyMode ? 'ろうか' : '廊下';
     var r = ROOM_MAP[roomId];
     if (!r) return easyMode ? 'うちゅうせん' : '宇宙船内';
     return easyMode ? r.kana : r.name;
