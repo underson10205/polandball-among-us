@@ -491,7 +491,7 @@
 
   function estimateSpeechDurationSec(text) {
     var len = String(text || '').length;
-    return Math.max(3.6, Math.min(7.2, 1.8 + len * 0.14));
+    return Math.max(2.4, Math.min(4.8, 1.2 + len * 0.095));
   }
 
   function startMeeting(state, callerId, reason, body) {
@@ -536,6 +536,7 @@
       timer: state.settings.meetingDiscussSec,
       waitingForCaller: callerIsHuman,
       callerWaitTimer: callerIsHuman ? 12 : 0,
+      allCpusFinished: false,
       messages: [],
       votes: {},          // voterId -> targetId | 'skip'
       cpuVotesCast: false,
@@ -650,10 +651,8 @@
       state.events.push({ type: 'chat_msg', senderId: nextMsg.senderId });
       return true;
     }
-    // All CPUs finished talking -> shorten remaining discuss time
-    if (m.subPhase === 'discuss' && m.timer > 4) {
-      m.timer = 3;
-    }
+    // All CPUs finished talking -> mark finished but keep discuss timer intact for human Q&A
+    m.allCpusFinished = true;
     return false;
   }
 
@@ -863,9 +862,7 @@
             state.events.push({ type: 'chat_msg', senderId: cpuMsg.senderId });
           } else {
             brain.cpuSpeakCooldown = 2.0;
-            if (m.subPhase === 'discuss' && m.timer > 5) {
-              m.timer = 4;
-            }
+            m.allCpusFinished = true;
           }
         }
       }
@@ -875,8 +872,9 @@
         m.timer = state.settings.meetingVoteSec;
         state.events.push({ type: 'voting_started' });
       } else if (m.subPhase === 'voting') {
-        // Cast CPU votes once discussion has progressed a few seconds into voting
-        if (!m.cpuVotesCast && m.timer <= state.settings.meetingVoteSec - 3.5) {
+        // Cast CPU votes promptly after voting opens (works cleanly even for 10s-20s voting!)
+        var cpuVoteWait = Math.max(0, state.settings.meetingVoteSec - 2.0);
+        if (!m.cpuVotesCast && m.timer <= cpuVoteWait) {
           m.cpuVotesCast = true;
           for (var i = 0; i < state.players.length; i++) {
             var pl = state.players[i];
@@ -1050,6 +1048,7 @@
         timer: Math.max(0, Math.ceil(state.meeting.timer)),
         waitingForCaller: !!state.meeting.waitingForCaller,
         callerWaitTimer: Math.max(0, Math.ceil(state.meeting.callerWaitTimer || 0)),
+        allCpusFinished: !!state.meeting.allCpusFinished,
         currentSpeakerMsg: curSpeakerMsg,
         messages: state.meeting.messages,
         votes: state.meeting.subPhase === 'vote_result' ? state.meeting.votes : Object.keys(state.meeting.votes).reduce(function (acc, k) {

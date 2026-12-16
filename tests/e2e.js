@@ -91,7 +91,11 @@ async function saveShot(page, name) {
     await desk.ev("document.getElementById('set-difficulty').value = 'easy'");
     await desk.ev("document.getElementById('set-grace').value = '0'");
     await desk.ev("document.getElementById('set-human-role').value = 'crew_only'");
-    await desk.ev("document.getElementById('set-difficulty').dispatchEvent(new Event('change'))");
+    await desk.ev("document.getElementById('set-discuss').value = '90'");
+    await desk.ev("document.getElementById('set-vote').value = '15'");
+    await desk.ev("document.getElementById('set-discuss').dispatchEvent(new Event('change'))");
+    const timerSettingsOk = await desk.ev("PBAmongApp.getHostState().settings.meetingDiscussSec === 90 && PBAmongApp.getHostState().settings.meetingVoteSec === 15");
+    if (!timerSettingsOk) throw new Error('Discuss/vote lobby settings did not sync');
     await saveShot(desk, '01_lobby.png');
 
     // Start 10-player match
@@ -150,16 +154,18 @@ async function saveShot(page, name) {
     const meetActive = await desk.ev("document.getElementById('screen-meeting').classList.contains('active')");
     if (!meetActive) throw new Error('Meeting screen did not open');
 
-    // Verify caller-first spotlight prompt & distinct character voice profiles
+    // Verify caller-first spotlight prompt & 1.5x distinct voice profiles across all 16 countries
     const waitingCaller = await desk.ev("document.getElementById('meeting-spotlight').classList.contains('waiting-caller')");
     if (!waitingCaller) throw new Error('Expected waiting-caller spotlight when human opens meeting');
     const voiceCheck = await desk.ev(`(() => {
+      const profs = Object.values(PBAmongSpeech.VOICE_PROFILES);
+      const allFast = profs.length === 16 && profs.every(p => p.rate >= 1.35 && p.rate <= 1.75);
       const p1 = PBAmongSpeech.getProfile('japan');
       const p2 = PBAmongSpeech.getProfile('usa');
       PBAmongSpeech.speakMessage({ senderId: 'p1', text: 'テスト発話→カフェテリア' }, 'japan', '日本');
-      return p1.pitch !== p2.pitch;
+      return allFast && p1.pitch !== p2.pitch;
     })()`);
-    if (!voiceCheck) throw new Error('Expected distinct voice profiles per country');
+    if (!voiceCheck) throw new Error('Expected 16 fast 1.5x voice profiles with distinct pitches');
 
     // Advance twice via "みんなに聞く / つぎの人へ" so CPUs speak in turn & populate summary board
     await desk.ev("document.getElementById('btn-meet-next').click()");

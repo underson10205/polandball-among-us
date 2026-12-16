@@ -173,6 +173,9 @@ function testVentAndDoors() {
 }
 
 function testCallerFirstAndPacedMeeting() {
+  assert.strictEqual(Data.DEFAULT_SETTINGS.meetingDiscussSec, 120, 'Default discuss is 120s');
+  assert.strictEqual(Data.DEFAULT_SETTINGS.meetingVoteSec, 20, 'Default vote is 20s');
+
   const st = Engine.createLobbyState('パパ', 'japan');
   Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2 });
   st.phase = 'playing';
@@ -183,21 +186,28 @@ function testCallerFirstAndPacedMeeting() {
   p0.y = MapMod.EMERGENCY_BUTTON.y;
   assert.strictEqual(Engine.tryEmergency(st, p0.id), true);
   assert.strictEqual(st.meeting.waitingForCaller, true, 'Human caller waits first');
+  assert.strictEqual(st.meeting.timer, 120, 'Meeting starts at 120s');
 
   // Step 2s -> CPUs do NOT interrupt while waitingForCaller
   for (let i = 0; i < 20; i++) Engine.step(st, 0.1);
   assert.strictEqual(st.meeting.messages.length, 1, 'Only system message while waiting for human caller');
 
-  // Advance speaker manually -> ends waiting & speaks CPU
+  // Advance speaker manually -> ends waiting & speaks CPU at 1.5x cooldown (2.4-4.8s)
   assert.strictEqual(Engine.advanceMeetingSpeaker(st), true);
   assert.strictEqual(st.meeting.waitingForCaller, false);
   assert.strictEqual(st.meeting.messages.length, 2, 'First CPU spoke after advance');
-  assert(st.meetingBrain.cpuSpeakCooldown >= 3.5, 'CPU speech cooldown >= 3.5s so text does not flood');
+  assert(st.meetingBrain.cpuSpeakCooldown >= 2.4 && st.meetingBrain.cpuSpeakCooldown <= 4.8, 'CPU speech cooldown matches 1.5x voice speed');
 
-  // Skip straight to voting
+  // Exhaust all remaining CPU speakers -> timer must NOT be cut down to 4s
+  for (let s = 0; s < 20; s++) Engine.advanceMeetingSpeaker(st);
+  assert.strictEqual(st.meeting.allCpusFinished, true, 'allCpusFinished set when done');
+  assert(st.meeting.timer > 80, 'Discuss timer stays long for human Q&A');
+
+  // Skip straight to voting -> 20s vote window
   assert.strictEqual(Engine.startMeetingVotingNow(st), true);
   assert.strictEqual(st.meeting.subPhase, 'voting');
-  console.log('✓ Human caller-first wait, paced CPU cooldown & voting jump');
+  assert.strictEqual(st.meeting.timer, 20, 'Voting starts at 20s');
+  console.log('✓ Defaults (120s/20s), caller-first wait, 1.5x cooldown & non-cut timer');
 }
 
 testMapAndVents();

@@ -79,6 +79,21 @@
     return out;
   }
 
+  function hasRecentImpostorCrime(state, pid, windowSec) {
+    var w = windowSec || 35;
+    var minTime = (state.elapsedRoundSec || 0) - w;
+    if (!state.worldTruth) return false;
+    var kills = state.worldTruth.kills || [];
+    for (var k = kills.length - 1; k >= 0; k--) {
+      if (kills[k].killerId === pid && kills[k].time >= minTime) return true;
+    }
+    var vents = state.worldTruth.vents || [];
+    for (var v = vents.length - 1; v >= 0; v--) {
+      if (vents[v].playerId === pid && vents[v].time >= minTime) return true;
+    }
+    return false;
+  }
+
   function getActualLatestTruthText(state, pid) {
     var easy = isEasy(state);
     var p = getPlayerById(state, pid);
@@ -274,6 +289,7 @@
       alibiClaims: {},      // playerId -> { roomId, partnerId, claimedAt, witnessesFor:[], witnessesAgainst:[], isLie:boolean }
       contradictions: [],   // [{ suspectId, claimedRoom, seenRoom, witnessId }]
       contradictionCalloutCount: {}, // suspectId -> count (max 2 callouts per suspect)
+      publicAccused: {},    // suspectId -> true once actually accused in chat
       suspicion: suspicion,
       spokenBasic: {},      // playerId -> true (gave initial statement)
       reportedCrime: {},    // playerId -> true (reported kill/vent)
@@ -282,7 +298,7 @@
       pressedCount: {},     // playerId -> number of times questioned
       sweatingIds: {},      // playerId -> true (visual nervous tell)
       pendingReplies: [],   // [{ delayRemaining, responderId, askKind, askerId }]
-      cpuSpeakCooldown: 2.6,
+      cpuSpeakCooldown: 1.8,
       lastSpeakerId: null
     };
 
@@ -339,22 +355,30 @@
     checkClaimAgainstMemories(state, brain, speakerId, roomId, partnerId);
   }
 
+  function getRecallChance(obs, difficulty) {
+    if (difficulty === 'easy' && obs.personality === 'detective') return 1.0;
+    if (obs.personality === 'detective') return 0.85;
+    if (obs.personality === 'forgetful') return 0.30;
+    return 0.55;
+  }
+
   function checkClaimAgainstMemories(state, brain, suspectId, claimedRoom, partnerId) {
     var claim = brain.alibiClaims[suspectId];
     if (!claim) return;
+    var diff = (state.settings && state.settings.difficulty) || 'normal';
 
     for (var i = 0; i < state.players.length; i++) {
       var obs = state.players[i];
       if (!obs.alive || obs.id === suspectId) continue;
       var mem = ensurePlayerMemory(obs);
 
-      // Look for recent sightings of suspectId in the last 25s
+      // Look for recent sightings of suspectId in the last 14s
       var sawInOtherRoom = null;
       var sawInSameRoom = false;
       for (var s = mem.sightings.length - 1; s >= 0; s--) {
         var sg = mem.sightings[s];
         if (sg.targetId !== suspectId) continue;
-        if (((state.elapsedRoundSec || 0) - sg.time) > 28) continue;
+        if (((state.elapsedRoundSec || 0) - sg.time) > 14) continue;
         if (sg.roomId === claimedRoom) {
           sawInSameRoom = true;
           break;
@@ -366,20 +390,15 @@
       if (sawInSameRoom && claim.witnessesFor.indexOf(obs.id) === -1) {
         claim.witnessesFor.push(obs.id);
       } else if (!sawInSameRoom && sawInOtherRoom) {
-        // Check that suspect didn't legitimately visit BOTH rooms recently?
-        // Contradiction happens if suspect wasn't actually in claimedRoom OR obs didn't see them there
-        var actualRooms = getActualRecentRooms(state, suspectId, 28);
+        var actualRooms = getActualRecentRooms(state, suspectId, 14);
         var actuallyVisitedClaimed = actualRooms.indexOf(claimedRoom) !== -1;
-        if (!actuallyVisitedClaimed || obs.role === 'crewmate') {
-          // Only flag contradiction if obs saw them in a different room within 16s and they didn't mention moving
-          if (!actuallyVisitedClaimed) {
-            if (claim.witnessesAgainst.indexOf(obs.id) === -1) {
-              claim.witnessesAgainst.push(obs.id);
-            }
-            addContradiction(brain, suspectId, claimedRoom, sawInOtherRoom, obs.id);
-            if (obs.isCpu && obs.role === 'crewmate') {
-              brain.suspicion[obs.id][suspectId] += 3.0;
-            }
+        if (!actuallyVisitedClaimed && Math.random() <= getRecallChance(obs, diff)) {
+          if (claim.witnessesAgainst.indexOf(obs.id) === -1) {
+            claim.witnessesAgainst.push(obs.id);
+          }
+          addContradiction(brain, suspectId, claimedRoom, sawInOtherRoom, obs.id);
+          if (obs.isCpu && obs.role === 'crewmate') {
+            brain.suspicion[obs.id][suspectId] += 2.0;
           }
         }
       }
@@ -393,13 +412,13 @@
             break;
           }
         }
-        if (!together) {
+        if (!together && Math.random() <= getRecallChance(obs, diff)) {
           if (claim.witnessesAgainst.indexOf(obs.id) === -1) {
             claim.witnessesAgainst.push(obs.id);
           }
           addContradiction(brain, suspectId, claimedRoom, MapMod.getNearestRoomId(obs.x, obs.y), obs.id);
           if (obs.isCpu && obs.role === 'crewmate') {
-            brain.suspicion[obs.id][suspectId] += 3.5;
+            brain.suspicion[obs.id][suspectId] += 2.4;
           }
         }
       }
@@ -506,11 +525,12 @@
           brain.reportedCrime[cpu.id] = true;
           brain.spokenBasic[cpu.id] = true;
           brain.suspicion[cpu.id][crime.targetId] += 10;
-          // Broadcast suspicion boost to other crewmates
+          brain.publicAccused[crime.targetId] = true;
+          // Realistic persuasion when witness speaks out (not 100% blind hive-mind)
           for (var c = 0; c < state.players.length; c++) {
             var op = state.players[c];
             if (op.alive && op.role === 'crewmate' && op.id !== cpu.id) {
-              brain.suspicion[op.id][crime.targetId] += 4.5;
+              brain.suspicion[op.id][crime.targetId] += (op.personality === 'cautious' ? 1.8 : 2.3);
             }
           }
           var tn = pName(state, crime.targetId);
@@ -536,6 +556,14 @@
         if (flee && !brain.reportedCrime[cpu.id]) {
           brain.reportedCrime[cpu.id] = true;
           brain.spokenBasic[cpu.id] = true;
+          brain.suspicion[cpu.id][flee.targetId] += 2.2;
+          brain.publicAccused[flee.targetId] = true;
+          for (var fc = 0; fc < state.players.length; fc++) {
+            var fop = state.players[fc];
+            if (fop.alive && fop.role === 'crewmate' && fop.id !== cpu.id) {
+              brain.suspicion[fop.id][flee.targetId] += 0.9;
+            }
+          }
           var fn = pName(state, flee.targetId);
           var fr = rName(state, flee.roomId);
           return {
@@ -556,7 +584,15 @@
             if (contr.witnessId === cpu.id && !brain.calledOut[key] && cnt < 2) {
               brain.calledOut[key] = true;
               brain.contradictionCalloutCount[contr.suspectId] = cnt + 1;
-              brain.suspicion[cpu.id][contr.suspectId] += 3.0;
+              brain.publicAccused[contr.suspectId] = true;
+              brain.suspicion[cpu.id][contr.suspectId] += 2.4;
+              // Now that it's spoken aloud, other crewmates notice too
+              for (var oc = 0; oc < state.players.length; oc++) {
+                var ocp = state.players[oc];
+                if (ocp.alive && ocp.role === 'crewmate' && ocp.id !== cpu.id) {
+                  brain.suspicion[ocp.id][contr.suspectId] += (ocp.personality === 'detective' ? 1.3 : 0.95);
+                }
+              }
               var sn = pName(state, contr.suspectId);
               var cr = rName(state, contr.claimedRoom);
               var sr = rName(state, contr.seenRoom);
@@ -593,6 +629,17 @@
       var partnerId = together ? together.targetId : null;
       var myRoomName = rName(state, myLatest);
 
+      if (cpu.personality === 'forgetful' && !forcedAskKind && myPrev && myPrev !== myLatest && Math.random() < 0.25) {
+        var oldRoomName = rName(state, myPrev);
+        registerAlibiClaim(state, brain, cpu.id, myPrev, null, false);
+        return {
+          text: easy
+            ? 'うーん、たしか ' + oldRoomName + ' に いたと おもうんだけど… 自信ないな〜。'
+            : 'えーっと、たしか ' + oldRoomName + ' で作業してた…はず！たぶん！',
+          tag: 'alibi'
+        };
+      }
+
       registerAlibiClaim(state, brain, cpu.id, myLatest, partnerId, false);
 
       if (forcedAskKind === 'ask_with') {
@@ -614,7 +661,7 @@
         };
       }
 
-      if (cpu.personality === 'forgetful' && !forcedAskKind && Math.random() < 0.45) {
+      if (cpu.personality === 'forgetful' && !forcedAskKind && Math.random() < 0.35) {
         return {
           text: easy
             ? 'うーん、たしか ' + myRoomName + ' に いたと おもうんだけど… 自信ないな〜。'
@@ -638,7 +685,7 @@
       };
     }
 
-    // 2. IMPOSTOR CPU LOGIC (Lies strategically & records lieLog!)
+    // 2. IMPOSTOR CPU LOGIC (Blends in naturally when clean; lies strategically after crimes!)
     brain.spokenBasic[cpu.id] = true;
     var sweatPrefix = '';
     if ((diff === 'easy' && pressed >= 1) || pressed >= 2) {
@@ -650,6 +697,26 @@
     var fakeRoomLabel = rName(state, fakeRoom);
     var partner = getImpostorPartner(state, cpu);
     var crewOthers = getAliveOthers(state, cpu.id).filter(function (o) { return o.role !== 'impostor'; });
+    var recentCrime = hasRecentImpostorCrime(state, cpu.id, 35);
+    var alreadyAccused = !!(brain.publicAccused[cpu.id] || brain.contradictions.some(function (ct) { return ct.suspectId === cpu.id; }));
+
+    // Blend in honestly if no recent kill/vent and not accused yet!
+    if (!recentCrime && !alreadyAccused && forcedAskKind !== 'ask_with') {
+      var blendChance = diff === 'hard' ? 0.80 : (diff === 'normal' ? 0.65 : 0.20);
+      if (Math.random() < blendChance) {
+        var actualList = getActualRecentRooms(state, cpu.id, 14);
+        var realRoom = actualList[0] || MapMod.getNearestRoomId(cpu.x, cpu.y);
+        var realRoomLabel = rName(state, realRoom);
+        registerAlibiClaim(state, brain, cpu.id, realRoom, null, false);
+        return {
+          text: (easy
+            ? 'ぼくは ' + realRoomLabel + ' で タスクを やってたよ！'
+            : 'ぼくは ' + realRoomLabel + ' でタスクをこなしてたよ。') + (pressed ? '' : formatCountryFlavor(cpu, easy)),
+          tag: 'alibi',
+          sweating: !!brain.sweatingIds[cpu.id]
+        };
+      }
+    }
 
     if (forcedAskKind === 'ask_with') {
       // Lie about being alone or frame/fake partner
@@ -679,7 +746,7 @@
 
     // Standard turn statement by Impostor
     // If someone accused this impostor, deny!
-    if (brain.contradictions.some(function (ct) { return ct.suspectId === cpu.id; }) && Math.random() < 0.7) {
+    if (alreadyAccused && Math.random() < 0.72) {
       var denyMsg = sweatPrefix + (easy
         ? 'ち、ちがうよ！ みまちがい だってば！ ぼくは ' + fakeRoomLabel + ' に いたもん！'
         : 'いや、それは見間違いだよ！ ぼくは本当に ' + fakeRoomLabel + ' にいたんだ！');
@@ -688,7 +755,7 @@
     }
 
     // Cover partner or frame innocent occasionally
-    if (partner && diff !== 'easy' && Math.random() < 0.32 && !brain.vouched[cpu.id + ':' + partner.id]) {
+    if (partner && diff !== 'easy' && Math.random() < 0.30 && !brain.vouched[cpu.id + ':' + partner.id]) {
       brain.vouched[cpu.id + ':' + partner.id] = true;
       var pN = pName(state, partner.id);
       var covMsg = easy
@@ -698,13 +765,21 @@
       return { text: covMsg, tag: 'vouch', sweating: !!brain.sweatingIds[cpu.id] };
     }
 
-    if (crewOthers.length && Math.random() < 0.28) {
+    if (crewOthers.length && Math.random() < 0.35) {
       var targetCrew = pick(crewOthers);
       var tcName = pName(state, targetCrew.id);
       var fRoom = rName(state, pick(MapMod.ROOMS).id);
       var frameMsg = easy
         ? 'なんか ' + tcName + ' が ' + fRoom + ' のほうで うろうろしてて あやしかったよ！'
         : tcName + ' が ' + fRoom + ' 付近でキョロキョロしてたのが怪しいと思うな。';
+      // Mislead impressionable crewmate CPUs!
+      for (var fc2 = 0; fc2 < state.players.length; fc2++) {
+        var cPlayer = state.players[fc2];
+        if (cPlayer.isCpu && cPlayer.alive && cPlayer.role === 'crewmate' && cPlayer.id !== targetCrew.id) {
+          var boost = (cPlayer.personality === 'talkative' || cPlayer.personality === 'forgetful') ? 1.7 : 1.05;
+          brain.suspicion[cPlayer.id][targetCrew.id] += boost;
+        }
+      }
       registerAlibiClaim(state, brain, cpu.id, fakeRoom, null, true, 'frame_innocent', frameMsg, getActualLatestTruthText(state, cpu.id));
       return { text: frameMsg, tag: 'suspect', sweating: !!brain.sweatingIds[cpu.id] };
     }
@@ -973,21 +1048,34 @@
       return 'skip';
     }
 
-    // Crewmate voting behavior: evaluate suspicion scores
+    // Crewmate voting behavior: evaluate suspicion scores with human-like uncertainty
     var pConf = Data.PERSONALITIES[cpu.personality || 'cautious'];
-    var threshold = pConf ? pConf.voteThreshold : 2.6;
+    var threshold = pConf ? pConf.voteThreshold : 2.8;
     var bestTarget = null;
     var topScore = -Infinity;
 
     for (var t = 0; t < alive.length; t++) {
       var tgt = alive[t];
       var s = (brain.suspicion[cpuId] && brain.suspicion[cpuId][tgt.id]) || 0;
-      // Extra weight if contradiction exists against target
+
+      // Single-count contradiction bonus (no telepathic multiplication!)
+      var iWitnessedContr = false;
       for (var cc = 0; cc < brain.contradictions.length; cc++) {
-        if (brain.contradictions[cc].suspectId === tgt.id) {
-          s += 1.6;
+        var c = brain.contradictions[cc];
+        if (c.suspectId === tgt.id && c.witnessId === cpuId) {
+          iWitnessedContr = true;
+          break;
         }
       }
+      if (iWitnessedContr) {
+        s += 1.7;
+      } else if (brain.publicAccused && brain.publicAccused[tgt.id]) {
+        s += 1.2;
+      }
+
+      // Natural human hesitation/noise so CPUs can misread or split votes
+      s += (Math.random() - 0.45) * 1.4;
+
       if (s > topScore) {
         topScore = s;
         bestTarget = tgt;

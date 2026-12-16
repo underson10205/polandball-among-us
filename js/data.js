@@ -160,7 +160,7 @@
       kana: 'めいたんてい',
       contradictionChance: 0.92,
       speakPriority: 1.3,
-      voteThreshold: 2.2
+      voteThreshold: 2.6
     },
     cautious: {
       id: 'cautious',
@@ -168,7 +168,7 @@
       kana: 'しんちょう',
       contradictionChance: 0.72,
       speakPriority: 0.9,
-      voteThreshold: 3.1
+      voteThreshold: 3.5
     },
     forgetful: {
       id: 'forgetful',
@@ -176,7 +176,7 @@
       kana: 'うっかり',
       contradictionChance: 0.55,
       speakPriority: 0.85,
-      voteThreshold: 2.7
+      voteThreshold: 2.8
     },
     talkative: {
       id: 'talkative',
@@ -184,7 +184,7 @@
       kana: 'おしゃべり',
       contradictionChance: 0.75,
       speakPriority: 1.4,
-      voteThreshold: 1.9
+      voteThreshold: 2.2
     }
   };
 
@@ -196,8 +196,8 @@
     difficulty: 'normal', // 'easy' | 'normal' | 'hard'
     gracePeriodSec: 25,
     killCooldownSec: 22,
-    meetingDiscussSec: 50,
-    meetingVoteSec: 65,
+    meetingDiscussSec: 120,
+    meetingVoteSec: 20,
     tasksPerCrew: 5,
     easyJapanese: false,
     humanRoleMode: 'random', // 'random' | 'crew_only'

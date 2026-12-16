@@ -145,8 +145,75 @@ function testCpuCallerSpeaksFirst() {
   console.log('✓ CPU caller always speaks first with opening reason');
 }
 
+function testNonSniperCleanRoundBalance() {
+  let nonImpostorOrSkipMeetings = 0;
+  const RUNS = 20;
+
+  for (let run = 0; run < RUNS; run++) {
+    const st = Engine.createLobbyState('パパ', 'japan');
+    Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2, difficulty: 'normal', humanRoleMode: 'crew_only' });
+    st.phase = 'playing';
+
+    // Simulate everyone standing/walking cleanly in cafeteria & medbay (NO crimes!)
+    for (let i = 0; i < st.players.length; i++) {
+      placeInRoom(st.players[i], i % 2 === 0 ? 'cafeteria' : 'medbay', (i % 3) * 15, 0);
+    }
+    st.elapsedRoundSec = 6;
+    Deduction.recordTickObservations(st, 6, 1.0);
+
+    st.meetingCount = 1;
+    const caller = st.players[1];
+    const brain = Deduction.createMeetingBrain(st, { callerId: caller.id, reason: 'emergency' });
+    st.meetingBrain = brain;
+    brain.callerMustSpeakFirst = false;
+
+    for (let k = 0; k < 12; k++) {
+      const msg = Deduction.generateNextCpuMessage(st, brain);
+      if (!msg) break;
+    }
+
+    const tally = { skip: 0 };
+    for (const p of st.players) {
+      if (!p.isCpu) continue;
+      const v = Deduction.decideCpuVote(st, brain, p.id);
+      tally[v] = (tally[v] || 0) + 1;
+    }
+
+    // Find top vote getter (or tie/skip)
+    let topId = 'skip';
+    let topCnt = -1;
+    let tie = false;
+    for (const [k, cnt] of Object.entries(tally)) {
+      if (cnt > topCnt) { topCnt = cnt; topId = k; tie = false; }
+      else if (cnt === topCnt) { tie = true; }
+    }
+    const topPlayer = st.playersById[topId];
+    if (tie || topId === 'skip' || (topPlayer && topPlayer.role !== 'impostor')) {
+      nonImpostorOrSkipMeetings++;
+    }
+  }
+
+  // Must NOT be 100% sniper accuracy on impostors in clean rounds!
+  assert(nonImpostorOrSkipMeetings >= 8, `Expected realistic misses/skips in clean rounds, got ${nonImpostorOrSkipMeetings}/${RUNS}`);
+
+  // Meanwhile, a direct eyewitness of kill/vent still votes the culprit!
+  const st2 = Engine.createLobbyState('パパ', 'japan');
+  Engine.startMatch(st2, { totalPlayers: 10, impostorCount: 2, difficulty: 'normal' });
+  st2.phase = 'playing';
+  const witness = st2.players.find((p) => p.isCpu && p.role === 'crewmate');
+  const killer = st2.players.find((p) => p.role === 'impostor');
+  placeInRoom(witness, 'electrical', 0, 0);
+  placeInRoom(killer, 'electrical', 20, 0);
+  Deduction.recordImmediateWitnessEvent(st2, 'kill', killer.id, 'electrical', 10);
+  const b2 = Deduction.createMeetingBrain(st2, { callerId: witness.id, reason: 'emergency' });
+  assert.strictEqual(Deduction.decideCpuVote(st2, b2, witness.id), killer.id, 'Direct kill eyewitness votes culprit');
+
+  console.log(`✓ Non-sniper clean round balance (${nonImpostorOrSkipMeetings}/${RUNS} skip/miss) & direct witness accuracy`);
+}
+
 testCrewHonestyAndVisualTaskWitness();
 testImpostorLiesContradictionAndLieLog();
 testHumanQuickQuestionsAndHumanImpostorLie();
 testCpuCallerSpeaksFirst();
+testNonSniperCleanRoundBalance();
 console.log('ALL DEDUCTION TESTS PASSED!');

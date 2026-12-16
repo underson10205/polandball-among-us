@@ -434,14 +434,18 @@ window.PBAmongUI = (function () {
     }
 
     if (nextBtn) {
-      nextBtn.disabled = m.subPhase !== 'discuss';
-      nextBtn.textContent = m.waitingForCaller ? '⏭️ みんなに聞く' : '⏭️ つぎの人へ';
+      nextBtn.disabled = m.subPhase !== 'discuss' || !!m.allCpusFinished;
+      nextBtn.textContent = m.waitingForCaller
+        ? '⏭️ みんなに聞く'
+        : (m.allCpusFinished ? '✅ 全員発言済' : '⏭️ つぎの人へ');
       nextBtn.onclick = function () {
         if (handlers.onNextSpeaker) handlers.onNextSpeaker();
       };
     }
     if (voteNowBtn) {
       voteNowBtn.disabled = m.subPhase !== 'discuss';
+      voteNowBtn.textContent = (m.allCpusFinished && m.subPhase === 'discuss') ? '🗳️ 話し合い終了→投票へ' : '🗳️ 投票へ';
+      voteNowBtn.className = (m.allCpusFinished && m.subPhase === 'discuss') ? 'btn sm warning' : 'btn sm primary';
       voteNowBtn.onclick = function () {
         if (handlers.onStartVoting) handlers.onStartVoting();
       };
@@ -607,6 +611,7 @@ window.PBAmongUI = (function () {
       m.number,
       m.subPhase,
       m.waitingForCaller ? 1 : 0,
+      m.allCpusFinished ? 1 : 0,
       m.messages.length,
       voteCount,
       claimCount,

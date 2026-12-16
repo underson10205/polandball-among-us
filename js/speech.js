@@ -3,22 +3,22 @@ window.PBAmongSpeech = (function () {
   'use strict';
 
   var VOICE_PROFILES = {
-    poland: { pitch: 1.32, rate: 1.06, voiceSlot: 0 },
-    japan: { pitch: 1.12, rate: 1.02, voiceSlot: 1 },
-    usa: { pitch: 0.78, rate: 1.10, voiceSlot: 2 },
-    uk: { pitch: 0.88, rate: 0.94, voiceSlot: 3 },
-    france: { pitch: 1.24, rate: 0.98, voiceSlot: 4 },
-    germany: { pitch: 0.72, rate: 1.04, voiceSlot: 5 },
-    italy: { pitch: 1.20, rate: 1.14, voiceSlot: 6 },
-    sweden: { pitch: 1.02, rate: 0.98, voiceSlot: 7 },
-    spain: { pitch: 1.16, rate: 1.12, voiceSlot: 0 },
-    brazil_ball: { pitch: 1.38, rate: 1.13, voiceSlot: 1 },
-    swiss_ball: { pitch: 0.96, rate: 0.95, voiceSlot: 2 },
-    korea_ball: { pitch: 1.28, rate: 1.15, voiceSlot: 3 },
-    greece_ball: { pitch: 0.82, rate: 0.92, voiceSlot: 4 },
-    turkey_ball: { pitch: 0.68, rate: 1.02, voiceSlot: 5 },
-    argentina_ball: { pitch: 1.08, rate: 1.10, voiceSlot: 6 },
-    portugal: { pitch: 1.44, rate: 1.04, voiceSlot: 7 }
+    poland: { pitch: 1.32, rate: 1.56, voiceSlot: 0 },
+    japan: { pitch: 1.12, rate: 1.50, voiceSlot: 1 },
+    usa: { pitch: 0.78, rate: 1.62, voiceSlot: 2 },
+    uk: { pitch: 0.88, rate: 1.40, voiceSlot: 3 },
+    france: { pitch: 1.24, rate: 1.46, voiceSlot: 4 },
+    germany: { pitch: 0.72, rate: 1.54, voiceSlot: 5 },
+    italy: { pitch: 1.20, rate: 1.68, voiceSlot: 6 },
+    sweden: { pitch: 1.02, rate: 1.45, voiceSlot: 7 },
+    spain: { pitch: 1.16, rate: 1.64, voiceSlot: 0 },
+    brazil_ball: { pitch: 1.38, rate: 1.66, voiceSlot: 1 },
+    swiss_ball: { pitch: 0.96, rate: 1.42, voiceSlot: 2 },
+    korea_ball: { pitch: 1.28, rate: 1.70, voiceSlot: 3 },
+    greece_ball: { pitch: 0.82, rate: 1.38, voiceSlot: 4 },
+    turkey_ball: { pitch: 0.68, rate: 1.52, voiceSlot: 5 },
+    argentina_ball: { pitch: 1.08, rate: 1.62, voiceSlot: 6 },
+    portugal: { pitch: 1.44, rate: 1.54, voiceSlot: 7 }
   };
 
   var enabled = true;
@@ -57,7 +57,7 @@ window.PBAmongSpeech = (function () {
   }
 
   function getProfile(countryId) {
-    return VOICE_PROFILES[countryId] || { pitch: 1.0, rate: 1.04, voiceSlot: 0 };
+    return VOICE_PROFILES[countryId] || { pitch: 1.0, rate: 1.52, voiceSlot: 0 };
   }
 
   function cleanText(text) {
@@ -101,7 +101,7 @@ window.PBAmongSpeech = (function () {
 
     var isSystem = msg.senderId === 'system';
     var fullText = isSystem ? body : ((speakerName ? (speakerName + '。') : '') + body);
-    var prof = isSystem ? { pitch: 1.0, rate: 1.06, voiceSlot: 0 } : getProfile(countryId);
+    var prof = isSystem ? { pitch: 1.0, rate: 1.50, voiceSlot: 0 } : getProfile(countryId);
 
     stop();
     speakTimer = setTimeout(function () {

@@ -53,6 +53,8 @@ window.PBAmongApp = (function () {
       humanRoleMode: document.getElementById('set-human-role').value,
       gracePeriodSec: Number(document.getElementById('set-grace').value),
       tasksPerCrew: Number(document.getElementById('set-tasks').value),
+      meetingDiscussSec: Number(document.getElementById('set-discuss').value),
+      meetingVoteSec: Number(document.getElementById('set-vote').value),
       easyJapanese: document.getElementById('set-easy-jp').checked,
       confirmEjects: document.getElementById('set-confirm-eject').checked
     });
@@ -65,12 +67,14 @@ window.PBAmongApp = (function () {
     document.getElementById('set-human-role').value = settings.humanRoleMode;
     document.getElementById('set-grace').value = String(settings.gracePeriodSec);
     document.getElementById('set-tasks').value = String(settings.tasksPerCrew);
+    document.getElementById('set-discuss').value = String(settings.meetingDiscussSec);
+    document.getElementById('set-vote').value = String(settings.meetingVoteSec);
     document.getElementById('set-easy-jp').checked = !!settings.easyJapanese;
     document.getElementById('set-confirm-eject').checked = !!settings.confirmEjects;
   }
 
   function setSettingsDisabled(disabled) {
-    var ids = ['set-difficulty', 'set-impostors', 'set-human-role', 'set-grace', 'set-tasks', 'set-easy-jp', 'set-confirm-eject', 'btn-start-match'];
+    var ids = ['set-difficulty', 'set-impostors', 'set-human-role', 'set-grace', 'set-tasks', 'set-discuss', 'set-vote', 'set-easy-jp', 'set-confirm-eject', 'btn-start-match'];
     for (var i = 0; i < ids.length; i++) {
       var el = document.getElementById(ids[i]);
       if (el) el.disabled = !!disabled;
@@ -763,7 +767,7 @@ window.PBAmongApp = (function () {
     };
 
     // Host settings change sync
-    var setIds = ['set-difficulty', 'set-impostors', 'set-human-role', 'set-grace', 'set-tasks', 'set-easy-jp', 'set-confirm-eject'];
+    var setIds = ['set-difficulty', 'set-impostors', 'set-human-role', 'set-grace', 'set-tasks', 'set-discuss', 'set-vote', 'set-easy-jp', 'set-confirm-eject'];
     setIds.forEach(function (id) {
       document.getElementById(id).onchange = function () {
         if (!hostState) return;
