@@ -1,0 +1,593 @@
+// Lightweight Canvas2D World, Minimap, Security Cams, Admin Map, and Visual Alibi Map Renderer
+// Designed for smooth 60fps even on older iPads (DPR capped at 1.5, cached static map & Polandball sprites, zero shadowBlur)
+window.PBAmongRenderer = (function () {
+  'use strict';
+
+  var Data = window.PBAmongData;
+  var MapMod = window.PBAmongMap;
+
+  var staticMapCanvas = null;
+  var staticMapEasyMode = null;
+
+  function buildStaticMap(easyMode) {
+    if (staticMapCanvas && staticMapEasyMode === !!easyMode) {
+      return staticMapCanvas;
+    }
+    var cv = document.createElement('canvas');
+    cv.width = MapMod.WORLD_W;
+    cv.height = MapMod.WORLD_H;
+    var ctx = cv.getContext('2d');
+
+    // Deep space background with crisp stars
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, MapMod.WORLD_W, MapMod.WORLD_H);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    for (var s = 0; s < 140; s++) {
+      var sx = ((s * 317 + 73) % (MapMod.WORLD_W - 20)) + 10;
+      var sy = ((s * 193 + 41) % (MapMod.WORLD_H - 20)) + 10;
+      var sz = (s % 4 === 0) ? 2.4 : 1.4;
+      ctx.fillRect(sx, sy, sz, sz);
+    }
+
+    // Outer metallic hull wall border for corridors & rooms
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 10;
+    var i;
+    for (i = 0; i < MapMod.CORRIDORS.length; i++) {
+      var c = MapMod.CORRIDORS[i];
+      ctx.strokeRect(c.x, c.y, c.w, c.h);
+    }
+    for (i = 0; i < MapMod.ROOMS.length; i++) {
+      var rm = MapMod.ROOMS[i].rect;
+      ctx.strokeRect(rm.x, rm.y, rm.w, rm.h);
+    }
+
+    // Fill corridors
+    for (i = 0; i < MapMod.CORRIDORS.length; i++) {
+      var cr = MapMod.CORRIDORS[i];
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(cr.x, cr.y, cr.w, cr.h);
+      // Subtle floor stripe
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.fillRect(cr.x + 8, cr.y + 8, cr.w - 16, cr.h - 16);
+    }
+
+    // Fill rooms
+    for (i = 0; i < MapMod.ROOMS.length; i++) {
+      var room = MapMod.ROOMS[i];
+      var rect = room.rect;
+      ctx.fillStyle = room.floorColor;
+      ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+
+      // Subtle floor tile grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      for (var gx = rect.x + 40; gx < rect.x + rect.w; gx += 40) {
+        ctx.beginPath();
+        ctx.moveTo(gx, rect.y);
+        ctx.lineTo(gx, rect.y + rect.h);
+        ctx.stroke();
+      }
+      for (var gy = rect.y + 40; gy < rect.y + rect.h; gy += 40) {
+        ctx.beginPath();
+        ctx.moveTo(rect.x, gy);
+        ctx.lineTo(rect.x + rect.w, gy);
+        ctx.stroke();
+      }
+
+      // Room accent strip
+      ctx.fillStyle = room.accentColor;
+      ctx.globalAlpha = 0.28;
+      ctx.fillRect(rect.x, rect.y, rect.w, 8);
+      ctx.globalAlpha = 1;
+    }
+
+    // Cafeteria Emergency Table
+    var eb = MapMod.EMERGENCY_BUTTON;
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.arc(eb.x, eb.y, 44, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(eb.x, eb.y, 17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fecaca';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Medbay Scanner Pad
+    ctx.fillStyle = '#064e3b';
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(645, 420, 28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Security Monitor Console & Admin Map Table
+    ctx.fillStyle = '#0c4a6e';
+    ctx.fillRect(MapMod.SECURITY_CAM_CONSOLE.x - 24, MapMod.SECURITY_CAM_CONSOLE.y - 16, 48, 32);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(MapMod.SECURITY_CAM_CONSOLE.x - 24, MapMod.SECURITY_CAM_CONSOLE.y - 16, 48, 32);
+
+    ctx.fillStyle = '#14532d';
+    ctx.fillRect(MapMod.ADMIN_CONSOLE.x - 32, MapMod.ADMIN_CONSOLE.y - 20, 64, 40);
+    ctx.strokeStyle = '#4ade80';
+    ctx.strokeRect(MapMod.ADMIN_CONSOLE.x - 32, MapMod.ADMIN_CONSOLE.y - 20, 64, 40);
+
+    // Vents
+    for (i = 0; i < MapMod.VENTS.length; i++) {
+      var v = MapMod.VENTS[i];
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(v.x - 18, v.y - 12, 36, 24);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(v.x - 18, v.y - 12, 36, 24);
+      ctx.fillStyle = '#0f172a';
+      for (var sl = -11; sl <= 11; sl += 7) {
+        ctx.fillRect(v.x + sl - 2, v.y - 8, 4, 16);
+      }
+    }
+
+    // Room Labels
+    ctx.font = '800 18px "M PLUS Rounded 1c", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    for (i = 0; i < MapMod.ROOMS.length; i++) {
+      var r = MapMod.ROOMS[i];
+      var lbl = MapMod.getRoomName(r.id, easyMode);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.fillRect(r.center.x - 90, r.rect.y + 12, 180, 26);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(lbl, r.center.x, r.rect.y + 31);
+    }
+
+    staticMapCanvas = cv;
+    staticMapEasyMode = !!easyMode;
+    return cv;
+  }
+
+  function renderWorld(canvas, snapshot, myId, myRole, timeSec) {
+    if (!canvas || !snapshot) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var rect = canvas.getBoundingClientRect();
+    var cssW = Math.max(300, Math.round(rect.width || window.innerWidth));
+    var cssH = Math.max(220, Math.round(rect.height || window.innerHeight));
+    var targetW = Math.round(cssW * dpr);
+    var targetH = Math.round(cssH * dpr);
+
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+
+    var ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    var easy = !!(snapshot.settings && snapshot.settings.easyJapanese);
+    var mapImg = buildStaticMap(easy);
+
+    var me = null;
+    var i;
+    for (i = 0; i < snapshot.players.length; i++) {
+      if (snapshot.players[i].id === myId) {
+        me = snapshot.players[i];
+        break;
+      }
+    }
+    if (!me) me = snapshot.players[0] || { x: 1110, y: 210, alive: true };
+
+    var zoom = cssW < 520 ? 0.84 : 1.0;
+    var viewW = cssW / zoom;
+    var viewH = cssH / zoom;
+    var camX = me.x - viewW / 2;
+    var camY = me.y - viewH / 2;
+    camX = Math.max(0, Math.min(MapMod.WORLD_W - viewW, camX));
+    camY = Math.max(0, Math.min(MapMod.WORLD_H - viewH, camY));
+
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    ctx.save();
+    ctx.scale(zoom, zoom);
+    ctx.translate(-camX, -camY);
+
+    // Draw pre-rendered static map
+    ctx.drawImage(mapImg, 0, 0);
+
+    // Closed sabotage doors
+    if (snapshot.sabotage && snapshot.sabotage.doors) {
+      var doors = snapshot.sabotage.doors;
+      for (i = 0; i < MapMod.CORRIDORS.length; i++) {
+        var cor = MapMod.CORRIDORS[i];
+        if (cor.doorRoomId && doors[cor.doorRoomId]) {
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.72)';
+          ctx.fillRect(cor.x + 2, cor.y + 2, cor.w - 4, cor.h - 4);
+          ctx.strokeStyle = '#fca5a5';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(cor.x + 4, cor.y + 4, cor.w - 8, cor.h - 8);
+        }
+      }
+    }
+
+    // Highlight my remaining tasks & active sabotage spots
+    if (me.tasks && myRole !== 'impostor') {
+      for (i = 0; i < me.tasks.length; i++) {
+        if (me.tasks[i].done) continue;
+        for (var s = 0; s < MapMod.TASK_SPOTS.length; s++) {
+          var sp = MapMod.TASK_SPOTS[s];
+          if (sp.id === me.tasks[i].spotId) {
+            var pulse = 18 + Math.sin(timeSec * 5) * 4;
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, pulse, 0, Math.PI * 2);
+            ctx.stroke();
+            break;
+          }
+        }
+      }
+    }
+
+    if (snapshot.sabotage && snapshot.sabotage.active) {
+      for (i = 0; i < MapMod.SABOTAGE_FIX_SPOTS.length; i++) {
+        var fsp = MapMod.SABOTAGE_FIX_SPOTS[i];
+        if (fsp.sabotageId === snapshot.sabotage.active) {
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(fsp.x, fsp.y, 24 + Math.sin(timeSec * 8) * 6, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Draw Fainted Bodies (Comical X X eyes + spinning stars!)
+    var lightsOut = snapshot.sabotage && snapshot.sabotage.active === 'lights';
+    var myVision = (!me.alive || myRole === 'impostor') ? 540 : (lightsOut ? 175 : 335);
+
+    if (snapshot.bodies) {
+      for (i = 0; i < snapshot.bodies.length; i++) {
+        var body = snapshot.bodies[i];
+        if (me.alive && Math.hypot(body.x - me.x, body.y - me.y) > myVision + 40) continue;
+
+        ctx.save();
+        ctx.translate(body.x, body.y + 4);
+        ctx.rotate(0.45);
+        window.PBRenderer.drawBall(ctx, 0, 0, 17, body.countryId, {
+          mood: 'dead',
+          time: timeSec,
+          moving: false,
+          cached: true
+        });
+        ctx.restore();
+
+        // Spinning dizzy stars above fainted Polandball
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        for (var st = 0; st < 2; st++) {
+          var ang = timeSec * 4 + st * Math.PI;
+          ctx.fillText('⭐', body.x + Math.cos(ang) * 16, body.y - 18 + Math.sin(ang) * 5);
+        }
+      }
+    }
+
+    // Draw Players sorted by Y for nice overlap
+    var drawList = snapshot.players.slice().sort(function (a, b) { return a.y - b.y; });
+    for (i = 0; i < drawList.length; i++) {
+      var p = drawList[i];
+      if (!p.alive && me.alive) continue; // Living players cannot see ghosts
+      if (p.inVent && p.id !== myId && myRole !== 'impostor' && me.alive) continue;
+
+      var dist = Math.hypot(p.x - me.x, p.y - me.y);
+      if (me.alive && p.id !== myId && dist > myVision + 25) continue;
+
+      // Visual task ring (Medscan / Asteroids proof!)
+      if (p.activeVisualTask && p.alive) {
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y + 4, 25 + Math.sin(timeSec * 8) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      var isImpShown = (!me.alive || myRole === 'impostor' || snapshot.phase === 'gameover') && (p.role === 'impostor');
+      var dispName = Data.getCountryName(p.countryId, easy) + (p.isCpu ? '' : '★');
+      var lblColor = isImpShown ? '#f87171' : (p.id === myId ? '#fde047' : '#ffffff');
+
+      if (p.inVent) {
+        ctx.globalAlpha = 0.45;
+      }
+
+      window.PBRenderer.drawBall(ctx, p.x, p.y, MapMod.PLAYER_RADIUS, p.countryId, {
+        mood: !p.alive ? 'dead' : (p.moving ? 'normal' : 'normal'),
+        lookX: p.lookX || 0,
+        lookY: p.lookY || 0,
+        time: timeSec,
+        moving: !!p.moving,
+        ghost: !p.alive,
+        cached: true,
+        label: dispName,
+        labelColor: lblColor
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+
+    // Lightweight Vision Vignette (only when alive)
+    if (me.alive) {
+      var screenMeX = (me.x - camX) * zoom;
+      var screenMeY = (me.y - camY) * zoom;
+      var rInner = Math.max(40, myVision * zoom * 0.58);
+      var rOuter = Math.max(80, myVision * zoom * 1.05);
+      var grad = ctx.createRadialGradient(screenMeX, screenMeY, rInner, screenMeX, screenMeY, rOuter);
+      grad.addColorStop(0, 'rgba(6, 10, 20, 0)');
+      grad.addColorStop(0.75, lightsOut ? 'rgba(6, 10, 20, 0.85)' : 'rgba(6, 10, 20, 0.48)');
+      grad.addColorStop(1, lightsOut ? 'rgba(6, 10, 20, 0.96)' : 'rgba(6, 10, 20, 0.84)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cssW, cssH);
+    }
+
+    // Subtle Red Alert Pulse during urgent sabotage
+    if (snapshot.sabotage && (snapshot.sabotage.active === 'reactor' || snapshot.sabotage.active === 'o2')) {
+      var alpha = 0.14 + Math.abs(Math.sin(timeSec * 4)) * 0.16;
+      ctx.fillStyle = 'rgba(239, 68, 68, ' + alpha.toFixed(2) + ')';
+      ctx.fillRect(0, 0, cssW, cssH);
+    }
+
+    // Task / Sabotage guide arrows around edge of screen
+    var guides = [];
+    if (snapshot.sabotage && snapshot.sabotage.active) {
+      for (i = 0; i < MapMod.SABOTAGE_FIX_SPOTS.length; i++) {
+        if (MapMod.SABOTAGE_FIX_SPOTS[i].sabotageId === snapshot.sabotage.active) {
+          guides.push({ x: MapMod.SABOTAGE_FIX_SPOTS[i].x, y: MapMod.SABOTAGE_FIX_SPOTS[i].y, color: '#ef4444' });
+        }
+      }
+    } else if (me.tasks && myRole !== 'impostor') {
+      for (i = 0; i < me.tasks.length; i++) {
+        if (me.tasks[i].done) continue;
+        for (var j = 0; j < MapMod.TASK_SPOTS.length; j++) {
+          if (MapMod.TASK_SPOTS[j].id === me.tasks[i].spotId) {
+            guides.push({ x: MapMod.TASK_SPOTS[j].x, y: MapMod.TASK_SPOTS[j].y, color: '#facc15' });
+            break;
+          }
+        }
+      }
+    }
+
+    for (i = 0; i < guides.length; i++) {
+      var g = guides[i];
+      var gx = (g.x - camX) * zoom;
+      var gy = (g.y - camY) * zoom;
+      if (gx >= 24 && gx <= cssW - 24 && gy >= 24 && gy <= cssH - 24) continue;
+      var ang = Math.atan2(gy - cssH / 2, gx - cssW / 2);
+      var ax = cssW / 2 + Math.cos(ang) * (cssW * 0.40);
+      var ay = cssH / 2 + Math.sin(ang) * (cssH * 0.36);
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(ang);
+      ctx.fillStyle = g.color;
+      ctx.beginPath();
+      ctx.moveTo(12, 0);
+      ctx.lineTo(-8, -7);
+      ctx.lineTo(-4, 0);
+      ctx.lineTo(-8, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function renderAdminMap(canvas, snapshot, easyMode) {
+    if (!canvas || !snapshot) return;
+    var w = canvas.width;
+    var h = canvas.height;
+    var ctx = canvas.getContext('2d');
+    var sx = w / MapMod.WORLD_W;
+    var sy = h / MapMod.WORLD_H;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(buildStaticMap(easyMode), 0, 0, w, h);
+
+    // Count alive players inside each room
+    var counts = {};
+    var i;
+    for (i = 0; i < snapshot.players.length; i++) {
+      var p = snapshot.players[i];
+      if (!p.alive || p.inVent) continue;
+      var rid = MapMod.getRoomAt(p.x, p.y);
+      if (rid !== 'corridor') {
+        counts[rid] = (counts[rid] || 0) + 1;
+      }
+    }
+
+    for (i = 0; i < MapMod.ROOMS.length; i++) {
+      var r = MapMod.ROOMS[i];
+      var cnt = counts[r.id] || 0;
+      if (!cnt) continue;
+      var rx = r.center.x * sx;
+      var ry = r.center.y * sy;
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(rx, ry, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#052e16';
+      ctx.font = '900 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(cnt), rx, ry);
+    }
+  }
+
+  function renderSecurityCameras(canvas, snapshot, timeSec) {
+    if (!canvas || !snapshot) return;
+    var w = canvas.width;
+    var h = canvas.height;
+    var ctx = canvas.getContext('2d');
+    var mapImg = buildStaticMap(!!(snapshot.settings && snapshot.settings.easyJapanese));
+    var halfW = w / 2;
+    var halfH = h / 2;
+
+    ctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < MapMod.CAMERAS.length; i++) {
+      var cam = MapMod.CAMERAS[i];
+      var dx = (i % 2) * halfW;
+      var dy = Math.floor(i / 2) * halfH;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(dx + 2, dy + 2, halfW - 4, halfH - 4);
+      ctx.clip();
+
+      var srcW = 360;
+      var srcH = 240;
+      var srcX = Math.max(0, Math.min(MapMod.WORLD_W - srcW, cam.x - srcW / 2));
+      var srcY = Math.max(0, Math.min(MapMod.WORLD_H - srcH, cam.y - srcH / 2));
+      ctx.drawImage(mapImg, srcX, srcY, srcW, srcH, dx, dy, halfW, halfH);
+
+      var scaleX = halfW / srcW;
+      var scaleY = halfH / srcH;
+
+      // Draw players in camera feed
+      for (var p = 0; p < snapshot.players.length; p++) {
+        var pl = snapshot.players[p];
+        if (!pl.alive || pl.inVent) continue;
+        if (pl.x >= srcX && pl.x <= srcX + srcW && pl.y >= srcY && pl.y <= srcY + srcH) {
+          var px = dx + (pl.x - srcX) * scaleX;
+          var py = dy + (pl.y - srcY) * scaleY;
+          window.PBRenderer.drawBall(ctx, px, py, 11, pl.countryId, {
+            time: timeSec,
+            moving: !!pl.moving,
+            cached: true
+          });
+        }
+      }
+
+      // Camera header overlay
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(dx + 6, dy + 6, 130, 20);
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(dx + 16, dy + 16, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 11px sans-serif';
+      ctx.fillText(cam.name, dx + 26, dy + 20);
+      ctx.restore();
+    }
+  }
+
+  function renderAlibiMap(canvas, snapshot, easyMode) {
+    if (!canvas || !snapshot) return;
+    var w = canvas.width;
+    var h = canvas.height;
+    var ctx = canvas.getContext('2d');
+    var sx = w / MapMod.WORLD_W;
+    var sy = h / MapMod.WORLD_H;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(buildStaticMap(easyMode), 0, 0, w, h);
+
+    var m = snapshot.meeting;
+    if (!m) return;
+
+    var pMap = {};
+    var i;
+    for (i = 0; i < snapshot.players.length; i++) {
+      pMap[snapshot.players[i].id] = snapshot.players[i];
+    }
+
+    // Group claimed players by room
+    var byRoom = {};
+    var claims = m.alibiClaims || {};
+    for (var pid in claims) {
+      if (!Object.prototype.hasOwnProperty.call(claims, pid)) continue;
+      var cl = claims[pid];
+      if (!cl || !cl.roomId) continue;
+      if (!byRoom[cl.roomId]) byRoom[cl.roomId] = [];
+      byRoom[cl.roomId].push(pid);
+    }
+
+    // Highlight body location if body report
+    if (m.bodyRoomId && MapMod.ROOM_MAP[m.bodyRoomId]) {
+      var br = MapMod.ROOM_MAP[m.bodyRoomId];
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(br.rect.x * sx, br.rect.y * sy, br.rect.w * sx, br.rect.h * sy);
+      ctx.font = '700 14px sans-serif';
+      ctx.fillStyle = '#fecaca';
+      ctx.fillText('💫げんば', br.center.x * sx - 24, (br.rect.y + 48) * sy);
+    }
+
+    // Draw claimed faces inside claimed rooms
+    for (var rid in byRoom) {
+      if (!Object.prototype.hasOwnProperty.call(byRoom, rid)) continue;
+      var room = MapMod.ROOM_MAP[rid];
+      if (!room) continue;
+      var list = byRoom[rid];
+      for (i = 0; i < list.length; i++) {
+        var pl = pMap[list[i]];
+        if (!pl) continue;
+        var offsetX = (i - (list.length - 1) / 2) * 28;
+        var cx = room.center.x * sx + offsetX;
+        var cy = (room.center.y + 18) * sy;
+        window.PBRenderer.drawBall(ctx, cx, cy, 12, pl.countryId, {
+          cached: true,
+          ghost: !pl.alive
+        });
+      }
+    }
+
+    // Draw red dashed contradiction arrows (deduplicated per room pair)
+    var contradictions = m.contradictions || [];
+    var drawnPairs = {};
+    for (i = 0; i < contradictions.length; i++) {
+      var ct = contradictions[i];
+      var pairKey = ct.claimedRoom + '->' + ct.seenRoom;
+      if (drawnPairs[pairKey]) continue;
+      drawnPairs[pairKey] = true;
+
+      var rFrom = MapMod.ROOM_MAP[ct.claimedRoom];
+      var rTo = MapMod.ROOM_MAP[ct.seenRoom];
+      if (!rFrom || !rTo) continue;
+
+      ctx.save();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(rFrom.center.x * sx, rFrom.center.y * sy);
+      ctx.lineTo(rTo.center.x * sx, rTo.center.y * sy);
+      ctx.stroke();
+      ctx.restore();
+
+      var midX = ((rFrom.center.x + rTo.center.x) / 2) * sx;
+      var midY = ((rFrom.center.y + rTo.center.y) / 2) * sy;
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(midX - 24, midY - 10, 48, 20);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('⚡むじゅん', midX, midY);
+    }
+  }
+
+  return {
+    renderWorld: renderWorld,
+    renderAdminMap: renderAdminMap,
+    renderSecurityCameras: renderSecurityCameras,
+    renderAlibiMap: renderAlibiMap
+  };
+})();

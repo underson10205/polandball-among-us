@@ -1,0 +1,314 @@
+// Comprehensive Headless Chrome CDP E2E Test
+// Covers: Desktop 1280x800 full game flow, Mobile 390x844 layout & overflow check,
+// Visual Alibi Map, One-tap CPU questions, Lie Reveal screen, and 2-Tab Multiplayer Sync.
+const { spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const SHOT_DIR = '/tmp/pbamong_shots';
+fs.mkdirSync(SHOT_DIR, { recursive: true });
+
+async function createCdpSession(port, width, height) {
+  const res = await fetch(`http://localhost:${port}/json/new?about:blank`, { method: 'PUT' }).catch(async () => {
+    const list = await (await fetch(`http://localhost:${port}/json`)).json();
+    return { json: async () => list.find((t) => t.type === 'page') };
+  });
+  const target = await res.json();
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((r) => { ws.onopen = r; });
+  let id = 0;
+  const pending = {};
+  const errors = [];
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.id && pending[msg.id]) pending[msg.id](msg.result || msg.error);
+    if (msg.method === 'Runtime.exceptionThrown') {
+      errors.push('RuntimeException: ' + (msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text));
+    }
+    if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') {
+      errors.push('ConsoleError: ' + msg.params.entry.text + (msg.params.entry.url ? (' (' + msg.params.entry.url + ')') : ''));
+    }
+  };
+  const send = (method, params = {}) => new Promise((r) => {
+    const i = ++id;
+    pending[i] = r;
+    ws.send(JSON.stringify({ id: i, method, params }));
+  });
+  const ev = async (expr) => {
+    const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) {
+      errors.push('EvalException: ' + JSON.stringify(r.exceptionDetails));
+    }
+    return r.result && r.result.value;
+  };
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Log.enable');
+  await send('Emulation.setDeviceMetricsOverride', {
+    width,
+    height,
+    deviceScaleFactor: 1,
+    mobile: width < 600
+  });
+  return { ws, send, ev, errors };
+}
+
+async function saveShot(page, name) {
+  const shot = await page.send('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(path.join(SHOT_DIR, name), Buffer.from(shot.data, 'base64'));
+}
+
+(async () => {
+  const srv = spawn('python3', ['-m', 'http.server', '8789'], {
+    cwd: path.resolve(__dirname, '..'),
+    stdio: 'ignore'
+  });
+  const chrome = spawn('google-chrome', [
+    '--headless=new',
+    '--no-sandbox',
+    '--disable-gpu',
+    '--remote-debugging-port=9345',
+    '--window-size=1280,800',
+    'about:blank'
+  ], { stdio: 'ignore' });
+
+  try {
+    await sleep(2200);
+
+    // ==================== 1. DESKTOP E2E FLOW ====================
+    const desk = await createCdpSession(9345, 1280, 800);
+    await desk.send('Page.navigate', { url: 'http://localhost:8789/index.html' });
+    await sleep(1200);
+
+    // Solo lobby & country check
+    await desk.ev("document.getElementById('btn-mode-solo').click()");
+    await sleep(400);
+    const countryCount = await desk.ev("document.querySelectorAll('#country-picker .country-tile').length");
+    if (countryCount !== 16) throw new Error('Expected 16 country tiles, got ' + countryCount);
+
+    await desk.ev("document.querySelector('[data-country-id=\"japan\"]').click()");
+    await desk.ev("document.getElementById('set-difficulty').value = 'easy'");
+    await desk.ev("document.getElementById('set-grace').value = '0'");
+    await desk.ev("document.getElementById('set-human-role').value = 'crew_only'");
+    await desk.ev("document.getElementById('set-difficulty').dispatchEvent(new Event('change'))");
+    await saveShot(desk, '01_lobby.png');
+
+    // Start 10-player match
+    await desk.ev("document.getElementById('btn-start-match').click()");
+    await sleep(600);
+    const revActive = await desk.ev("document.getElementById('screen-reveal').classList.contains('active')");
+    if (!revActive) throw new Error('Expected reveal screen active');
+
+    // Wait for gameplay phase
+    await sleep(3500);
+    const playActive = await desk.ev("document.getElementById('screen-play').classList.contains('active')");
+    if (!playActive) throw new Error('Expected gameplay screen active');
+    await saveShot(desk, '02_play_desktop.png');
+
+    // Open HUD task drawer and map modal
+    await desk.ev("document.getElementById('btn-hud-tasks').click()");
+    const taskCount = await desk.ev("document.querySelectorAll('#hud-task-list li').length");
+    if (taskCount < 3) throw new Error('Expected assigned tasks in drawer');
+    await desk.ev("document.getElementById('btn-hud-map').click()");
+    await sleep(250);
+    const modalVisible = await desk.ev("!document.getElementById('modal-overlay').classList.contains('hidden')");
+    if (!modalVisible) throw new Error('Map modal failed to open');
+    await desk.ev("document.querySelector('#modal-card button').click()");
+    await sleep(150);
+
+    // Move to an assigned task spot, open task mini-game modal, capture screenshot & close
+    await desk.ev(`(() => {
+      const st = PBAmongApp.getHostState();
+      const p0 = st.players[0];
+      const tk = p0.tasks.find(t => !t.done);
+      const sp = PBAmongMap.TASK_SPOTS.find(s => s.id === tk.spotId);
+      p0.x = sp.x;
+      p0.y = sp.y;
+    })()`);
+    await sleep(200);
+    await desk.ev("document.getElementById('btn-act-use').click()");
+    await sleep(250);
+    const taskPanelVisible = await desk.ev("!!document.querySelector('#modal-card .task-panel')");
+    if (!taskPanelVisible) throw new Error('Task mini-game modal failed to open');
+    await saveShot(desk, '08_task_modal.png');
+    await desk.ev("document.querySelector('#modal-card .task-close-btn').click()");
+    await sleep(150);
+
+    // Move near Emergency button & call emergency meeting via button!
+    await desk.ev(`(() => {
+      const st = PBAmongApp.getHostState();
+      st.emergencyCooldown = 0;
+      const p0 = st.players[0];
+      p0.x = PBAmongMap.EMERGENCY_BUTTON.x;
+      p0.y = PBAmongMap.EMERGENCY_BUTTON.y + 20;
+    })()`);
+    await sleep(200);
+    await desk.ev("document.getElementById('btn-act-use').click()");
+    await sleep(300);
+
+    const meetActive = await desk.ev("document.getElementById('screen-meeting').classList.contains('active')");
+    if (!meetActive) throw new Error('Meeting screen did not open');
+
+    // Wait for CPUs to talk & alibi map to populate
+    await sleep(3600);
+    const msgCountBefore = await desk.ev("document.querySelectorAll('#meeting-chat-log .chat-item').length");
+    if (msgCountBefore < 2) throw new Error('Expected CPU testimonies in chat, got ' + msgCountBefore);
+
+    // Click stamp button on p1 & press one-tap question "Where were you?"
+    await desk.ev("document.querySelector('[data-stamp-player=\"p1\"]').click()");
+    const stampText = await desk.ev("document.querySelector('[data-stamp-player=\"p1\"]').textContent");
+    if (stampText !== '〇シロ') throw new Error('Stamp button did not cycle to 〇シロ, got ' + stampText);
+
+    await desk.ev("document.getElementById('btn-q-ask-where').click()");
+    await sleep(1500);
+    const msgCountAfter = await desk.ev("document.querySelectorAll('#meeting-chat-log .chat-item').length");
+    if (msgCountAfter <= msgCountBefore) throw new Error('One-tap question + CPU reply did not appear');
+    await saveShot(desk, '03_meeting_desktop.png');
+
+    // Wait/transition to voting, cast skip vote, verify gameover lie reveal
+    await desk.ev(`(() => {
+      const st = PBAmongApp.getHostState();
+      st.meeting.subPhase = 'voting';
+      st.meeting.timer = 20;
+      // Inject an impostor lie in case match finishes early in E2E
+      if (!st.lieLog.length) {
+        const imp = st.players.find(p => p.role === 'impostor');
+        st.lieLog.push({ meetingNo: 1, speakerId: imp.id, claimedText: 'ぼくは カフェテリアに いたよ！', claimedRoom: 'cafeteria', lieType: 'fake_alibi', truthText: '本当は 電気室付近を移動していた！' });
+      }
+    })()`);
+    await sleep(250);
+    await desk.ev("document.getElementById('btn-vote-skip').click()");
+    await sleep(400);
+
+    // Complete remaining crew tasks to reach gameover cleanly & check lie-reveal screen
+    await desk.ev(`(() => {
+      const st = PBAmongApp.getHostState();
+      st.players.forEach(p => { if (p.role === 'crewmate') p.tasks.forEach(t => { t.done = true; }); });
+      PBAmongEngine.checkVictory(st);
+    })()`);
+    await sleep(450);
+    const goActive = await desk.ev("document.getElementById('screen-gameover').classList.contains('active')");
+    if (!goActive) throw new Error('Gameover screen not active');
+    const lieCards = await desk.ev("document.querySelectorAll('#lie-reveal-list .lie-card').length");
+    if (lieCards < 1) throw new Error('Expected lie-reveal cards on gameover screen');
+    await saveShot(desk, '04_gameover_desktop.png');
+    console.log('✓ Desktop E2E flow passed');
+
+    // ==================== 2. MOBILE PORTRAIT (390x844) LAYOUT CHECK ====================
+    const mob = await createCdpSession(9345, 390, 844);
+    await mob.send('Page.navigate', { url: 'http://localhost:8789/index.html' });
+    await sleep(1000);
+    await mob.ev("document.getElementById('btn-mode-solo').click()");
+    await sleep(300);
+    await mob.ev("document.getElementById('set-easy-jp').checked = true");
+    await mob.ev("document.getElementById('set-grace').value = '0'");
+    await mob.ev("document.getElementById('btn-start-match').click()");
+    await sleep(3900);
+    const mobOverflowPlay = await mob.ev("document.documentElement.scrollWidth > window.innerWidth + 2");
+    if (mobOverflowPlay) throw new Error('Horizontal overflow detected on mobile gameplay');
+    await saveShot(mob, '05_play_mobile.png');
+
+    // Trigger meeting on mobile & check tabs + alibi map tab
+    await mob.ev(`(() => {
+      const st = PBAmongApp.getHostState();
+      st.emergencyCooldown = 0;
+      st.players[0].x = PBAmongMap.EMERGENCY_BUTTON.x;
+      st.players[0].y = PBAmongMap.EMERGENCY_BUTTON.y + 15;
+      PBAmongEngine.tryEmergency(st, 'p0');
+    })()`);
+    await sleep(2200);
+    const mobOverflowMeet = await mob.ev("document.documentElement.scrollWidth > window.innerWidth + 2");
+    if (mobOverflowMeet) throw new Error('Horizontal overflow detected on mobile meeting');
+    await saveShot(mob, '06_meeting_mobile.png');
+    await mob.ev("document.getElementById('tab-meet-map').click()");
+    await sleep(250);
+    await saveShot(mob, '07_meeting_mobile_map.png');
+    console.log('✓ Mobile portrait 390x844 layout & overflow check passed');
+
+    // ==================== 3. 2-TAB MULTIPLAYER E2E (BroadcastChannel) ====================
+    const hostTab = await createCdpSession(9345, 1024, 768);
+    await hostTab.send('Page.navigate', { url: 'http://localhost:8789/index.html' });
+    await sleep(900);
+    await hostTab.ev("document.getElementById('input-player-name').value = 'パパホスト'");
+    await hostTab.ev("document.getElementById('btn-mode-host').click()");
+    await sleep(1000);
+    const roomCode = await hostTab.ev("document.getElementById('display-room-code').textContent.trim()");
+    if (!roomCode || roomCode === '----') throw new Error('Host failed to allocate room code');
+
+    const guestTab = await createCdpSession(9345, 1024, 768);
+    await guestTab.send('Page.navigate', { url: `http://localhost:8789/index.html?room=${roomCode}` });
+    await sleep(900);
+    await guestTab.ev("document.getElementById('input-player-name').value = 'こどもゲスト'");
+    await guestTab.ev("document.getElementById('btn-mode-join').click()");
+    await sleep(900);
+
+    const hostHumans = await hostTab.ev("PBAmongApp.getHostState().humans.length");
+    if (hostHumans !== 2) throw new Error('Expected 2 humans in host lobby, got ' + hostHumans);
+
+    await hostTab.ev("document.getElementById('btn-start-match').click()");
+    let guestPlaying = false;
+    for (let w = 0; w < 28; w++) {
+      await sleep(250);
+      guestPlaying = await guestTab.ev("document.getElementById('screen-play').classList.contains('active')");
+      if (guestPlaying) break;
+    }
+    if (!guestPlaying) throw new Error('Guest did not transition to gameplay screen');
+
+    // Verify guest does not receive secret roles of other players
+    const guestLeakedRole = await guestTab.ev(`(() => {
+      const snap = PBAmongApp.getSnapshot();
+      const myId = PBAmongApp.getMyPlayerId();
+      return snap.players.some(p => p.id !== myId && p.role !== undefined);
+    })()`);
+    if (guestLeakedRole) throw new Error('Guest received secret role of another player!');
+
+    // Guest calls meeting -> synced to host -> guest sends quick chat -> synced to host!
+    await hostTab.ev(`(() => {
+      const st = PBAmongApp.getHostState();
+      st.emergencyCooldown = 0;
+      st.sabotage.active = null;
+      const g = st.players.find(p => p.peerPid === 1);
+      g.x = PBAmongMap.EMERGENCY_BUTTON.x;
+      g.y = PBAmongMap.EMERGENCY_BUTTON.y + 15;
+    })()`);
+    let useReady = false;
+    for (let w = 0; w < 20; w++) {
+      await sleep(150);
+      useReady = await guestTab.ev("!document.getElementById('btn-act-use').disabled");
+      if (useReady) break;
+    }
+    if (!useReady) throw new Error('Guest USE button did not become enabled near emergency button');
+    await guestTab.ev("document.getElementById('btn-act-use').click()");
+
+    let syncedMeet = false;
+    for (let w = 0; w < 20; w++) {
+      await sleep(150);
+      const gm = await guestTab.ev("document.getElementById('screen-meeting').classList.contains('active')");
+      const hm = await hostTab.ev("document.getElementById('screen-meeting').classList.contains('active')");
+      if (gm && hm) { syncedMeet = true; break; }
+    }
+    if (!syncedMeet) throw new Error('Meeting did not sync between host and guest');
+
+    await guestTab.ev("document.getElementById('btn-q-ask-where').click()");
+    let hostGotQuestion = false;
+    for (let w = 0; w < 20; w++) {
+      await sleep(150);
+      hostGotQuestion = await hostTab.ev("PBAmongApp.getHostState().meeting.messages.some(m => m.tag === 'question')");
+      if (hostGotQuestion) break;
+    }
+    if (!hostGotQuestion) throw new Error('Guest question did not sync to host meeting log');
+    console.log('✓ 2-Tab Multiplayer BroadcastChannel sync & role secrecy passed');
+
+    // Verify zero console/runtime errors across all sessions
+    const allErrors = [...desk.errors, ...mob.errors, ...hostTab.errors, ...guestTab.errors];
+    if (allErrors.length) {
+      throw new Error('Browser errors detected:\n' + allErrors.join('\n'));
+    }
+
+    console.log('ALL E2E TESTS PASSED WITH ZERO ERRORS!');
+  } finally {
+    chrome.kill('SIGKILL');
+    srv.kill('SIGKILL');
+  }
+})();

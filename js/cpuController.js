@@ -1,0 +1,359 @@
+(function (root) {
+  'use strict';
+
+  var MapMod = typeof module !== 'undefined' && module.exports ? require('./map.js') : root.PBAmongMap;
+
+  function ensureAiState(p) {
+    if (!p.ai) {
+      p.ai = {
+        mode: 'idle',        // 'task' | 'fake_task' | 'work' | 'sabotage_fix' | 'hunt' | 'flee' | 'report' | 'emergency'
+        targetX: p.x,
+        targetY: p.y,
+        targetSpotId: null,
+        targetSabId: null,
+        targetBodyId: null,
+        targetVentId: null,
+        path: [],
+        waitTimer: 0,
+        workTimer: 0,
+        thinkTimer: 0,
+        stuckTimer: 0,
+        lastCheckX: p.x,
+        lastCheckY: p.y,
+        lastCheckAge: 0,
+        sabotageCooldown: 12 + Math.random() * 14
+      };
+    }
+    return p.ai;
+  }
+
+  function pick(arr) {
+    if (!arr || !arr.length) return null;
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function setDestination(p, x, y, closedDoors) {
+    var ai = ensureAiState(p);
+    ai.targetX = x;
+    ai.targetY = y;
+    if (!p.alive) {
+      ai.path = [{ x: x, y: y }];
+    } else {
+      ai.path = MapMod.findPath(p.x, p.y, x, y, closedDoors);
+    }
+  }
+
+  function countNearbyWitnesses(state, actor, target, radius) {
+    var count = 0;
+    for (var i = 0; i < state.players.length; i++) {
+      var o = state.players[i];
+      if (!o.alive || o.id === actor.id || (target && o.id === target.id) || o.inVent) continue;
+      if (o.role === 'impostor') continue;
+      if (Math.hypot(o.x - actor.x, o.y - actor.y) <= radius) count++;
+    }
+    return count;
+  }
+
+  function stepCpu(state, p, dt, actions) {
+    var ai = ensureAiState(p);
+    var closedDoors = state.sabotage ? state.sabotage.doors : null;
+    var speed = (state.settings && state.settings.moveSpeed) || 215;
+    if (!p.alive) speed *= 1.15;
+
+    // If inside vent (impostor), wait briefly then jump or exit
+    if (p.inVent) {
+      ai.waitTimer -= dt;
+      if (ai.waitTimer <= 0) {
+        var vent = MapMod.VENT_MAP[p.ventId];
+        if (vent && vent.targets && vent.targets.length && Math.random() < 0.72 && !ai.ventJumped) {
+          ai.ventJumped = true;
+          actions.useVent(p.id, pick(vent.targets));
+          ai.waitTimer = 0.65;
+        } else {
+          ai.ventJumped = false;
+          actions.useVent(p.id, null); // exit vent
+          ai.mode = 'idle';
+          ai.waitTimer = 0.4;
+        }
+      }
+      p.vx = 0;
+      p.vy = 0;
+      p.moving = false;
+      return;
+    }
+
+    // Stuck detection
+    ai.lastCheckAge += dt;
+    if (ai.lastCheckAge >= 1.8) {
+      var movedDist = Math.hypot(p.x - ai.lastCheckX, p.y - ai.lastCheckY);
+      if (ai.mode !== 'work' && ai.waitTimer <= 0 && movedDist < 10) {
+        ai.mode = 'idle';
+        ai.path = [];
+      }
+      ai.lastCheckX = p.x;
+      ai.lastCheckY = p.y;
+      ai.lastCheckAge = 0;
+    }
+
+    // Check alive crewmate reactions (bodies, witnessed crimes, urgent sabotage)
+    if (p.alive && p.role === 'crewmate') {
+      // 1. Report visible dead body
+      if (state.bodies && state.bodies.length && ai.mode !== 'report') {
+        for (var b = 0; b < state.bodies.length; b++) {
+          var body = state.bodies[b];
+          var bd = Math.hypot(p.x - body.x, p.y - body.y);
+          var vis = (state.sabotage && state.sabotage.active === 'lights') ? 145 : 270;
+          if (bd <= vis) {
+            ai.mode = 'report';
+            ai.targetBodyId = body.id;
+            ai.waitTimer = 0.8 + Math.random() * 0.5;
+            setDestination(p, body.x, body.y, closedDoors);
+            p.activeVisualTask = false;
+            return;
+          }
+        }
+      }
+
+      if (ai.mode === 'report') {
+        ai.waitTimer -= dt;
+        if (ai.waitTimer <= 0) {
+          actions.reportBody(p.id, ai.targetBodyId);
+          ai.mode = 'idle';
+          return;
+        }
+      }
+
+      // 2. If witnessed kill or vent, rush to Emergency button!
+      if (ai.mode !== 'emergency' && !p.emergencyUsed && state.emergencyCooldown <= 0) {
+        var mem = p.memory;
+        if (mem && mem.sightings) {
+          var sawCrime = false;
+          for (var s = mem.sightings.length - 1; s >= 0; s--) {
+            if ((mem.sightings[s].kind === 'kill' || mem.sightings[s].kind === 'vent') &&
+                (state.elapsedRoundSec - mem.sightings[s].time) < 25) {
+              sawCrime = true;
+              break;
+            }
+          }
+          if (sawCrime) {
+            ai.mode = 'emergency';
+            p.activeVisualTask = false;
+            setDestination(p, MapMod.EMERGENCY_BUTTON.x, MapMod.EMERGENCY_BUTTON.y, closedDoors);
+          }
+        }
+      }
+
+      if (ai.mode === 'emergency') {
+        if (Math.hypot(p.x - MapMod.EMERGENCY_BUTTON.x, p.y - MapMod.EMERGENCY_BUTTON.y) <= 60) {
+          actions.callEmergency(p.id);
+          ai.mode = 'idle';
+          return;
+        }
+      }
+
+      // 3. Urgent sabotage reaction (first ~3 slots in list tend to fix)
+      var activeSab = state.sabotage ? state.sabotage.active : null;
+      if (activeSab && ai.mode !== 'sabotage_fix' && ai.mode !== 'emergency' && ai.mode !== 'report') {
+        var slotFactor = (p.slotIndex % 3 === 0) || activeSab === 'reactor' || activeSab === 'o2';
+        if (slotFactor && Math.random() < 0.75) {
+          var fixSpot = null;
+          for (var fs = 0; fs < MapMod.SABOTAGE_FIX_SPOTS.length; fs++) {
+            if (MapMod.SABOTAGE_FIX_SPOTS[fs].sabotageId === activeSab) {
+              fixSpot = MapMod.SABOTAGE_FIX_SPOTS[fs];
+              break;
+            }
+          }
+          if (fixSpot) {
+            ai.mode = 'sabotage_fix';
+            ai.targetSabId = activeSab;
+            p.activeVisualTask = false;
+            setDestination(p, fixSpot.x, fixSpot.y, closedDoors);
+          }
+        }
+      }
+    }
+
+    // Impostor CPU combat & sabotage brain
+    if (p.alive && p.role === 'impostor') {
+      ai.sabotageCooldown -= dt;
+      if (ai.sabotageCooldown <= 0 && (!state.sabotage || !state.sabotage.active) && state.sabotageCooldown <= 0) {
+        ai.sabotageCooldown = 22 + Math.random() * 14;
+        var sChoices = ['lights', 'reactor', 'o2', 'doors'];
+        actions.triggerSabotage(p.id, pick(sChoices), pick(MapMod.ROOMS).id);
+      }
+
+      // Look for kill opportunity
+      if (state.roundGraceLeft <= 0 && p.killCooldown <= 0) {
+        var bestTarget = null;
+        var bestDist = Infinity;
+        var diff = (state.settings && state.settings.difficulty) || 'normal';
+        var protectHumansEarly = (diff === 'easy' && state.elapsedRoundSec < 45);
+
+        for (var j = 0; j < state.players.length; j++) {
+          var cand = state.players[j];
+          if (!cand.alive || cand.role === 'impostor') continue;
+          if (protectHumansEarly && !cand.isCpu) continue;
+          var dist = Math.hypot(cand.x - p.x, cand.y - p.y);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestTarget = cand;
+          }
+        }
+
+        if (bestTarget && bestDist <= 78) {
+          var witCount = countNearbyWitnesses(state, p, bestTarget, 280);
+          var maxWit = diff === 'easy' ? 1 : 0;
+          if (witCount <= maxWit) {
+            actions.killPlayer(p.id, bestTarget.id);
+            // Escape via nearest vent or flee to another room
+            var nearVent = null;
+            for (var v = 0; v < MapMod.VENTS.length; v++) {
+              if (Math.hypot(MapMod.VENTS[v].x - p.x, MapMod.VENTS[v].y - p.y) <= 135) {
+                nearVent = MapMod.VENTS[v];
+                break;
+              }
+            }
+            if (nearVent && Math.random() < 0.7) {
+              ai.ventJumped = false;
+              actions.useVent(p.id, nearVent.id);
+              ai.waitTimer = 0.55;
+            } else {
+              var fleeRoom = pick(MapMod.ROOMS);
+              ai.mode = 'flee';
+              setDestination(p, fleeRoom.center.x, fleeRoom.center.y, closedDoors);
+            }
+            return;
+          }
+        } else if (bestTarget && bestDist <= 230 && countNearbyWitnesses(state, p, bestTarget, 310) === 0 && ai.mode !== 'flee') {
+          // Subtle stalk toward isolated victim
+          ai.mode = 'hunt';
+          setDestination(p, bestTarget.x, bestTarget.y, closedDoors);
+        }
+      }
+    }
+
+    // Working at task or sabotage spot
+    if (ai.mode === 'work') {
+      ai.workTimer -= dt;
+      p.vx = 0;
+      p.vy = 0;
+      p.moving = false;
+      if (ai.workTimer <= 0) {
+        p.activeVisualTask = false;
+        if (p.role === 'crewmate' && ai.targetSpotId) {
+          actions.completeTaskSpot(p.id, ai.targetSpotId);
+          ai.targetSpotId = null;
+        }
+        ai.mode = 'idle';
+        ai.waitTimer = 0.4 + Math.random() * 0.7;
+      }
+      return;
+    }
+
+    if (ai.waitTimer > 0 && ai.mode === 'idle') {
+      ai.waitTimer -= dt;
+      p.vx = 0;
+      p.vy = 0;
+      p.moving = false;
+      return;
+    }
+
+    // Pick new destination if idle
+    if (ai.mode === 'idle' || !ai.path || !ai.path.length) {
+      if (p.role === 'crewmate') {
+        // Pick an uncompleted assigned task
+        var openTask = null;
+        if (p.tasks && p.tasks.length) {
+          for (var tk = 0; tk < p.tasks.length; tk++) {
+            if (!p.tasks[tk].done) { openTask = p.tasks[tk]; break; }
+          }
+        }
+        if (openTask) {
+          var spot = null;
+          for (var sp = 0; sp < MapMod.TASK_SPOTS.length; sp++) {
+            if (MapMod.TASK_SPOTS[sp].id === openTask.spotId) { spot = MapMod.TASK_SPOTS[sp]; break; }
+          }
+          if (spot) {
+            ai.mode = 'task';
+            ai.targetSpotId = spot.id;
+            setDestination(p, spot.x, spot.y, closedDoors);
+          }
+        } else {
+          // Wander to a random room
+          var rm = pick(MapMod.ROOMS);
+          ai.mode = 'wander';
+          setDestination(p, rm.center.x + (Math.random() * 70 - 35), rm.center.y + (Math.random() * 70 - 35), closedDoors);
+        }
+      } else {
+        // Impostor: pretend to do a task spot
+        var fakeSpot = pick(MapMod.TASK_SPOTS);
+        ai.mode = 'fake_task';
+        ai.targetSpotId = null;
+        setDestination(p, fakeSpot.x, fakeSpot.y, closedDoors);
+      }
+    }
+
+    // Follow waypoint path
+    if (ai.path && ai.path.length) {
+      var wp = ai.path[0];
+      var dx = wp.x - p.x;
+      var dy = wp.y - p.y;
+      var distWp = Math.hypot(dx, dy);
+
+      if (distWp <= 18) {
+        ai.path.shift();
+        if (!ai.path.length) {
+          // Arrived at final destination!
+          if (ai.mode === 'sabotage_fix' && ai.targetSabId) {
+            actions.fixSabotage(p.id, ai.targetSabId);
+            ai.targetSabId = null;
+            ai.mode = 'idle';
+            ai.waitTimer = 0.5;
+          } else if (ai.mode === 'task') {
+            ai.mode = 'work';
+            ai.workTimer = 2.0 + Math.random() * 1.4;
+            // Activate visual task flag if medscan or asteroids
+            if (ai.targetSpotId === 'spot_medscan' || ai.targetSpotId === 'spot_asteroids') {
+              p.activeVisualTask = true;
+            }
+          } else if (ai.mode === 'fake_task') {
+            ai.mode = 'work';
+            ai.workTimer = 1.8 + Math.random() * 1.4;
+          } else {
+            ai.mode = 'idle';
+            ai.waitTimer = 0.6 + Math.random() * 0.8;
+          }
+        }
+        p.vx = 0;
+        p.vy = 0;
+        p.moving = false;
+        return;
+      }
+
+      var nx = dx / distWp;
+      var ny = dy / distWp;
+      var stepLen = Math.min(distWp, speed * dt);
+      var moved = MapMod.moveWithSlide(p.x, p.y, nx * stepLen, ny * stepLen, closedDoors, !p.alive);
+      p.x = moved.x;
+      p.y = moved.y;
+      p.vx = nx * speed;
+      p.vy = ny * speed;
+      p.lookX = nx;
+      p.lookY = ny;
+      p.moving = true;
+    } else {
+      p.vx = 0;
+      p.vy = 0;
+      p.moving = false;
+    }
+  }
+
+  var api = {
+    stepCpu: stepCpu
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  root.PBAmongCPU = api;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ポーランドボール アモングアス — 親子で10人推理ゲーム</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23ffffff' stroke='%231a1d26' stroke-width='4'/%3E%3Cpath d='M4 32a28 28 0 0 1 56 0z' fill='%23dc143c'/%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%231a1d26' stroke-width='4'/%3E%3Cellipse cx='22' cy='30' rx='6' ry='7.5' fill='%23fff' stroke='%231a1d26' stroke-width='3'/%3E%3Cellipse cx='42' cy='30' rx='6' ry='7.5' fill='%23fff' stroke='%231a1d26' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <!-- ==================== SCREEN 1: LOBBY ==================== -->
+  <div id="screen-lobby" class="screen active">
+    <div class="lobby-shell">
+      <header class="hero-header">
+        <div class="hero-balls" id="hero-balls"></div>
+        <div class="hero-title-wrap">
+          <span class="hero-badge">🚀 親子・兄弟＋CPUで全10人対戦！</span>
+          <h1>🌍 ポーランドボール アモングアス</h1>
+          <p class="hero-sub">正直なクルーと、嘘をつくインポスター！行動メモとアリバイマップでウソを見破ろう！</p>
+        </div>
+      </header>
+
+      <!-- Entry Panel -->
+      <section id="lobby-entry" class="card-panel">
+        <div class="name-row">
+          <label for="input-player-name">あなたのなまえ</label>
+          <input id="input-player-name" type="text" maxlength="12" value="プレイヤー1" placeholder="なまえを入力" />
+        </div>
+
+        <div class="mode-grid">
+          <button id="btn-mode-solo" class="mode-btn primary">
+            <span class="mode-ico">🤖</span>
+            <strong>1人で遊ぶ（あなた＋CPU9人）</strong>
+            <small>すぐに練習・CPUの嘘つき推理を試せます</small>
+          </button>
+          <button id="btn-mode-host" class="mode-btn accent">
+            <span class="mode-ico">📱</span>
+            <strong>部屋を作る（PC・iPad・スマホ対戦）</strong>
+            <small>4桁コードやQRコードで家族の端末と接続！</small>
+          </button>
+          <div class="mode-btn join-box">
+            <span class="mode-ico">🔑</span>
+            <strong>作った部屋に参加する</strong>
+            <div class="join-input-row">
+              <input id="input-room-code" type="text" inputmode="numeric" maxlength="6" placeholder="4桁コード" />
+              <button id="btn-mode-join" class="btn sm primary">参加</button>
+            </div>
+          </div>
+        </div>
+        <p id="entry-status" class="status-msg"></p>
+      </section>
+
+      <!-- Room Setup Panel -->
+      <section id="lobby-room" class="hidden">
+        <div class="room-top-bar card-panel">
+          <div id="room-invite-box" class="room-invite-box hidden">
+            <div>
+              <div class="room-code-label">ルーム番号</div>
+              <div id="display-room-code" class="room-code-big">----</div>
+              <button id="btn-copy-link" class="btn sm secondary">🔗 招待URLをコピー</button>
+            </div>
+            <div id="room-qr" class="room-qr"></div>
+          </div>
+          <div class="room-meta">
+            <div id="room-status-text" class="room-status-text">しゅっぱつ準備中...</div>
+            <div class="room-actions-top">
+              <button id="btn-leave-room" class="btn sm secondary">← もどる</button>
+              <button id="btn-start-match" class="btn primary lg">🚀 宇宙へしゅっぱつ！（10人）</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lobby-two-col">
+          <!-- Left: Country Picker + Roster -->
+          <div class="card-panel">
+            <h2>🏳️ 好きな国のポーランドボールをえらぶ</h2>
+            <div id="country-picker" class="country-grid"></div>
+
+            <h3 class="sub-heading">👥 参加者リスト（のこり枠はCPUが自動で参加！）</h3>
+            <div id="lobby-roster" class="roster-list"></div>
+          </div>
+
+          <!-- Right: Kid-friendly Host Settings -->
+          <div class="card-panel" id="host-settings-panel">
+            <h2>⚙️ やさしいゲーム設定（ホスト変更可）</h2>
+            <div class="settings-form">
+              <label class="setting-item">
+                <span>🧠 CPUの推理・ウソのつよさ</span>
+                <select id="set-difficulty">
+                  <option value="easy">かんたん（ウソにボロが出やすい・お子様向け）</option>
+                  <option value="normal" selected>ふつう（バランスよく楽しい）</option>
+                  <option value="hard">ガチ推理（うまくアリバイ工作してくる）</option>
+                </select>
+              </label>
+
+              <label class="setting-item">
+                <span>😈 インポスターの人数（全10人中）</span>
+                <select id="set-impostors">
+                  <option value="1">1人（クルー9人）</option>
+                  <option value="2" selected>2人（クルー8人・標準）</option>
+                </select>
+              </label>
+
+              <label class="setting-item">
+                <span>🎭 プレイヤーの役職</span>
+                <select id="set-human-role">
+                  <option value="random" selected>ランダム（人間もインポスターになる）</option>
+                  <option value="crew_only">人間はぜったいクルー（親子協力モード）</option>
+                </select>
+              </label>
+
+              <label class="setting-item">
+                <span>🛡️ 初手キル禁止タイム</span>
+                <select id="set-grace">
+                  <option value="0">なし（0秒）</option>
+                  <option value="15">15秒</option>
+                  <option value="25" selected>25秒（おすすめ）</option>
+                  <option value="40">40秒（超やさしい）</option>
+                </select>
+              </label>
+
+              <label class="setting-item">
+                <span>📋 タスクの数</span>
+                <select id="set-tasks">
+                  <option value="3">3こ（はやめ）</option>
+                  <option value="5" selected>5こ（ふつう）</option>
+                  <option value="7">7こ（たっぷり）</option>
+                </select>
+              </label>
+
+              <label class="setting-check">
+                <input id="set-easy-jp" type="checkbox" />
+                <span>🔤 ひらがな多め表示にする（小さなお子様向け）</span>
+              </label>
+
+              <label class="setting-check">
+                <input id="set-confirm-eject" type="checkbox" checked />
+                <span>📢 追放時に正体（インポスターだったか）を発表する</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 2: ROLE REVEAL ==================== -->
+  <div id="screen-reveal" class="screen">
+    <div class="reveal-card">
+      <div id="reveal-role-badge" class="reveal-badge">CREWMATE</div>
+      <h2 id="reveal-title">あなたは クルーメイト です！</h2>
+      <canvas id="reveal-canvas" width="160" height="160"></canvas>
+      <p id="reveal-desc" class="reveal-desc"></p>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 3: GAMEPLAY ==================== -->
+  <div id="screen-play" class="screen">
+    <canvas id="world-canvas"></canvas>
+
+    <!-- Top HUD -->
+    <div class="hud-top">
+      <div class="hud-left-box">
+        <div class="task-gauge-wrap">
+          <div class="task-gauge-label" id="hud-task-label">タスク: 0%</div>
+          <div class="task-gauge-bar"><div id="hud-task-fill" class="task-gauge-fill"></div></div>
+        </div>
+        <div class="room-pill" id="hud-room-name">カフェテリア</div>
+        <div id="hud-grace-pill" class="grace-pill hidden">🛡️ 25s</div>
+      </div>
+
+      <div class="hud-right-btns">
+        <button id="btn-hud-tasks" class="btn sm secondary">📋 タスク</button>
+        <button id="btn-hud-map" class="btn sm secondary">🗺️ マップ</button>
+        <button id="btn-hud-jp" class="btn sm secondary" title="ひらがな切替">🔤</button>
+        <button id="btn-hud-mute" class="btn sm secondary" title="おと">🔊</button>
+        <button id="btn-hud-exit" class="btn sm danger" title="ロビーにもどる">🚪</button>
+      </div>
+    </div>
+
+    <!-- Sabotage / Ghost Banner -->
+    <div id="hud-alert-banner" class="hud-alert hidden"></div>
+    <div id="hud-ghost-banner" class="hud-ghost-banner hidden">👻 あなたは幽霊（ゆうれい）モード！壁をすりぬけて残りタスクを手伝えます</div>
+
+    <!-- Collapsible Task List Card -->
+    <div id="hud-task-drawer" class="task-drawer hidden">
+      <div class="task-drawer-title">📋 あなたのタスク</div>
+      <ul id="hud-task-list"></ul>
+    </div>
+
+    <!-- Touch Joystick (Left Bottom) -->
+    <div id="touch-joystick" class="joystick-zone" aria-label="いどうスティック">
+      <div class="joystick-base">
+        <div id="joystick-knob" class="joystick-knob"></div>
+      </div>
+    </div>
+
+    <!-- Action Buttons (Right Bottom) -->
+    <div class="action-pad">
+      <button id="btn-act-sabotage" class="act-btn sabotage hidden">
+        <span>⚠️</span><small>妨害</small>
+      </button>
+      <button id="btn-act-vent" class="act-btn vent hidden">
+        <span>🕳️</span><small>ベント</small>
+      </button>
+      <button id="btn-act-kill" class="act-btn kill hidden">
+        <span>💥</span><small id="lbl-kill-cd">たおす</small>
+      </button>
+      <button id="btn-act-report" class="act-btn report" disabled>
+        <span>📢</span><small>つうほう</small>
+      </button>
+      <button id="btn-act-use" class="act-btn use" disabled>
+        <span>🛠️</span><small id="lbl-use-text">つかう</small>
+      </button>
+    </div>
+
+    <!-- In-Game Overlay Modal (Task MiniGame / Map / Security Cams / Admin / Vent / Sabotage) -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div id="modal-card" class="modal-card"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 4: MEETING & DEDUCTION ==================== -->
+  <div id="screen-meeting" class="screen">
+    <div class="meeting-shell">
+      <header class="meeting-header">
+        <div>
+          <span id="meeting-phase-badge" class="meeting-badge">💬 話し合いタイム</span>
+          <strong id="meeting-reason-title">第1回 会議</strong>
+        </div>
+        <div class="meeting-mobile-tabs">
+          <button id="tab-meet-vote" class="btn sm primary">💬 話・投票</button>
+          <button id="tab-meet-map" class="btn sm secondary">🗺️ アリバイマップ</button>
+        </div>
+        <div class="meeting-timer-box">⏱️ <span id="meeting-timer">55</span>s</div>
+      </header>
+
+      <div class="meeting-body">
+        <!-- Left/Main: Players + Voting + Chat + Quick Cards -->
+        <div id="meeting-col-main" class="meeting-col-main">
+          <div class="meeting-players-panel">
+            <div class="panel-mini-head">
+              <span>👥 メンバー＆推理メモ（〇シロ / △あやしい / ✕クロ）</span>
+              <button id="btn-vote-skip" class="btn sm warning">⏭️ スキップ投票</button>
+            </div>
+            <div id="meeting-player-grid" class="meeting-player-grid"></div>
+          </div>
+
+          <div class="meeting-chat-panel">
+            <div id="meeting-chat-log" class="meeting-chat-log"></div>
+
+            <!-- One-tap Kids Question & Statement Builder -->
+            <div class="quick-chat-box">
+              <div class="quick-tabs">
+                <button class="qtab active" data-qtab="ask">❓ きく（質問）</button>
+                <button class="qtab" data-qtab="claim">🗣️ じぶんの話</button>
+                <button class="qtab" data-qtab="suspect">🚨 あやしい！</button>
+              </div>
+              <div id="quick-chat-content" class="quick-chat-content"></div>
+              <form id="custom-chat-form" class="custom-chat-row">
+                <input id="input-custom-chat" type="text" maxlength="60" placeholder="じゆうに メッセージを うつことも できるよ..." />
+                <button type="submit" class="btn sm primary">送信</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Visual Alibi Map -->
+        <div id="meeting-col-map" class="meeting-col-map">
+          <div class="alibi-card">
+            <div class="alibi-head">
+              <strong>🗺️ ビジュアル・アリバイマップ</strong>
+              <small>みんなが「いた」と言った部屋と⚡矛盾を自動表示！</small>
+            </div>
+            <canvas id="alibi-canvas" width="600" height="405"></canvas>
+            <div id="alibi-contradictions-list" class="contradictions-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 5: EJECTION ==================== -->
+  <div id="screen-eject" class="screen">
+    <div class="eject-stage">
+      <canvas id="eject-canvas" width="520" height="260"></canvas>
+      <h2 id="eject-main-text">〇〇 は 宇宙へ 旅立った...</h2>
+      <p id="eject-sub-text" class="eject-sub"></p>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 6: GAME OVER & LIE REVEAL ==================== -->
+  <div id="screen-gameover" class="screen">
+    <div class="gameover-shell">
+      <div id="gameover-banner" class="gameover-banner">
+        <h1 id="gameover-title">🎉 クルーの しょうり！</h1>
+        <p id="gameover-reason">インポスターを 全員 見破った！</p>
+      </div>
+
+      <div class="gameover-grid">
+        <section class="card-panel">
+          <h2>🕵️ インポスターの 嘘・答え合わせ！</h2>
+          <p class="sub-hint">会議でだれがどんなウソをついていたかチェックしよう！</p>
+          <div id="lie-reveal-list" class="lie-reveal-list"></div>
+        </section>
+
+        <section class="card-panel">
+          <h2>👥 全10人の 正体と性格</h2>
+          <div id="gameover-roster" class="gameover-roster"></div>
+        </section>
+      </div>
+
+      <div class="gameover-actions">
+        <button id="btn-play-again" class="btn primary lg">🔁 ロビーへもどって もう1回！</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/peerjs.min.js"></script>
+  <script src="lib/qrcode.min.js"></script>
+  <script src="js/polandballRenderer.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/memoryAndDeduction.js"></script>
+  <script src="js/cpuController.js"></script>
+  <script src="js/gameEngine.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,946 @@
+// Main Application Coordinator (Host Master Loop + Guest PeerJS Sync + PC/Touch Controls)
+window.PBAmongApp = (function () {
+  'use strict';
+
+  var Data = window.PBAmongData;
+  var MapMod = window.PBAmongMap;
+  var Engine = window.PBAmongEngine;
+  var Net = window.PBAmongNet;
+  var Audio = window.PBAmongAudio;
+  var Tasks = window.PBAmongTasks;
+  var Renderer = window.PBAmongRenderer;
+  var UI = window.PBAmongUI;
+
+  var isSolo = true;
+  var hostState = null;       // Only exists when solo or host
+  var viewSnapshot = null;    // Latest snapshot used for rendering (host or guest)
+  var myPlayerId = 'p0';
+  var myRole = 'crewmate';
+  var myImpostorIds = [];
+  var myCountryId = 'poland';
+  var lastRenderedPhase = 'lobby';
+
+  var keysDown = {};
+  var joyVec = { dx: 0, dy: 0 };
+  var lastInputSent = { dx: 0, dy: 0 };
+  var activeModal = null;     // { kind, ... }
+  var taskHandle = null;
+
+  var localUiState = {
+    stamps: {},
+    quickTab: 'ask',
+    quickTargetId: null,
+    lastRenderedMeetingNo: 0,
+    renderedMsgIds: {}
+  };
+
+  var lastFrameMs = 0;
+  var netBroadcastAccum = 0;
+  var modalLiveTimer = null;
+
+  function getInputName() {
+    var el = document.getElementById('input-player-name');
+    return (el && el.value.trim()) ? el.value.trim().slice(0, 12) : 'プレイヤー1';
+  }
+
+  function readSettingsFromDom() {
+    return Data.cloneSettings({
+      difficulty: document.getElementById('set-difficulty').value,
+      impostorCount: Number(document.getElementById('set-impostors').value),
+      humanRoleMode: document.getElementById('set-human-role').value,
+      gracePeriodSec: Number(document.getElementById('set-grace').value),
+      tasksPerCrew: Number(document.getElementById('set-tasks').value),
+      easyJapanese: document.getElementById('set-easy-jp').checked,
+      confirmEjects: document.getElementById('set-confirm-eject').checked
+    });
+  }
+
+  function syncSettingsToDom(settings) {
+    if (!settings) return;
+    document.getElementById('set-difficulty').value = settings.difficulty;
+    document.getElementById('set-impostors').value = String(settings.impostorCount);
+    document.getElementById('set-human-role').value = settings.humanRoleMode;
+    document.getElementById('set-grace').value = String(settings.gracePeriodSec);
+    document.getElementById('set-tasks').value = String(settings.tasksPerCrew);
+    document.getElementById('set-easy-jp').checked = !!settings.easyJapanese;
+    document.getElementById('set-confirm-eject').checked = !!settings.confirmEjects;
+  }
+
+  function setSettingsDisabled(disabled) {
+    var ids = ['set-difficulty', 'set-impostors', 'set-human-role', 'set-grace', 'set-tasks', 'set-easy-jp', 'set-confirm-eject', 'btn-start-match'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el) el.disabled = !!disabled;
+    }
+  }
+
+  function enterLobbyRoomView(showInvite, roomCode) {
+    document.getElementById('lobby-entry').classList.add('hidden');
+    document.getElementById('lobby-room').classList.remove('hidden');
+    var inv = document.getElementById('room-invite-box');
+    inv.classList.toggle('hidden', !showInvite);
+
+    if (showInvite && roomCode) {
+      document.getElementById('display-room-code').textContent = roomCode;
+      var qrBox = document.getElementById('room-qr');
+      qrBox.innerHTML = '';
+      var url = location.href.split('?')[0] + '?room=' + encodeURIComponent(roomCode);
+      if (typeof window.QRCode === 'function') {
+        try {
+          new window.QRCode(qrBox, { text: url, width: 72, height: 72, correctLevel: window.QRCode.CorrectLevel.M });
+        } catch (e) {}
+      }
+      document.getElementById('btn-copy-link').onclick = function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url);
+        }
+        document.getElementById('room-status-text').textContent = '招待URLをコピーしました！（コード: ' + roomCode + '）';
+      };
+    }
+  }
+
+  function refreshLobbyView() {
+    var snap = hostState ? Engine.buildPublicSnapshot(hostState, false) : viewSnapshot;
+    if (!snap) return;
+    var easy = !!(snap.settings && snap.settings.easyJapanese);
+    var myPid = Net.isHost() ? 0 : Net.getMyPid();
+    var humans = snap.humans || [];
+    for (var i = 0; i < humans.length; i++) {
+      if (humans[i].peerPid === myPid) {
+        myCountryId = humans[i].countryId;
+        break;
+      }
+    }
+
+    UI.renderCountryPicker(myCountryId, humans, myPid, easy, function (chosenId) {
+      myCountryId = chosenId;
+      if (Net.isHost() && hostState) {
+        Engine.addOrUpdateHuman(hostState, 0, getInputName(), chosenId);
+        broadcastStateNow();
+        refreshLobbyView();
+      } else {
+        Net.sendToHost({ type: 'lobby_select', countryId: chosenId, name: getInputName() });
+      }
+    });
+
+    UI.renderLobbyRoster(humans, snap.settings.totalPlayers, easy);
+    if (!Net.isHost()) {
+      syncSettingsToDom(snap.settings);
+      setSettingsDisabled(true);
+      document.getElementById('room-status-text').textContent = 'ホストの開始を待っています...（参加人間: ' + humans.length + '人）';
+    } else {
+      setSettingsDisabled(false);
+      document.getElementById('room-status-text').textContent = isSolo
+        ? '1人＋CPU9人でいつでも出発OK！'
+        : ('参加人間: ' + humans.length + '人 ＋ CPU ' + (10 - humans.length) + '人');
+    }
+  }
+
+  function playEvents(events) {
+    if (!events || !events.length) return;
+    for (var i = 0; i < events.length; i++) {
+      var ev = events[i];
+      if (ev.type === 'task_done') Audio.play('task');
+      else if (ev.type === 'kill') Audio.play('kill');
+      else if (ev.type === 'vent' || ev.type === 'vent_hop') Audio.play('vent');
+      else if (ev.type === 'meeting_start') Audio.play('meeting');
+      else if (ev.type === 'sabotage') Audio.play('sabotage');
+      else if (ev.type === 'chat_msg') Audio.play('chat');
+      else if (ev.type === 'vote_cast') Audio.play('vote');
+      else if (ev.type === 'ejected') Audio.play('eject');
+      else if (ev.type === 'gameover') {
+        var didWin = (ev.winner === myRole);
+        Audio.play(didWin ? 'win' : 'lose');
+      }
+    }
+  }
+
+  function broadcastStateNow() {
+    if (!hostState || isSolo || !Net.isHost()) return;
+    var events = hostState.events.splice(0, hostState.events.length);
+    playEvents(events);
+
+    var snapAlive = Engine.buildPublicSnapshot(hostState, false);
+    var snapDead = null;
+    var guestPids = Net.getConnectedGuestPids();
+    for (var i = 0; i < guestPids.length; i++) {
+      var pid = guestPids[i];
+      var pl = Engine.getPlayerByPeerPid(hostState, pid);
+      var isGhostGuest = pl && !pl.alive;
+      if (isGhostGuest && !snapDead) {
+        snapDead = Engine.buildPublicSnapshot(hostState, true);
+      }
+      Net.sendTo(pid, {
+        type: 'snapshot',
+        snapshot: isGhostGuest ? snapDead : snapAlive,
+        events: events
+      });
+    }
+  }
+
+  function applySnapshotAndScreen(snap) {
+    viewSnapshot = snap;
+    if (!snap) return;
+
+    // Update local player's alive-based role reveal if host gave full snapshot
+    for (var i = 0; i < snap.players.length; i++) {
+      if (snap.players[i].id === myPlayerId && snap.players[i].role) {
+        myRole = snap.players[i].role;
+      }
+    }
+
+    if (snap.phase !== lastRenderedPhase) {
+      closeModal();
+      document.getElementById('hud-task-drawer').classList.add('hidden');
+      if (snap.phase === 'lobby') {
+        UI.showScreen('screen-lobby');
+        refreshLobbyView();
+      } else if (snap.phase === 'role_reveal') {
+        localUiState.stamps = {};
+        localUiState.lastRenderedMeetingNo = 0;
+        localUiState.renderedMsgIds = {};
+        UI.showScreen('screen-reveal');
+        UI.renderRoleReveal(snap, myPlayerId, myRole, myImpostorIds);
+      } else if (snap.phase === 'playing') {
+        UI.showScreen('screen-play');
+      } else if (snap.phase === 'meeting') {
+        UI.showScreen('screen-meeting');
+      } else if (snap.phase === 'ejection') {
+        UI.showScreen('screen-eject');
+      } else if (snap.phase === 'gameover') {
+        UI.showScreen('screen-gameover');
+        UI.renderGameOver(snap);
+      }
+      lastRenderedPhase = snap.phase;
+    }
+
+    if (snap.phase === 'meeting') {
+      UI.renderMeetingScreen(snap, myPlayerId, localUiState, {
+        onVote: function (targetId) { sendAction({ action: 'vote', targetId: targetId }); },
+        onQuickAction: function (qAct) { sendAction({ action: 'meeting_msg', payload: qAct }); }
+      });
+    }
+  }
+
+  function sendAction(msg) {
+    Audio.unlock();
+    if (Net.isHost() && hostState) {
+      handleActionOnHost(myPlayerId, msg);
+    } else {
+      Net.sendToHost(Object.assign({ type: 'action' }, msg));
+    }
+  }
+
+  function handleActionOnHost(playerId, msg) {
+    if (!hostState || !msg) return;
+    var act = msg.action;
+    if (act === 'kill') Engine.tryKill(hostState, playerId, msg.targetId);
+    else if (act === 'report') Engine.tryReport(hostState, playerId, msg.bodyId);
+    else if (act === 'emergency') Engine.tryEmergency(hostState, playerId);
+    else if (act === 'vent') Engine.tryVent(hostState, playerId, msg.targetVentId);
+    else if (act === 'sabotage') Engine.trySabotage(hostState, playerId, msg.sabotageId, msg.roomId);
+    else if (act === 'task_done') Engine.completeTask(hostState, playerId, msg.spotId);
+    else if (act === 'fix_sabotage') Engine.fixSabotage(hostState, playerId, msg.sabotageId);
+    else if (act === 'visual_task') {
+      var vp = hostState.playersById[playerId];
+      if (vp) vp.activeVisualTask = !!msg.active;
+    } else if (act === 'meeting_msg') {
+      Engine.submitMeetingAction(hostState, playerId, msg.payload);
+    } else if (act === 'vote') {
+      Engine.castVote(hostState, playerId, msg.targetId);
+    }
+    broadcastStateNow();
+    var me = hostState.playersById[myPlayerId];
+    applySnapshotAndScreen(Engine.buildPublicSnapshot(hostState, myRole === 'impostor' || (me && !me.alive)));
+  }
+
+  function closeModal() {
+    if (modalLiveTimer) {
+      clearInterval(modalLiveTimer);
+      modalLiveTimer = null;
+    }
+    if (taskHandle) {
+      taskHandle.close();
+      taskHandle = null;
+    }
+    activeModal = null;
+    var ov = document.getElementById('modal-overlay');
+    if (ov) ov.classList.add('hidden');
+  }
+
+  function openMapModal(kind) {
+    if (!viewSnapshot) return;
+    closeModal();
+    activeModal = { kind: kind };
+    var ov = document.getElementById('modal-overlay');
+    var card = document.getElementById('modal-card');
+    ov.classList.remove('hidden');
+    card.innerHTML = '';
+
+    var head = document.createElement('div');
+    head.className = 'task-header';
+    var title = document.createElement('div');
+    title.className = 'task-title';
+    title.textContent = kind === 'security' ? '📹 かんしカメラ（4か所）' : (kind === 'admin' ? '📊 アドミンマップ（部屋の人数）' : '🗺️ うちゅうせん マップ');
+    var cls = document.createElement('button');
+    cls.className = 'btn sm danger';
+    cls.textContent = '✕ とじる';
+    cls.onclick = closeModal;
+    head.appendChild(title);
+    head.appendChild(cls);
+    card.appendChild(head);
+
+    var cv = document.createElement('canvas');
+    cv.width = 500;
+    cv.height = 338;
+    cv.style.width = '100%';
+    cv.style.height = 'auto';
+    cv.style.borderRadius = '10px';
+    card.appendChild(cv);
+
+    function drawModalFrame() {
+      if (!viewSnapshot) return;
+      var easy = !!(viewSnapshot.settings && viewSnapshot.settings.easyJapanese);
+      if (kind === 'security') {
+        Renderer.renderSecurityCameras(cv, viewSnapshot, performance.now() / 1000);
+      } else if (kind === 'admin') {
+        Renderer.renderAdminMap(cv, viewSnapshot, easy);
+      } else {
+        // Regular map + highlight my position & incomplete tasks
+        Renderer.renderAdminMap(cv, Object.assign({}, viewSnapshot, { players: [] }), easy);
+        var ctx = cv.getContext('2d');
+        var sx = cv.width / MapMod.WORLD_W;
+        var sy = cv.height / MapMod.WORLD_H;
+        var me = viewSnapshot.players.filter(function (p) { return p.id === myPlayerId; })[0];
+        if (me) {
+          if (me.tasks && myRole !== 'impostor') {
+            for (var t = 0; t < me.tasks.length; t++) {
+              if (me.tasks[t].done) continue;
+              var sp = MapMod.TASK_SPOTS.filter(function (x) { return x.id === me.tasks[t].spotId; })[0];
+              if (sp) {
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.arc(sp.x * sx, sp.y * sy, 7, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+          window.PBRenderer.drawBall(ctx, me.x * sx, me.y * sy, 12, me.countryId, { cached: true });
+        }
+      }
+    }
+    drawModalFrame();
+    modalLiveTimer = setInterval(drawModalFrame, 120);
+  }
+
+  function openSabotageModal() {
+    if (!viewSnapshot) return;
+    closeModal();
+    activeModal = { kind: 'sabotage' };
+    var ov = document.getElementById('modal-overlay');
+    var card = document.getElementById('modal-card');
+    ov.classList.remove('hidden');
+    card.innerHTML = '';
+
+    var head = document.createElement('div');
+    head.className = 'task-header';
+    var title = document.createElement('div');
+    title.className = 'task-title';
+    title.textContent = '⚠️ サボタージュ（妨害）をえらぶ';
+    var cls = document.createElement('button');
+    cls.className = 'btn sm danger';
+    cls.textContent = '✕ とじる';
+    cls.onclick = closeModal;
+    head.appendChild(title);
+    head.appendChild(cls);
+    card.appendChild(head);
+
+    var grid = document.createElement('div');
+    grid.className = 'sub-menu-grid';
+    var opts = [
+      { id: 'lights', text: '💡 ていでん（電気室）' },
+      { id: 'reactor', text: '☢️ リアクター異常' },
+      { id: 'o2', text: '🫧 さんそ（O2）へらし' },
+      { id: 'doors', text: '🚪 ちかくのドアを 10秒しめる' }
+    ];
+    opts.forEach(function (o) {
+      var b = document.createElement('button');
+      b.className = 'btn warning lg';
+      b.textContent = o.text;
+      b.onclick = function () {
+        sendAction({ action: 'sabotage', sabotageId: o.id });
+        closeModal();
+      };
+      grid.appendChild(b);
+    });
+    card.appendChild(grid);
+  }
+
+  function openVentModal(me) {
+    if (!me || !me.ventId) return;
+    var cur = MapMod.VENT_MAP[me.ventId];
+    if (!cur) return;
+    closeModal();
+    activeModal = { kind: 'vent' };
+    var ov = document.getElementById('modal-overlay');
+    var card = document.getElementById('modal-card');
+    ov.classList.remove('hidden');
+    card.innerHTML = '';
+
+    var head = document.createElement('div');
+    head.className = 'task-header';
+    var title = document.createElement('div');
+    title.className = 'task-title';
+    title.textContent = '🕳️ ベント移動（いま：' + MapMod.getRoomName(cur.roomId, false) + '）';
+    var cls = document.createElement('button');
+    cls.className = 'btn sm secondary';
+    cls.textContent = '⬆️ そとに出る';
+    cls.onclick = function () {
+      sendAction({ action: 'vent', targetVentId: null });
+      closeModal();
+    };
+    head.appendChild(title);
+    head.appendChild(cls);
+    card.appendChild(head);
+
+    var grid = document.createElement('div');
+    grid.className = 'sub-menu-grid';
+    cur.targets.forEach(function (tid) {
+      var tv = MapMod.VENT_MAP[tid];
+      if (!tv) return;
+      var b = document.createElement('button');
+      b.className = 'btn accent lg';
+      b.textContent = '🕳️ ' + MapMod.getRoomName(tv.roomId, false) + ' へ移動';
+      b.onclick = function () {
+        sendAction({ action: 'vent', targetVentId: tv.id });
+        closeModal();
+        var updatedMe = viewSnapshot && viewSnapshot.players.filter(function (p) { return p.id === myPlayerId; })[0];
+        if (updatedMe && updatedMe.inVent) {
+          setTimeout(function () { openVentModal(updatedMe); }, 80);
+        }
+      };
+      grid.appendChild(b);
+    });
+    card.appendChild(grid);
+  }
+
+  function triggerUseAction() {
+    if (!viewSnapshot || viewSnapshot.phase !== 'playing') return;
+    var ctxAct = UI.computeContextActions(viewSnapshot, myPlayerId, myRole);
+    var act = ctxAct.useAction;
+    if (!act) return;
+    Audio.unlock();
+
+    if (act.type === 'emergency') {
+      sendAction({ action: 'emergency' });
+    } else if (act.type === 'security') {
+      openMapModal('security');
+    } else if (act.type === 'admin') {
+      openMapModal('admin');
+    } else if (act.type === 'fix_sabotage') {
+      closeModal();
+      var ov = document.getElementById('modal-overlay');
+      var card = document.getElementById('modal-card');
+      ov.classList.remove('hidden');
+      activeModal = { kind: 'task' };
+      taskHandle = Tasks.openTask(card, {
+        taskId: 'sabotage_' + act.sabotageId,
+        easyJapanese: !!(viewSnapshot.settings && viewSnapshot.settings.easyJapanese),
+        onComplete: function () {
+          sendAction({ action: 'fix_sabotage', sabotageId: act.sabotageId });
+          closeModal();
+        },
+        onClose: closeModal
+      });
+    } else if (act.type === 'task') {
+      closeModal();
+      var ov2 = document.getElementById('modal-overlay');
+      var card2 = document.getElementById('modal-card');
+      ov2.classList.remove('hidden');
+      activeModal = { kind: 'task' };
+      taskHandle = Tasks.openTask(card2, {
+        taskId: act.taskId,
+        easyJapanese: !!(viewSnapshot.settings && viewSnapshot.settings.easyJapanese),
+        onVisualActive: function (flag) {
+          sendAction({ action: 'visual_task', active: flag });
+        },
+        onComplete: function () {
+          sendAction({ action: 'task_done', spotId: act.spotId });
+          closeModal();
+        },
+        onClose: closeModal
+      });
+    }
+  }
+
+  function computeKeyboardVector() {
+    var dx = 0;
+    var dy = 0;
+    if (keysDown.ArrowLeft || keysDown.KeyA) dx -= 1;
+    if (keysDown.ArrowRight || keysDown.KeyD) dx += 1;
+    if (keysDown.ArrowUp || keysDown.KeyW) dy -= 1;
+    if (keysDown.ArrowDown || keysDown.KeyS) dy += 1;
+    if (dx === 0 && dy === 0) {
+      dx = joyVec.dx;
+      dy = joyVec.dy;
+    }
+    var len = Math.hypot(dx, dy);
+    if (len > 1) { dx /= len; dy /= len; }
+    return { dx: dx, dy: dy };
+  }
+
+  var lastSimMs = 0;
+
+  function hostSimTick() {
+    if (!Net.isHost() || !hostState || hostState.phase === 'lobby') {
+      lastSimMs = Date.now();
+      return;
+    }
+    var now = Date.now();
+    if (!lastSimMs) lastSimMs = now;
+    var elapsed = (now - lastSimMs) / 1000;
+    lastSimMs = now;
+    if (elapsed <= 0) return;
+
+    // Step in chunks up to 0.1s (cap catch-up at 1.2s per tick if background throttled)
+    var rem = Math.min(1.2, elapsed);
+    while (rem > 0.001 && hostState.phase !== 'gameover') {
+      var stepDt = Math.min(0.1, rem);
+      Engine.step(hostState, stepDt);
+      rem -= stepDt;
+    }
+
+    var evs = hostState.events.splice(0, hostState.events.length);
+    playEvents(evs);
+
+    if (hostState.phase !== 'gameover' || lastRenderedPhase !== 'gameover' || evs.length > 0) {
+      var meHost = hostState.playersById[myPlayerId];
+      var hostReveal = myRole === 'impostor' || (meHost && !meHost.alive);
+      var snapForHost = Engine.buildPublicSnapshot(hostState, hostReveal);
+      applySnapshotAndScreen(snapForHost);
+
+      if (!isSolo) {
+        var snapAlive = Engine.buildPublicSnapshot(hostState, false);
+        var snapDead = null;
+        var guestPids = Net.getConnectedGuestPids();
+        for (var g = 0; g < guestPids.length; g++) {
+          var pid = guestPids[g];
+          var gp = Engine.getPlayerByPeerPid(hostState, pid);
+          var isGhost = gp && !gp.alive;
+          if (isGhost && !snapDead) snapDead = Engine.buildPublicSnapshot(hostState, true);
+          Net.sendTo(pid, {
+            type: 'snapshot',
+            snapshot: isGhost ? snapDead : snapAlive,
+            events: evs
+          });
+        }
+      }
+    }
+  }
+
+  function mainLoop(nowMs) {
+    if (!lastFrameMs) lastFrameMs = nowMs;
+    lastFrameMs = nowMs;
+
+    // 1. Apply local movement input when playing
+    if (viewSnapshot && viewSnapshot.phase === 'playing' && !activeModal) {
+      var vec = computeKeyboardVector();
+      if (Net.isHost() && hostState) {
+        Engine.setPlayerInput(hostState, myPlayerId, vec.dx, vec.dy);
+      } else if (Math.abs(vec.dx - lastInputSent.dx) > 0.05 || Math.abs(vec.dy - lastInputSent.dy) > 0.05) {
+        lastInputSent = vec;
+        Net.sendToHost({ type: 'input', dx: vec.dx, dy: vec.dy });
+      }
+    } else if (viewSnapshot && viewSnapshot.phase === 'playing' && activeModal) {
+      if (Net.isHost() && hostState) Engine.setPlayerInput(hostState, myPlayerId, 0, 0);
+      else if (lastInputSent.dx !== 0 || lastInputSent.dy !== 0) {
+        lastInputSent = { dx: 0, dy: 0 };
+        Net.sendToHost({ type: 'input', dx: 0, dy: 0 });
+      }
+    }
+
+    // 2. Render current phase canvas
+    if (viewSnapshot) {
+      var tSec = nowMs / 1000;
+      if (viewSnapshot.phase === 'playing') {
+        Renderer.renderWorld(document.getElementById('world-canvas'), viewSnapshot, myPlayerId, myRole, tSec);
+        UI.updateGameplayHud(viewSnapshot, myPlayerId, myRole);
+      } else if (viewSnapshot.phase === 'ejection') {
+        UI.renderEjectionFrame(viewSnapshot, tSec);
+      }
+    }
+
+    requestAnimationFrame(mainLoop);
+  }
+
+  function setupJoystick() {
+    var zone = document.getElementById('touch-joystick');
+    var knob = document.getElementById('joystick-knob');
+    if (!zone || !knob) return;
+    var active = false;
+
+    function updateStick(clientX, clientY) {
+      var rect = zone.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var maxR = rect.width * 0.38;
+      var dx = clientX - cx;
+      var dy = clientY - cy;
+      var d = Math.hypot(dx, dy);
+      if (d > maxR) {
+        dx = (dx / d) * maxR;
+        dy = (dy / d) * maxR;
+      }
+      knob.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px))';
+      joyVec = { dx: dx / maxR, dy: dy / maxR };
+    }
+
+    function resetStick() {
+      active = false;
+      joyVec = { dx: 0, dy: 0 };
+      knob.style.transform = 'translate(-50%, -50%)';
+    }
+
+    zone.addEventListener('touchstart', function (e) {
+      if (e.touches && e.touches[0]) {
+        active = true;
+        Audio.unlock();
+        updateStick(e.touches[0].clientX, e.touches[0].clientY);
+        e.preventDefault();
+      }
+    }, { passive: false });
+    zone.addEventListener('touchmove', function (e) {
+      if (active && e.touches && e.touches[0]) {
+        updateStick(e.touches[0].clientX, e.touches[0].clientY);
+        e.preventDefault();
+      }
+    }, { passive: false });
+    zone.addEventListener('touchend', resetStick);
+    zone.addEventListener('touchcancel', resetStick);
+
+    zone.addEventListener('mousedown', function (e) {
+      active = true;
+      Audio.unlock();
+      updateStick(e.clientX, e.clientY);
+    });
+    window.addEventListener('mousemove', function (e) {
+      if (active) updateStick(e.clientX, e.clientY);
+    });
+    window.addEventListener('mouseup', function () {
+      if (active) resetStick();
+    });
+  }
+
+  function setupNetworkingCallbacks() {
+    Net.on('status', function (msg) {
+      var es = document.getElementById('entry-status');
+      if (es) es.textContent = msg;
+    });
+
+    Net.on('error', function (msg) {
+      var es = document.getElementById('entry-status');
+      if (es) es.textContent = msg;
+      alert(msg);
+    });
+
+    Net.on('peerJoin', function (pid, name) {
+      if (!hostState) return;
+      Engine.addOrUpdateHuman(hostState, pid, name, null);
+      broadcastStateNow();
+      refreshLobbyView();
+    });
+
+    Net.on('peerLeave', function (pid) {
+      if (!hostState) return;
+      Engine.handlePlayerDisconnect(hostState, pid);
+      broadcastStateNow();
+      refreshLobbyView();
+    });
+
+    Net.on('message', function (data, fromPid) {
+      if (!data) return;
+      if (Net.isHost()) {
+        if (!hostState) return;
+        if (data.type === 'hello' || data.type === 'lobby_select') {
+          Engine.addOrUpdateHuman(hostState, fromPid, data.name, data.countryId);
+          broadcastStateNow();
+          refreshLobbyView();
+        } else if (data.type === 'input') {
+          var gp = Engine.getPlayerByPeerPid(hostState, fromPid);
+          if (gp) Engine.setPlayerInput(hostState, gp.id, data.dx, data.dy);
+        } else if (data.type === 'action') {
+          var gp2 = Engine.getPlayerByPeerPid(hostState, fromPid);
+          if (gp2) handleActionOnHost(gp2.id, data);
+        }
+      } else {
+        // Guest receives state from Host
+        if (data.type === 'private_init') {
+          myPlayerId = data.myPlayerId;
+          myRole = data.role;
+          myImpostorIds = data.impostorIds || [];
+        } else if (data.type === 'snapshot') {
+          if (data.events) playEvents(data.events);
+          applySnapshotAndScreen(data.snapshot);
+          if (data.snapshot.phase === 'lobby') refreshLobbyView();
+        }
+      }
+    });
+  }
+
+  function bindEvents() {
+    document.getElementById('btn-mode-solo').onclick = function () {
+      Audio.unlock();
+      Audio.play('click');
+      Net.cleanup();
+      isSolo = true;
+      hostState = Engine.createLobbyState(getInputName(), myCountryId);
+      viewSnapshot = Engine.buildPublicSnapshot(hostState, false);
+      enterLobbyRoomView(false, '');
+      refreshLobbyView();
+    };
+
+    document.getElementById('btn-mode-host').onclick = function () {
+      Audio.unlock();
+      Audio.play('click');
+      isSolo = false;
+      document.getElementById('entry-status').textContent = 'ルームを作成しています...';
+      Net.hostRoom().then(function (res) {
+        hostState = Engine.createLobbyState(getInputName(), myCountryId);
+        viewSnapshot = Engine.buildPublicSnapshot(hostState, false);
+        enterLobbyRoomView(true, res.roomCode);
+        refreshLobbyView();
+      });
+    };
+
+    document.getElementById('btn-mode-join').onclick = function () {
+      Audio.unlock();
+      Audio.play('click');
+      var code = document.getElementById('input-room-code').value.trim();
+      if (!code) {
+        document.getElementById('entry-status').textContent = '4桁のルーム番号を入れてください';
+        return;
+      }
+      isSolo = false;
+      document.getElementById('entry-status').textContent = '接続しています...';
+      Net.joinRoom(code, getInputName()).then(function () {
+        hostState = null;
+        enterLobbyRoomView(false, code);
+      }).catch(function (err) {
+        document.getElementById('entry-status').textContent = err.message || '接続できませんでした';
+      });
+    };
+
+    document.getElementById('btn-leave-room').onclick = function () {
+      Net.cleanup();
+      hostState = null;
+      viewSnapshot = null;
+      lastRenderedPhase = 'lobby';
+      document.getElementById('lobby-room').classList.add('hidden');
+      document.getElementById('lobby-entry').classList.remove('hidden');
+      UI.showScreen('screen-lobby');
+    };
+
+    // Host settings change sync
+    var setIds = ['set-difficulty', 'set-impostors', 'set-human-role', 'set-grace', 'set-tasks', 'set-easy-jp', 'set-confirm-eject'];
+    setIds.forEach(function (id) {
+      document.getElementById(id).onchange = function () {
+        if (!hostState) return;
+        hostState.settings = readSettingsFromDom();
+        broadcastStateNow();
+        refreshLobbyView();
+      };
+    });
+
+    document.getElementById('btn-start-match').onclick = function () {
+      if (!hostState) return;
+      Audio.unlock();
+      lastSimMs = Date.now();
+      hostState.settings = readSettingsFromDom();
+      Engine.addOrUpdateHuman(hostState, 0, getInputName(), myCountryId);
+      Engine.startMatch(hostState, hostState.settings);
+
+      var hostPriv = Engine.buildPrivateInit(hostState, 'p0');
+      myPlayerId = hostPriv.myPlayerId;
+      myRole = hostPriv.role;
+      myImpostorIds = hostPriv.impostorIds;
+
+      if (!isSolo) {
+        var gpids = Net.getConnectedGuestPids();
+        for (var i = 0; i < gpids.length; i++) {
+          var gp = Engine.getPlayerByPeerPid(hostState, gpids[i]);
+          if (gp) {
+            Net.sendTo(gpids[i], Object.assign({ type: 'private_init' }, Engine.buildPrivateInit(hostState, gp.id)));
+          }
+        }
+      }
+      broadcastStateNow();
+      applySnapshotAndScreen(Engine.buildPublicSnapshot(hostState, myRole === 'impostor'));
+    };
+
+    // Gameplay HUD Buttons
+    document.getElementById('btn-hud-tasks').onclick = function () {
+      document.getElementById('hud-task-drawer').classList.toggle('hidden');
+    };
+    document.getElementById('btn-hud-map').onclick = function () {
+      if (activeModal && activeModal.kind === 'map') closeModal();
+      else openMapModal('map');
+    };
+    document.getElementById('btn-hud-jp').onclick = function () {
+      if (!viewSnapshot || !viewSnapshot.settings) return;
+      viewSnapshot.settings.easyJapanese = !viewSnapshot.settings.easyJapanese;
+      if (hostState) hostState.settings.easyJapanese = viewSnapshot.settings.easyJapanese;
+    };
+    document.getElementById('btn-hud-mute').onclick = function () {
+      var m = Audio.toggleMute();
+      document.getElementById('btn-hud-mute').textContent = m ? '🔇' : '🔊';
+    };
+    document.getElementById('btn-hud-exit').onclick = function () {
+      if (hostState) {
+        hostState.phase = 'lobby';
+        broadcastStateNow();
+      } else {
+        Net.cleanup();
+      }
+      lastRenderedPhase = 'lobby';
+      UI.showScreen('screen-lobby');
+      refreshLobbyView();
+    };
+
+    document.getElementById('btn-act-use').onclick = triggerUseAction;
+    document.getElementById('btn-act-report').onclick = function () {
+      if (!viewSnapshot) return;
+      var ctxAct = UI.computeContextActions(viewSnapshot, myPlayerId, myRole);
+      if (ctxAct.nearBody) sendAction({ action: 'report', bodyId: ctxAct.nearBody.id });
+    };
+    document.getElementById('btn-act-kill').onclick = function () {
+      if (!viewSnapshot) return;
+      var ctxAct = UI.computeContextActions(viewSnapshot, myPlayerId, myRole);
+      if (ctxAct.nearVictim) sendAction({ action: 'kill', targetId: ctxAct.nearVictim.id });
+    };
+    document.getElementById('btn-act-vent').onclick = function () {
+      if (!viewSnapshot) return;
+      var ctxAct = UI.computeContextActions(viewSnapshot, myPlayerId, myRole);
+      if (!ctxAct.nearVent) return;
+      if (ctxAct.me.inVent) {
+        openVentModal(ctxAct.me);
+      } else {
+        sendAction({ action: 'vent', targetVentId: ctxAct.nearVent.id });
+        setTimeout(function () {
+          var me2 = viewSnapshot && viewSnapshot.players.filter(function (p) { return p.id === myPlayerId; })[0];
+          if (me2 && me2.inVent) openVentModal(me2);
+        }, 80);
+      }
+    };
+    document.getElementById('btn-act-sabotage').onclick = openSabotageModal;
+
+    // Meeting Tabs
+    var qtabs = document.querySelectorAll('.qtab');
+    for (var qt = 0; qt < qtabs.length; qt++) {
+      (function (btn) {
+        btn.onclick = function () {
+          for (var j = 0; j < qtabs.length; j++) qtabs[j].classList.remove('active');
+          btn.classList.add('active');
+          localUiState.quickTab = btn.getAttribute('data-qtab');
+          if (viewSnapshot) {
+            UI.renderMeetingScreen(viewSnapshot, myPlayerId, localUiState, {
+              onVote: function (tid) { sendAction({ action: 'vote', targetId: tid }); },
+              onQuickAction: function (qa) { sendAction({ action: 'meeting_msg', payload: qa }); }
+            });
+          }
+        };
+      })(qtabs[qt]);
+    }
+
+    document.getElementById('tab-meet-vote').onclick = function () {
+      document.querySelector('.meeting-body').classList.remove('show-map');
+      document.getElementById('tab-meet-vote').className = 'btn sm primary';
+      document.getElementById('tab-meet-map').className = 'btn sm secondary';
+    };
+    document.getElementById('tab-meet-map').onclick = function () {
+      document.querySelector('.meeting-body').classList.add('show-map');
+      document.getElementById('tab-meet-vote').className = 'btn sm secondary';
+      document.getElementById('tab-meet-map').className = 'btn sm primary';
+    };
+
+    document.getElementById('custom-chat-form').onsubmit = function (e) {
+      e.preventDefault();
+      var inp = document.getElementById('input-custom-chat');
+      var txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      sendAction({ action: 'meeting_msg', payload: { kind: 'custom_text', text: txt } });
+    };
+
+    document.getElementById('btn-play-again').onclick = function () {
+      if (Net.isHost() && hostState) {
+        hostState.phase = 'lobby';
+        broadcastStateNow();
+        applySnapshotAndScreen(Engine.buildPublicSnapshot(hostState, false));
+      } else {
+        UI.showScreen('screen-lobby');
+        lastRenderedPhase = 'lobby';
+        refreshLobbyView();
+      }
+    };
+
+    // Keyboard Controls
+    window.addEventListener('keydown', function (e) {
+      var tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      keysDown[e.code] = true;
+      if (!viewSnapshot || viewSnapshot.phase !== 'playing') return;
+      if (e.code === 'KeyE' || e.code === 'Space') {
+        e.preventDefault();
+        triggerUseAction();
+      } else if (e.code === 'KeyR') {
+        document.getElementById('btn-act-report').click();
+      } else if (e.code === 'KeyQ') {
+        document.getElementById('btn-act-kill').click();
+      } else if (e.code === 'KeyV') {
+        document.getElementById('btn-act-vent').click();
+      } else if (e.code === 'KeyM') {
+        document.getElementById('btn-hud-map').click();
+      } else if (e.code === 'Escape') {
+        closeModal();
+      }
+    });
+
+    window.addEventListener('keyup', function (e) {
+      keysDown[e.code] = false;
+    });
+  }
+
+  function init() {
+    UI.initHeroBalls();
+    setupJoystick();
+    setupNetworkingCallbacks();
+    bindEvents();
+
+    // Pre-fill room code if invited via ?room=XXXX
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var roomParam = params.get('room');
+      if (roomParam) {
+        document.getElementById('input-room-code').value = roomParam;
+        document.getElementById('entry-status').textContent = '招待コード ' + roomParam + ' が入っています。「参加」を押してね！';
+      }
+    } catch (e) {}
+
+    setInterval(hostSimTick, 50);
+    requestAnimationFrame(mainLoop);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  return {
+    getHostState: function () { return hostState; },
+    getSnapshot: function () { return viewSnapshot; },
+    getMyPlayerId: function () { return myPlayerId; },
+    getMyRole: function () { return myRole; },
+    sendAction: sendAction
+  };
+})();

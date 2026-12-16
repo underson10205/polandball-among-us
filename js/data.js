@@ -1,0 +1,313 @@
+(function (root) {
+  'use strict';
+
+  var COUNTRIES = [
+    {
+      id: 'poland',
+      name: 'ポーランド',
+      kana: 'ポーランド',
+      color: '#dc143c',
+      emoji: '🇵🇱',
+      tagline: '宇宙へ飛びたい主人公！',
+      flavorLines: ['ポーランドは うちゅうに いけるんだ！', 'おそうじなら まかせて！']
+    },
+    {
+      id: 'japan',
+      name: '日本',
+      kana: 'にほん',
+      color: '#bc002d',
+      emoji: '🇯🇵',
+      tagline: 'まじめで礼儀正しいクルー',
+      flavorLines: ['きっちり じゅんばんに 確認しよう。', 'ルールは まもるのが 一番だね。']
+    },
+    {
+      id: 'usa',
+      name: 'アメリカ',
+      kana: 'アメリカ',
+      color: '#3c3b6e',
+      emoji: '🇺🇸',
+      tagline: '勢いよく推理するリーダー肌',
+      flavorLines: ['ヘイ！ みんな オレの 話をきけ！', 'フリーダムに 調査しようぜ！']
+    },
+    {
+      id: 'uk',
+      name: 'イギリス',
+      kana: 'イギリス',
+      color: '#012169',
+      emoji: '🇬🇧',
+      tagline: '紅茶片手の紳士探偵',
+      flavorLines: ['おや、ちょっとした 矛盾ですな。', 'ティータイムの じゃまは しないでくれ。']
+    },
+    {
+      id: 'france',
+      name: 'フランス',
+      kana: 'フランス',
+      color: '#002395',
+      emoji: '🇫🇷',
+      tagline: 'おしゃれで鋭い観察眼',
+      flavorLines: ['トレ・ビアン！ いい視点だね。', 'あわてず きれいに 推理しよう。']
+    },
+    {
+      id: 'germany',
+      name: 'ドイツ',
+      kana: 'ドイツ',
+      color: '#dd0000',
+      emoji: '🇩🇪',
+      tagline: '時間とアリバイに超きびしい',
+      flavorLines: ['作業は けいかくどおり すすんでいる！', 'じこくの ズレは ゆるさないぞ。']
+    },
+    {
+      id: 'italy',
+      name: 'イタリア',
+      kana: 'イタリア',
+      color: '#009246',
+      emoji: '🇮🇹',
+      tagline: '陽気でジェスチャーたっぷり',
+      flavorLines: ['マンマミーア！ びっくりしたよ！', 'カフェテリアの ピザが きになるな〜']
+    },
+    {
+      id: 'sweden',
+      name: 'スウェーデン',
+      kana: 'スウェーデン',
+      color: '#006aa7',
+      emoji: '🇸🇪',
+      tagline: 'DIYと配線修理の達人',
+      flavorLines: ['くみたて作業なら ぼくの 得意分野！', 'シンプルに 整理して みよう。']
+    },
+    {
+      id: 'spain',
+      name: 'スペイン',
+      kana: 'スペイン',
+      color: '#aa151b',
+      emoji: '🇪🇸',
+      tagline: '情熱的に仲間を信じるタイプ',
+      flavorLines: ['アミーゴ！ きっと だいじょうぶさ！', 'おちついて みんなで 考えよう！']
+    },
+    {
+      id: 'brazil_ball',
+      name: 'ブラジル',
+      kana: 'ブラジル',
+      color: '#009c3b',
+      emoji: '🇧🇷',
+      tagline: 'おしゃべり好きなムードメーカー',
+      flavorLines: ['フフフ、おもしろくなって きたね！', 'みんな ニコニコ してたかな？']
+    },
+    {
+      id: 'swiss_ball',
+      name: 'スイス',
+      kana: 'スイス',
+      color: '#dc2626',
+      emoji: '🇨🇭',
+      tagline: '中立で冷静なチェック役',
+      flavorLines: ['ぼくは ちゅうりつに 事実だけ 見るよ。', 'お医者さん役も まかせてね。']
+    },
+    {
+      id: 'korea_ball',
+      name: '韓国',
+      kana: 'かんこく',
+      color: '#0047a0',
+      emoji: '🇰🇷',
+      tagline: 'スピーディにタスクをこなす',
+      flavorLines: ['パリパリ！ はやく タスク おわらせよう！', '監視カメラも みておくといいよ。']
+    },
+    {
+      id: 'greece_ball',
+      name: 'ギリシャ',
+      kana: 'ギリシャ',
+      color: '#0d5eaf',
+      emoji: '🇬🇷',
+      tagline: 'ロジック好きの哲学者タイプ',
+      flavorLines: ['なぜ そう言えるのか 考えよう。', 'しょうこを ならべて みようか。']
+    },
+    {
+      id: 'turkey_ball',
+      name: 'トルコ',
+      kana: 'トルコ',
+      color: '#e30a17',
+      emoji: '🇹🇷',
+      tagline: '度胸があって頼れる仲間',
+      flavorLines: ['おどろかないぞ、しっかり 見てるからな！', 'お茶でも のんで ひと休みしたいね。']
+    },
+    {
+      id: 'argentina_ball',
+      name: 'アルゼンチン',
+      kana: 'アルゼンチン',
+      color: '#75aadb',
+      emoji: '🇦🇷',
+      tagline: 'フットワーク軽い偵察役',
+      flavorLines: ['あっちも こっちも 走りまわってたよ！', 'パスみたいに 情報を つなごう！']
+    },
+    {
+      id: 'portugal',
+      name: 'ポルトガル',
+      kana: 'ポルトガル',
+      color: '#006600',
+      emoji: '🇵🇹',
+      tagline: '大航海時代からのナビ担当',
+      flavorLines: ['ナビゲーションの 星が きれいだよ。', '航路の チェックは バッチリさ！']
+    }
+  ];
+
+  var COUNTRY_MAP = {};
+  for (var i = 0; i < COUNTRIES.length; i++) {
+    COUNTRY_MAP[COUNTRIES[i].id] = COUNTRIES[i];
+  }
+
+  var PERSONALITIES = {
+    detective: {
+      id: 'detective',
+      name: '名探偵タイプ',
+      kana: 'めいたんてい',
+      contradictionChance: 0.92,
+      speakPriority: 1.3,
+      voteThreshold: 2.2
+    },
+    cautious: {
+      id: 'cautious',
+      name: '慎重タイプ',
+      kana: 'しんちょう',
+      contradictionChance: 0.72,
+      speakPriority: 0.9,
+      voteThreshold: 3.1
+    },
+    forgetful: {
+      id: 'forgetful',
+      name: 'うっかりタイプ',
+      kana: 'うっかり',
+      contradictionChance: 0.55,
+      speakPriority: 0.85,
+      voteThreshold: 2.7
+    },
+    talkative: {
+      id: 'talkative',
+      name: 'おしゃべりタイプ',
+      kana: 'おしゃべり',
+      contradictionChance: 0.75,
+      speakPriority: 1.4,
+      voteThreshold: 1.9
+    }
+  };
+
+  var PERSONALITY_IDS = ['detective', 'cautious', 'forgetful', 'talkative'];
+
+  var DEFAULT_SETTINGS = {
+    totalPlayers: 10,
+    impostorCount: 2,
+    difficulty: 'normal', // 'easy' | 'normal' | 'hard'
+    gracePeriodSec: 25,
+    killCooldownSec: 22,
+    meetingDiscussSec: 15,
+    meetingVoteSec: 55,
+    tasksPerCrew: 5,
+    easyJapanese: false,
+    humanRoleMode: 'random', // 'random' | 'crew_only'
+    confirmEjects: true,
+    moveSpeed: 215
+  };
+
+  var TASKS = [
+    { id: 'wiring', name: 'はいせん つなぎ', kana: 'はいせん つなぎ', roomPool: ['electrical', 'admin', 'navigation', 'storage'], visual: false, icon: '🔌' },
+    { id: 'medscan', name: 'いむしつ スキャン', kana: 'からだ スキャン', roomPool: ['medbay'], visual: true, icon: '🩺' },
+    { id: 'asteroids', name: 'いんせき うちおとし', kana: 'いんせき うち', roomPool: ['weapons'], visual: true, icon: '☄️' },
+    { id: 'card_swipe', name: 'カード とうし', kana: 'カード ピッ', roomPool: ['admin'], visual: false, icon: '💳' },
+    { id: 'trash', name: 'ゴミすて レバー', kana: 'ゴミすて', roomPool: ['cafeteria', 'o2', 'storage'], visual: false, icon: '🗑️' },
+    { id: 'fuel', name: 'ねんりょう ほきゅう', kana: 'ねんりょう いれ', roomPool: ['upper_engine', 'shields'], visual: false, icon: '⛽' },
+    { id: 'numbers', name: '1〜10 じゅんばん押し', kana: 'すうじ じゅんばん', roomPool: ['reactor', 'security'], visual: false, icon: '🔢' },
+    { id: 'leaves', name: 'はっぱ おそうじ', kana: 'はっぱ そうじ', roomPool: ['o2'], visual: false, icon: '🍃' }
+  ];
+
+  var TASK_MAP = {};
+  for (var t = 0; t < TASKS.length; t++) {
+    TASK_MAP[TASKS[t].id] = TASKS[t];
+  }
+
+  var SABOTAGES = {
+    lights: {
+      id: 'lights',
+      name: 'ていでん（くらい！）',
+      kana: 'ていでん',
+      roomId: 'electrical',
+      urgent: false,
+      timerSec: 0,
+      icon: '💡'
+    },
+    reactor: {
+      id: 'reactor',
+      name: 'リアクター異常！',
+      kana: 'リアクター ぴんち！',
+      roomId: 'reactor',
+      urgent: true,
+      timerSec: 42,
+      icon: '☢️'
+    },
+    o2: {
+      id: 'o2',
+      name: 'さんそ へってる！',
+      kana: 'さんそ ぴんち！',
+      roomId: 'o2',
+      urgent: true,
+      timerSec: 42,
+      icon: '🫧'
+    },
+    doors: {
+      id: 'doors',
+      name: 'ドア へいさ',
+      kana: 'ドア しめ',
+      roomId: null,
+      urgent: false,
+      timerSec: 10,
+      icon: '🚪'
+    }
+  };
+
+  function getCountry(id) {
+    return COUNTRY_MAP[id] || COUNTRIES[0];
+  }
+
+  function getCountryName(id, easyMode) {
+    var c = getCountry(id);
+    return easyMode ? c.kana : c.name;
+  }
+
+  function txt(easyMode, normalStr, easyStr) {
+    return easyMode ? (easyStr || normalStr) : normalStr;
+  }
+
+  function cloneSettings(src) {
+    var out = {};
+    var k;
+    for (k in DEFAULT_SETTINGS) {
+      if (Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, k)) {
+        out[k] = DEFAULT_SETTINGS[k];
+      }
+    }
+    if (src) {
+      for (k in src) {
+        if (Object.prototype.hasOwnProperty.call(src, k) && src[k] !== undefined) {
+          out[k] = src[k];
+        }
+      }
+    }
+    return out;
+  }
+
+  var api = {
+    COUNTRIES: COUNTRIES,
+    COUNTRY_MAP: COUNTRY_MAP,
+    PERSONALITIES: PERSONALITIES,
+    PERSONALITY_IDS: PERSONALITY_IDS,
+    DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    TASKS: TASKS,
+    TASK_MAP: TASK_MAP,
+    SABOTAGES: SABOTAGES,
+    getCountry: getCountry,
+    getCountryName: getCountryName,
+    txt: txt,
+    cloneSettings: cloneSettings
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  root.PBAmongData = api;
+})(typeof window !== 'undefined' ? window : globalThis);

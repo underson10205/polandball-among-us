@@ -1,0 +1,180 @@
+const assert = require('assert');
+const Data = require('../js/data.js');
+const MapMod = require('../js/map.js');
+const Engine = require('../js/gameEngine.js');
+
+function testMapAndVents() {
+  assert.strictEqual(MapMod.ROOMS.length, 12, 'Should have 12 rooms');
+  for (const a of MapMod.ROOMS) {
+    assert(MapMod.isWalkable(a.center.x, a.center.y), `Room center walkable: ${a.id}`);
+    for (const b of MapMod.ROOMS) {
+      const p = MapMod.findPath(a.center.x, a.center.y, b.center.x, b.center.y);
+      assert(p.length > 0, `Path exists ${a.id} -> ${b.id}`);
+    }
+  }
+  for (const v of MapMod.VENTS) {
+    assert.strictEqual(v.targets.length, 2, `Vent ${v.id} connects to 2 siblings`);
+    for (const tid of v.targets) {
+      assert(MapMod.VENT_MAP[tid].targets.includes(v.id), `Vent symmetry ${v.id} <-> ${tid}`);
+    }
+  }
+  console.log('✓ Map 12x12 reachability & vent symmetry');
+}
+
+function testLobbyAndRoles() {
+  const st = Engine.createLobbyState('パパ', 'japan');
+  Engine.addOrUpdateHuman(st, 1, '長男', 'usa');
+  Engine.addOrUpdateHuman(st, 2, '次男', 'poland');
+  Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2, humanRoleMode: 'crew_only' });
+
+  assert.strictEqual(st.players.length, 10, 'Always 10 players');
+  const imps = st.players.filter((p) => p.role === 'impostor');
+  const crews = st.players.filter((p) => p.role === 'crewmate');
+  assert.strictEqual(imps.length, 2, '2 impostors');
+  assert.strictEqual(crews.length, 8, '8 crewmates');
+  assert(st.players[0].role === 'crewmate' && st.players[1].role === 'crewmate' && st.players[2].role === 'crewmate', 'crew_only keeps humans crew');
+
+  const pub = Engine.buildPublicSnapshot(st, false);
+  assert.strictEqual(pub.players[3].role, undefined, 'Public snapshot hides other roles before gameover');
+  console.log('✓ Lobby 10-player setup, crew_only mode & role secrecy');
+}
+
+function testGraceKillReportMeetingEjectionAndWin() {
+  const st = Engine.createLobbyState('パパ', 'japan');
+  Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2, gracePeriodSec: 25, killCooldownSec: 0, meetingDiscussSec: 1, meetingVoteSec: 5 });
+
+  // Advance past role_reveal (3.4s)
+  for (let i = 0; i < 40; i++) Engine.step(st, 0.1);
+  assert.strictEqual(st.phase, 'playing');
+
+  const imp = st.players.find((p) => p.role === 'impostor');
+  const crew = st.players.find((p) => p.role === 'crewmate');
+  imp.killCooldown = 0;
+  crew.x = imp.x + 20;
+  crew.y = imp.y;
+
+  // Grace period blocks kill
+  assert.strictEqual(Engine.tryKill(st, imp.id, crew.id), false, 'Grace period prevents early kill');
+
+  // Force grace end and kill
+  st.roundGraceLeft = 0;
+  assert.strictEqual(Engine.tryKill(st, imp.id, crew.id), true, 'Kill succeeds after grace period');
+  assert.strictEqual(crew.alive, false);
+  assert.strictEqual(st.bodies.length, 1);
+
+  // Another crewmate reports body
+  const rep = st.players.find((p) => p.alive && p.role === 'crewmate');
+  rep.x = st.bodies[0].x + 15;
+  rep.y = st.bodies[0].y;
+  assert.strictEqual(Engine.tryReport(st, rep.id, st.bodies[0].id), true, 'Report starts meeting');
+  assert.strictEqual(st.phase, 'meeting');
+
+  // Transition to voting and vote out both impostors one by one or test ejection
+  for (let i = 0; i < 15; i++) Engine.step(st, 0.1);
+  assert.strictEqual(st.meeting.subPhase, 'voting');
+
+  // All alive vote for imp
+  for (const p of st.players) {
+    if (p.alive) Engine.castVote(st, p.id, imp.id);
+  }
+  assert.strictEqual(st.meeting.subPhase, 'vote_result');
+  assert.strictEqual(st.meeting.result.ejectedId, imp.id);
+
+  for (let i = 0; i < 40; i++) Engine.step(st, 0.1);
+  assert.strictEqual(st.phase, 'ejection');
+  assert.strictEqual(imp.alive, false);
+
+  for (let i = 0; i < 40; i++) Engine.step(st, 0.1);
+  assert.strictEqual(st.phase, 'playing', 'Resumes playing with 1 impostor left');
+
+  // Eject 2nd impostor -> crew victory
+  const imp2 = st.players.find((p) => p.alive && p.role === 'impostor');
+  const caller = st.players.find((p) => p.alive && p.role === 'crewmate');
+  st.emergencyCooldown = 0;
+  caller.x = MapMod.EMERGENCY_BUTTON.x;
+  caller.y = MapMod.EMERGENCY_BUTTON.y;
+  assert.strictEqual(Engine.tryEmergency(st, caller.id), true);
+  for (let i = 0; i < 15; i++) Engine.step(st, 0.1);
+  for (const p of st.players) {
+    if (p.alive) Engine.castVote(st, p.id, imp2.id);
+  }
+  for (let i = 0; i < 90; i++) Engine.step(st, 0.1);
+  assert.strictEqual(st.phase, 'gameover');
+  assert.strictEqual(st.winner, 'crewmate');
+  assert.strictEqual(st.winReason, 'ejected_all');
+  console.log('✓ Grace protection, kill, report, voting, ejection & crew win');
+}
+
+function testTasksWinSabotageLossAndDisconnect() {
+  // 1. Task 100% victory
+  const st = Engine.createLobbyState('パパ', 'japan');
+  Engine.addOrUpdateHuman(st, 1, '子1', 'poland');
+  Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2 });
+  st.phase = 'playing';
+
+  // Disconnect guest pid 1 -> seamlessly becomes CPU
+  Engine.handlePlayerDisconnect(st, 1);
+  const formerGuest = st.players.find((p) => p.countryId === 'poland');
+  assert.strictEqual(formerGuest.isCpu, true, 'Disconnected guest handed over to CPU');
+
+  for (const p of st.players) {
+    if (p.role === 'crewmate') {
+      for (const tk of p.tasks) {
+        Engine.completeTask(st, p.id, tk.spotId);
+      }
+    }
+  }
+  assert.strictEqual(st.phase, 'gameover');
+  assert.strictEqual(st.winner, 'crewmate');
+  assert.strictEqual(st.winReason, 'tasks_complete');
+
+  // 2. Sabotage fix vs timeout loss
+  const st2 = Engine.createLobbyState('パパ', 'japan');
+  Engine.startMatch(st2, { totalPlayers: 10, impostorCount: 2 });
+  st2.phase = 'playing';
+  st2.sabotageCooldown = 0;
+  const imp = st2.players.find((p) => p.role === 'impostor');
+  assert.strictEqual(Engine.trySabotage(st2, imp.id, 'reactor'), true);
+  assert.strictEqual(st2.sabotage.active, 'reactor');
+  const crew = st2.players.find((p) => p.role === 'crewmate');
+  assert.strictEqual(Engine.fixSabotage(st2, crew.id, 'reactor'), true);
+  assert.strictEqual(st2.sabotage.active, null);
+
+  st2.sabotageCooldown = 0;
+  Engine.trySabotage(st2, imp.id, 'o2');
+  st2.sabotage.timer = 0.05;
+  Engine.step(st2, 0.1);
+  assert.strictEqual(st2.phase, 'gameover');
+  assert.strictEqual(st2.winner, 'impostor');
+  assert.strictEqual(st2.winReason, 'sabotage_o2');
+  console.log('✓ Tasks 100% win, sabotage fix/loss & disconnect CPU fallback');
+}
+
+function testVentAndDoors() {
+  const st = Engine.createLobbyState('パパ', 'japan');
+  Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2 });
+  st.phase = 'playing';
+  const imp = st.players.find((p) => p.role === 'impostor');
+  const vMed = MapMod.VENT_MAP.v_med;
+  imp.x = vMed.x;
+  imp.y = vMed.y;
+
+  assert.strictEqual(Engine.tryVent(st, imp.id, 'v_med'), true);
+  assert.strictEqual(imp.inVent, true);
+  assert.strictEqual(Engine.tryVent(st, imp.id, 'v_elec'), true);
+  assert.strictEqual(imp.ventId, 'v_elec');
+  assert.strictEqual(Engine.tryVent(st, imp.id, null), true);
+  assert.strictEqual(imp.inVent, false);
+  assert.strictEqual(MapMod.getRoomAt(imp.x, imp.y), 'electrical');
+
+  assert.strictEqual(Engine.trySabotage(st, imp.id, 'doors', 'cafeteria'), true);
+  assert(st.sabotage.doors.cafeteria > 0, 'Cafeteria doors closed');
+  console.log('✓ Vent loop & door sabotage');
+}
+
+testMapAndVents();
+testLobbyAndRoles();
+testGraceKillReportMeetingEjectionAndWin();
+testTasksWinSabotageLossAndDisconnect();
+testVentAndDoors();
+console.log('ALL ENGINE TESTS PASSED!');
