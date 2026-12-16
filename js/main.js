@@ -33,7 +33,7 @@ window.PBAmongApp = (function () {
     quickTargetId: null,
     lastRenderedMeetingNo: 0,
     renderedMsgIds: {},
-    lastSpokenMsgId: null,
+    spokenMsgIds: {},
     showAlibiMap: false
   };
 
@@ -189,8 +189,14 @@ window.PBAmongApp = (function () {
     return {
       onVote: function (targetId) { sendAction({ action: 'vote', targetId: targetId }); },
       onQuickAction: function (qAct) { sendAction({ action: 'meeting_msg', payload: qAct }); },
-      onNextSpeaker: function () { sendAction({ action: 'next_speaker' }); },
-      onStartVoting: function () { sendAction({ action: 'start_voting' }); }
+      onNextSpeaker: function () {
+        if (Speech) Speech.stop();
+        sendAction({ action: 'next_speaker' });
+      },
+      onStartVoting: function () {
+        if (Speech) Speech.stop();
+        sendAction({ action: 'start_voting' });
+      }
     };
   }
 
@@ -218,7 +224,7 @@ window.PBAmongApp = (function () {
         localUiState.stamps = {};
         localUiState.lastRenderedMeetingNo = 0;
         localUiState.renderedMsgIds = {};
-        localUiState.lastSpokenMsgId = null;
+        localUiState.spokenMsgIds = {};
         UI.showScreen('screen-reveal');
         UI.renderRoleReveal(snap, myPlayerId, myRole, myImpostorIds);
       } else if (snap.phase === 'playing') {
@@ -266,8 +272,10 @@ window.PBAmongApp = (function () {
     } else if (act === 'meeting_msg') {
       Engine.submitMeetingAction(hostState, playerId, msg.payload);
     } else if (act === 'next_speaker') {
+      if (Speech) Speech.stop();
       Engine.advanceMeetingSpeaker(hostState);
     } else if (act === 'start_voting') {
+      if (Speech) Speech.stop();
       Engine.startMeetingVotingNow(hostState);
     } else if (act === 'vote') {
       Engine.castVote(hostState, playerId, msg.targetId);
@@ -526,10 +534,11 @@ window.PBAmongApp = (function () {
     if (elapsed <= 0) return;
 
     // Step in chunks up to 0.1s (cap catch-up at 1.2s per tick if background throttled)
+    var speechBusy = !!(Speech && Speech.isSpeaking());
     var rem = Math.min(1.2, elapsed);
     while (rem > 0.001 && hostState.phase !== 'gameover') {
       var stepDt = Math.min(0.1, rem);
-      Engine.step(hostState, stepDt);
+      Engine.step(hostState, stepDt, { speechBusy: speechBusy });
       rem -= stepDt;
     }
 

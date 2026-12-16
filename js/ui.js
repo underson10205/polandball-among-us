@@ -715,14 +715,16 @@ window.PBAmongUI = (function () {
       }
     }
 
-    // Chat Log (append only new messages + trigger speech synthesis for newest public message)
+    // Chat Log (append only new messages + enqueue speech synthesis sequentially)
     var chatLog = document.getElementById('meeting-chat-log');
-    var latestNewPublicMsg = null;
+    var newPublicMsgs = [];
     if (chatLog) {
       if (localUiState.lastRenderedMeetingNo !== m.number) {
         chatLog.innerHTML = '';
         localUiState.renderedMsgIds = {};
+        localUiState.spokenMsgIds = {};
         localUiState.lastRenderedMeetingNo = m.number;
+        if (window.PBAmongSpeech) window.PBAmongSpeech.stop();
       }
       var added = false;
       for (i = 0; i < m.messages.length; i++) {
@@ -733,7 +735,7 @@ window.PBAmongUI = (function () {
 
         localUiState.renderedMsgIds[msg.id] = true;
         added = true;
-        if (!msg.ghostOnly) latestNewPublicMsg = msg;
+        if (!msg.ghostOnly) newPublicMsgs.push(msg);
 
         var row = document.createElement('div');
         row.className = 'chat-item tag-' + (msg.tag || 'chat');
@@ -770,15 +772,20 @@ window.PBAmongUI = (function () {
       }
     }
 
-    if (latestNewPublicMsg && localUiState.lastSpokenMsgId !== latestNewPublicMsg.id && window.PBAmongSpeech) {
-      localUiState.lastSpokenMsgId = latestNewPublicMsg.id;
-      var spPlayer = null;
-      for (i = 0; i < snapshot.players.length; i++) {
-        if (snapshot.players[i].id === latestNewPublicMsg.senderId) { spPlayer = snapshot.players[i]; break; }
+    if (newPublicMsgs.length && window.PBAmongSpeech) {
+      if (!localUiState.spokenMsgIds) localUiState.spokenMsgIds = {};
+      for (var nmi = 0; nmi < newPublicMsgs.length; nmi++) {
+        var pm = newPublicMsgs[nmi];
+        if (localUiState.spokenMsgIds[pm.id]) continue;
+        localUiState.spokenMsgIds[pm.id] = true;
+        var spPlayer = null;
+        for (i = 0; i < snapshot.players.length; i++) {
+          if (snapshot.players[i].id === pm.senderId) { spPlayer = snapshot.players[i]; break; }
+        }
+        var spCountry = spPlayer ? spPlayer.countryId : null;
+        var spName = spPlayer ? Data.getCountryName(spPlayer.countryId, easy) : '';
+        window.PBAmongSpeech.speakMessage(pm, spCountry, spName);
       }
-      var spCountry = spPlayer ? spPlayer.countryId : null;
-      var spName = spPlayer ? Data.getCountryName(spPlayer.countryId, easy) : '';
-      window.PBAmongSpeech.speakMessage(latestNewPublicMsg, spCountry, spName);
     }
 
     // Summary Board vs Map Toggle

@@ -170,28 +170,56 @@ async function saveShot(page, name) {
     // Verify caller-first spotlight prompt & 1.5x distinct voice profiles across all 16 countries
     const waitingCaller = await desk.ev("document.getElementById('meeting-spotlight').classList.contains('waiting-caller')");
     if (!waitingCaller) throw new Error('Expected waiting-caller spotlight when human opens meeting');
-    const voiceCheck = await desk.ev(`(() => {
+    const voiceCheck = await desk.ev(`(async () => {
       const profs = Object.values(PBAmongSpeech.VOICE_PROFILES);
       const allFast = profs.length === 16 && profs.every(p => p.rate >= 1.35 && p.rate <= 1.75);
       const p1 = PBAmongSpeech.getProfile('japan');
       const p2 = PBAmongSpeech.getProfile('usa');
       const cleaned = PBAmongSpeech.cleanText('武器庫（ぶきこ）で見た！') === '武器庫で見た！';
       const noRoomParens = PBAmongMap.ROOMS.every(r => !/[（(]/.test(r.name));
-      PBAmongSpeech.speakMessage({ senderId: 'p1', text: 'テスト発話→カフェテリア' }, 'japan', '日本');
-      return allFast && p1.pitch !== p2.pitch && cleaned && noRoomParens;
-    })()`);
-    if (!voiceCheck) throw new Error('Expected 16 fast 1.5x voice profiles with distinct pitches and no furigana');
 
-    // Advance twice via "みんなに聞く / つぎの人へ" so CPUs speak in turn & populate summary board
-    await desk.ev("document.getElementById('btn-meet-next').click()");
-    await sleep(300);
-    await desk.ev("document.getElementById('btn-meet-next').click()");
-    await sleep(350);
-    const msgCountBefore = await desk.ev("document.querySelectorAll('#meeting-chat-log .chat-item').length");
+      const synth = window.speechSynthesis;
+      const origSpeak = synth.speak.bind(synth);
+      const origCancel = synth.cancel.bind(synth);
+      const spoken = [];
+      let cancelCount = 0;
+      synth.speak = (utt) => { spoken.push(utt); if (utt.onstart) utt.onstart(); };
+      synth.cancel = () => { cancelCount++; };
+      try {
+        PBAmongSpeech.stop();
+        cancelCount = 0;
+        PBAmongSpeech.speakMessage({ id: 'q1', senderId: 'p1', text: '一番目' }, 'japan', '日本');
+        PBAmongSpeech.speakMessage({ id: 'q2', senderId: 'p2', text: '二番目' }, 'usa', 'アメリカ');
+        const noMidCancel = cancelCount === 0;
+        const firstOnlyStarted = spoken.length === 1 && PBAmongSpeech.isSpeaking() === true && PBAmongSpeech.getQueueLength() === 1;
+        spoken[0].onend();
+        await new Promise((r) => setTimeout(r, 340));
+        const secondStartedAfterEnd = spoken.length === 2;
+        spoken[1].onend();
+        const doneNotSpeaking = PBAmongSpeech.isSpeaking() === false;
+        return allFast && p1.pitch !== p2.pitch && cleaned && noRoomParens &&
+          noMidCancel && firstOnlyStarted && secondStartedAfterEnd && doneNotSpeaking;
+      } finally {
+        PBAmongSpeech.stop();
+        synth.speak = origSpeak;
+        synth.cancel = origCancel;
+      }
+    })()`);
+    if (!voiceCheck) throw new Error('Expected 16 fast 1.5x voices, no furigana, and non-interrupting FIFO queue');
+
+    // Advance speakers via "みんなに聞く / つぎの人へ" until CPUs speak & populate summary board
+    let msgCountBefore = 0;
+    let summaryCards = 0;
+    for (let step = 0; step < 6; step++) {
+      await desk.ev("document.getElementById('btn-meet-next').click()");
+      await sleep(300);
+      msgCountBefore = await desk.ev("document.querySelectorAll('#meeting-chat-log .chat-item').length");
+      summaryCards = await desk.ev("document.querySelectorAll('#alibi-summary-board .summary-room-card, #alibi-summary-board .summary-contr-card').length");
+      if (msgCountBefore >= 2 && summaryCards >= 1) break;
+    }
     if (msgCountBefore < 2) throw new Error('Expected CPU testimonies after next-speaker clicks, got ' + msgCountBefore);
 
     // Verify summary board populated and map toggle switches back and forth
-    const summaryCards = await desk.ev("document.querySelectorAll('#alibi-summary-board .summary-room-card, #alibi-summary-board .summary-contr-card').length");
     if (summaryCards < 1) throw new Error('Expected alibi summary board cards');
     await desk.ev("document.getElementById('btn-toggle-alibi-view').click()");
     await sleep(200);

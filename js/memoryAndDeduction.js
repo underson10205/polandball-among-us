@@ -299,6 +299,7 @@
       sweatingIds: {},      // playerId -> true (visual nervous tell)
       pendingReplies: [],   // [{ delayRemaining, responderId, askKind, askerId }]
       cpuSpeakCooldown: 1.8,
+      sawSpeechStart: false,
       lastSpeakerId: null
     };
 
@@ -908,7 +909,7 @@
       tag = 'question';
       brain.pressedCount[action.targetId] = (brain.pressedCount[action.targetId] || 0) + 1;
       brain.pendingReplies.push({
-        delayRemaining: 0.7,
+        delayRemaining: 0.5,
         responderId: action.targetId,
         askKind: 'ask_where',
         askerId: actorId
@@ -919,7 +920,7 @@
       tag = 'question';
       brain.pressedCount[action.targetId] = (brain.pressedCount[action.targetId] || 0) + 1;
       brain.pendingReplies.push({
-        delayRemaining: 0.7,
+        delayRemaining: 0.5,
         responderId: action.targetId,
         askKind: 'ask_with',
         askerId: actorId

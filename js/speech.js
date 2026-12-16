@@ -24,7 +24,14 @@ window.PBAmongSpeech = (function () {
   var enabled = true;
   var unlocked = false;
   var jaVoices = [];
-  var speakTimer = null;
+  var allVoiceCount = 0;
+  var speechQueue = [];
+  var queuedIds = {};
+  var activeUtterance = null;
+  var isCurrentlySpeaking = false;
+  var startCheckTimer = null;
+  var safetyTimer = null;
+  var nextGapTimer = null;
 
   function hasSynth() {
     return typeof window !== 'undefined' &&
@@ -32,10 +39,26 @@ window.PBAmongSpeech = (function () {
       typeof window.SpeechSynthesisUtterance !== 'undefined';
   }
 
+  function clearTimers() {
+    if (startCheckTimer) {
+      clearTimeout(startCheckTimer);
+      startCheckTimer = null;
+    }
+    if (safetyTimer) {
+      clearTimeout(safetyTimer);
+      safetyTimer = null;
+    }
+    if (nextGapTimer) {
+      clearTimeout(nextGapTimer);
+      nextGapTimer = null;
+    }
+  }
+
   function refreshVoices() {
     if (!hasSynth()) return;
     try {
       var all = window.speechSynthesis.getVoices() || [];
+      allVoiceCount = all.length;
       var list = [];
       for (var i = 0; i < all.length; i++) {
         var lang = String(all[i].lang || '').toLowerCase();
@@ -83,42 +106,139 @@ window.PBAmongSpeech = (function () {
   }
 
   function stop() {
-    if (speakTimer) {
-      clearTimeout(speakTimer);
-      speakTimer = null;
-    }
+    clearTimers();
+    speechQueue = [];
+    queuedIds = {};
+    activeUtterance = null;
+    isCurrentlySpeaking = false;
     if (!hasSynth()) return;
     try {
       window.speechSynthesis.cancel();
     } catch (e) {}
   }
 
-  function speakMessage(msg, countryId, speakerName) {
+  function playNext() {
+    if (!enabled || !hasSynth() || speechQueue.length === 0) {
+      clearTimers();
+      activeUtterance = null;
+      isCurrentlySpeaking = false;
+      return;
+    }
+
+    clearTimers();
+    var item = speechQueue.shift();
+    isCurrentlySpeaking = true;
+
+    try {
+      var utt = new window.SpeechSynthesisUtterance(item.fullText);
+      utt.lang = 'ja-JP';
+      utt.pitch = item.prof.pitch;
+      utt.rate = item.prof.rate;
+      if (jaVoices.length > 0) {
+        utt.voice = jaVoices[item.prof.voiceSlot % jaVoices.length];
+      }
+      activeUtterance = utt;
+
+      var settled = false;
+      var didStart = false;
+
+      var finishCurrent = function () {
+        if (settled) return;
+        settled = true;
+        clearTimers();
+        activeUtterance = null;
+        if (enabled && speechQueue.length > 0) {
+          nextGapTimer = setTimeout(function () {
+            nextGapTimer = null;
+            playNext();
+          }, 280);
+        } else {
+          isCurrentlySpeaking = false;
+        }
+      };
+
+      utt.onstart = function () {
+        didStart = true;
+        if (startCheckTimer) {
+          clearTimeout(startCheckTimer);
+          startCheckTimer = null;
+        }
+      };
+      utt.onend = finishCurrent;
+      utt.onerror = finishCurrent;
+
+      window.speechSynthesis.speak(utt);
+
+      var startWaitMs = allVoiceCount > 0 ? 1200 : 350;
+      startCheckTimer = setTimeout(function () {
+        startCheckTimer = null;
+        if (settled || didStart) return;
+        var busy = false;
+        try {
+          busy = !!(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+        } catch (e) {}
+        if (!busy) {
+          finishCurrent();
+        }
+      }, startWaitMs);
+
+      var maxMs = Math.round(Math.max(6000, Math.min(18000, (item.fullText.length * 240) / Math.max(0.8, item.prof.rate) + 4000)));
+      safetyTimer = setTimeout(function () {
+        safetyTimer = null;
+        if (settled) return;
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        finishCurrent();
+      }, maxMs);
+    } catch (e) {
+      activeUtterance = null;
+      if (enabled && speechQueue.length > 0) {
+        nextGapTimer = setTimeout(function () {
+          nextGapTimer = null;
+          playNext();
+        }, 280);
+      } else {
+        isCurrentlySpeaking = false;
+      }
+    }
+  }
+
+  function speakMessage(msg, countryId, speakerName, opts) {
     if (!enabled || !hasSynth() || !msg || !msg.text) return;
     refreshVoices();
 
     var body = cleanText(msg.text);
     if (!body) return;
 
+    if (opts && opts.interrupt) {
+      stop();
+    }
+
+    if (msg.id) {
+      if (queuedIds[msg.id]) return;
+      queuedIds[msg.id] = true;
+    }
+
     var isSystem = msg.senderId === 'system';
     var fullText = isSystem ? body : ((speakerName ? (speakerName + '。') : '') + body);
     var prof = isSystem ? { pitch: 1.0, rate: 1.50, voiceSlot: 0 } : getProfile(countryId);
 
-    stop();
-    speakTimer = setTimeout(function () {
-      speakTimer = null;
-      if (!enabled || !hasSynth()) return;
-      try {
-        var utt = new window.SpeechSynthesisUtterance(fullText);
-        utt.lang = 'ja-JP';
-        utt.pitch = prof.pitch;
-        utt.rate = prof.rate;
-        if (jaVoices.length > 0) {
-          utt.voice = jaVoices[prof.voiceSlot % jaVoices.length];
-        }
-        window.speechSynthesis.speak(utt);
-      } catch (e) {}
-    }, 35);
+    speechQueue.push({
+      id: msg.id || null,
+      fullText: fullText,
+      prof: prof
+    });
+
+    if (!isCurrentlySpeaking && !nextGapTimer) {
+      playNext();
+    }
+  }
+
+  function isSpeaking() {
+    return !!(enabled && hasSynth() && (isCurrentlySpeaking || speechQueue.length > 0 || nextGapTimer));
+  }
+
+  function getQueueLength() {
+    return speechQueue.length;
   }
 
   function setEnabled(flag) {
@@ -142,6 +262,8 @@ window.PBAmongSpeech = (function () {
     unlock: unlock,
     stop: stop,
     speakMessage: speakMessage,
+    isSpeaking: isSpeaking,
+    getQueueLength: getQueueLength,
     setEnabled: setEnabled,
     toggle: toggle,
     isEnabled: isEnabled

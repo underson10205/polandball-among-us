@@ -200,7 +200,15 @@ function testCallerFirstAndPacedMeeting() {
   assert.strictEqual(Engine.advanceMeetingSpeaker(st), true);
   assert.strictEqual(st.meeting.waitingForCaller, false);
   assert.strictEqual(st.meeting.messages.length, 2, 'First CPU spoke after advance');
-  assert(st.meetingBrain.cpuSpeakCooldown >= 2.4 && st.meetingBrain.cpuSpeakCooldown <= 4.8, 'CPU speech cooldown matches 1.5x voice speed');
+  assert(st.meetingBrain.cpuSpeakCooldown >= 2.6 && st.meetingBrain.cpuSpeakCooldown <= 7.2, 'CPU speech cooldown matches estimated duration');
+
+  // While browser TTS is speaking (speechBusy: true), CPUs NEVER interrupt even over 15s
+  for (let i = 0; i < 150; i++) Engine.step(st, 0.1, { speechBusy: true });
+  assert.strictEqual(st.meeting.messages.length, 2, 'Next CPU waits while speechBusy is true');
+
+  // Once current speaker finishes (speechBusy: false), next CPU starts cleanly ~0.55s later
+  for (let i = 0; i < 8; i++) Engine.step(st, 0.1, { speechBusy: false });
+  assert.strictEqual(st.meeting.messages.length, 3, 'Next CPU speaks after speechBusy becomes false');
 
   // Exhaust all remaining CPU speakers -> timer must NOT be cut down to 4s
   for (let s = 0; s < 20; s++) Engine.advanceMeetingSpeaker(st);
@@ -211,7 +219,7 @@ function testCallerFirstAndPacedMeeting() {
   assert.strictEqual(Engine.startMeetingVotingNow(st), true);
   assert.strictEqual(st.meeting.subPhase, 'voting');
   assert.strictEqual(st.meeting.timer, 20, 'Voting starts at 20s');
-  console.log('✓ Defaults (120s/20s), caller-first wait, 1.5x cooldown & non-cut timer');
+  console.log('✓ Defaults (120s/20s), caller-first wait, speechBusy gating & non-cut timer');
 }
 
 testMapAndVents();

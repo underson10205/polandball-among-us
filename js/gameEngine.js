@@ -491,7 +491,7 @@
 
   function estimateSpeechDurationSec(text) {
     var len = String(text || '').length;
-    return Math.max(2.4, Math.min(4.8, 1.2 + len * 0.095));
+    return Math.max(2.6, Math.min(7.2, 1.4 + len * 0.11));
   }
 
   function startMeeting(state, callerId, reason, body) {
@@ -560,6 +560,8 @@
       tag: 'system',
       sweating: false
     });
+    state.meetingBrain.cpuSpeakCooldown = estimateSpeechDurationSec(sysMsg);
+    state.meetingBrain.sawSpeechStart = false;
 
     state.events.push({ type: 'meeting_start', reason: reason, callerId: callerId });
     return true;
@@ -622,10 +624,15 @@
     msg.id = 'm_' + state.meeting.messages.length + '_' + Math.floor(state.totalElapsedSec * 100);
     state.meeting.messages.push(msg);
 
+    state.meetingBrain.sawSpeechStart = false;
+    state.meetingBrain.cpuSpeakCooldown = Math.max(
+      state.meetingBrain.cpuSpeakCooldown || 0,
+      estimateSpeechDurationSec(msg.text)
+    );
+
     if (state.meeting.waitingForCaller && playerId === state.meeting.callerId) {
       state.meeting.waitingForCaller = false;
       state.meeting.callerWaitTimer = 0;
-      state.meetingBrain.cpuSpeakCooldown = 2.2;
     }
 
     state.events.push({ type: 'chat_msg', senderId: playerId });
@@ -647,6 +654,7 @@
     if (nextMsg) {
       nextMsg.id = 'm_' + m.messages.length + '_' + Math.floor(state.totalElapsedSec * 100);
       m.messages.push(nextMsg);
+      brain.sawSpeechStart = false;
       brain.cpuSpeakCooldown = estimateSpeechDurationSec(nextMsg.text);
       state.events.push({ type: 'chat_msg', senderId: nextMsg.senderId });
       return true;
@@ -800,10 +808,12 @@
     }
   }
 
-  function step(state, dt) {
+  function step(state, dt, options) {
     if (!dt || dt <= 0) return;
     if (dt > 0.1) dt = 0.1;
     state.totalElapsedSec += dt;
+
+    var speechBusy = !!(options && options.speechBusy);
 
     if (state.phase === 'role_reveal') {
       state.phaseTimer -= dt;
@@ -826,8 +836,19 @@
       var brain = state.meetingBrain;
       m.timer -= dt;
 
-      // Update pending direct human question replies
-      if (brain && brain.pendingReplies.length) {
+      if (brain) {
+        if (speechBusy) {
+          brain.sawSpeechStart = true;
+        } else if (brain.sawSpeechStart) {
+          brain.sawSpeechStart = false;
+          if (brain.cpuSpeakCooldown > 0.55) {
+            brain.cpuSpeakCooldown = 0.55;
+          }
+        }
+      }
+
+      // Update pending direct human question replies (wait until current speech finishes!)
+      if (brain && brain.pendingReplies.length && !speechBusy) {
         for (var pr = brain.pendingReplies.length - 1; pr >= 0; pr--) {
           brain.pendingReplies[pr].delayRemaining -= dt;
         }
@@ -836,6 +857,7 @@
           if (replyMsg) {
             replyMsg.id = 'm_' + m.messages.length + '_' + Math.floor(state.totalElapsedSec * 100);
             m.messages.push(replyMsg);
+            brain.sawSpeechStart = false;
             brain.cpuSpeakCooldown = Math.max(brain.cpuSpeakCooldown, estimateSpeechDurationSec(replyMsg.text));
             state.events.push({ type: 'chat_msg', senderId: replyMsg.senderId });
           }
@@ -851,18 +873,23 @@
           if (brain) brain.cpuSpeakCooldown = 0.4;
         }
       } else if (brain && m.subPhase !== 'vote_result') {
-        // Periodic CPU testimonies paced cleanly to speech duration
-        brain.cpuSpeakCooldown -= dt;
-        if (brain.cpuSpeakCooldown <= 0) {
-          var cpuMsg = Deduction.generateNextCpuMessage(state, brain);
-          if (cpuMsg) {
-            cpuMsg.id = 'm_' + m.messages.length + '_' + Math.floor(state.totalElapsedSec * 100);
-            m.messages.push(cpuMsg);
-            brain.cpuSpeakCooldown = estimateSpeechDurationSec(cpuMsg.text);
-            state.events.push({ type: 'chat_msg', senderId: cpuMsg.senderId });
-          } else {
-            brain.cpuSpeakCooldown = 2.0;
-            m.allCpusFinished = true;
+        if (speechBusy) {
+          brain.cpuSpeakCooldown = Math.max(0.55, brain.cpuSpeakCooldown - dt);
+        } else {
+          // Periodic CPU testimonies wait cleanly until active speech finishes
+          brain.cpuSpeakCooldown -= dt;
+          if (brain.cpuSpeakCooldown <= 0) {
+            var cpuMsg = Deduction.generateNextCpuMessage(state, brain);
+            if (cpuMsg) {
+              cpuMsg.id = 'm_' + m.messages.length + '_' + Math.floor(state.totalElapsedSec * 100);
+              m.messages.push(cpuMsg);
+              brain.sawSpeechStart = false;
+              brain.cpuSpeakCooldown = estimateSpeechDurationSec(cpuMsg.text);
+              state.events.push({ type: 'chat_msg', senderId: cpuMsg.senderId });
+            } else {
+              brain.cpuSpeakCooldown = 2.0;
+              m.allCpusFinished = true;
+            }
           }
         }
       }
