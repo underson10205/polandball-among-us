@@ -7,6 +7,7 @@ window.PBAmongApp = (function () {
   var Engine = window.PBAmongEngine;
   var Net = window.PBAmongNet;
   var Audio = window.PBAmongAudio;
+  var Speech = window.PBAmongSpeech;
   var Tasks = window.PBAmongTasks;
   var Renderer = window.PBAmongRenderer;
   var UI = window.PBAmongUI;
@@ -31,7 +32,9 @@ window.PBAmongApp = (function () {
     quickTab: 'ask',
     quickTargetId: null,
     lastRenderedMeetingNo: 0,
-    renderedMsgIds: {}
+    renderedMsgIds: {},
+    lastSpokenMsgId: null,
+    showAlibiMap: false
   };
 
   var lastFrameMs = 0;
@@ -178,6 +181,15 @@ window.PBAmongApp = (function () {
     }
   }
 
+  function getMeetingHandlers() {
+    return {
+      onVote: function (targetId) { sendAction({ action: 'vote', targetId: targetId }); },
+      onQuickAction: function (qAct) { sendAction({ action: 'meeting_msg', payload: qAct }); },
+      onNextSpeaker: function () { sendAction({ action: 'next_speaker' }); },
+      onStartVoting: function () { sendAction({ action: 'start_voting' }); }
+    };
+  }
+
   function applySnapshotAndScreen(snap) {
     viewSnapshot = snap;
     if (!snap) return;
@@ -192,6 +204,9 @@ window.PBAmongApp = (function () {
     if (snap.phase !== lastRenderedPhase) {
       closeModal();
       document.getElementById('hud-task-drawer').classList.add('hidden');
+      if (snap.phase !== 'meeting' && Speech) {
+        Speech.stop();
+      }
       if (snap.phase === 'lobby') {
         UI.showScreen('screen-lobby');
         refreshLobbyView();
@@ -199,11 +214,13 @@ window.PBAmongApp = (function () {
         localUiState.stamps = {};
         localUiState.lastRenderedMeetingNo = 0;
         localUiState.renderedMsgIds = {};
+        localUiState.lastSpokenMsgId = null;
         UI.showScreen('screen-reveal');
         UI.renderRoleReveal(snap, myPlayerId, myRole, myImpostorIds);
       } else if (snap.phase === 'playing') {
         UI.showScreen('screen-play');
       } else if (snap.phase === 'meeting') {
+        localUiState.lastMeetingRenderKey = '';
         UI.showScreen('screen-meeting');
       } else if (snap.phase === 'ejection') {
         UI.showScreen('screen-eject');
@@ -215,15 +232,13 @@ window.PBAmongApp = (function () {
     }
 
     if (snap.phase === 'meeting') {
-      UI.renderMeetingScreen(snap, myPlayerId, localUiState, {
-        onVote: function (targetId) { sendAction({ action: 'vote', targetId: targetId }); },
-        onQuickAction: function (qAct) { sendAction({ action: 'meeting_msg', payload: qAct }); }
-      });
+      UI.renderMeetingScreen(snap, myPlayerId, localUiState, getMeetingHandlers());
     }
   }
 
   function sendAction(msg) {
     Audio.unlock();
+    if (Speech) Speech.unlock();
     if (Net.isHost() && hostState) {
       handleActionOnHost(myPlayerId, msg);
     } else {
@@ -246,6 +261,10 @@ window.PBAmongApp = (function () {
       if (vp) vp.activeVisualTask = !!msg.active;
     } else if (act === 'meeting_msg') {
       Engine.submitMeetingAction(hostState, playerId, msg.payload);
+    } else if (act === 'next_speaker') {
+      Engine.advanceMeetingSpeaker(hostState);
+    } else if (act === 'start_voting') {
+      Engine.startMeetingVotingNow(hostState);
     } else if (act === 'vote') {
       Engine.castVote(hostState, playerId, msg.targetId);
     }
@@ -690,6 +709,7 @@ window.PBAmongApp = (function () {
   function bindEvents() {
     document.getElementById('btn-mode-solo').onclick = function () {
       Audio.unlock();
+      if (Speech) Speech.unlock();
       Audio.play('click');
       Net.cleanup();
       isSolo = true;
@@ -701,6 +721,7 @@ window.PBAmongApp = (function () {
 
     document.getElementById('btn-mode-host').onclick = function () {
       Audio.unlock();
+      if (Speech) Speech.unlock();
       Audio.play('click');
       isSolo = false;
       document.getElementById('entry-status').textContent = 'ルームを作成しています...';
@@ -714,6 +735,7 @@ window.PBAmongApp = (function () {
 
     document.getElementById('btn-mode-join').onclick = function () {
       Audio.unlock();
+      if (Speech) Speech.unlock();
       Audio.play('click');
       var code = document.getElementById('input-room-code').value.trim();
       if (!code) {
@@ -754,6 +776,7 @@ window.PBAmongApp = (function () {
     document.getElementById('btn-start-match').onclick = function () {
       if (!hostState) return;
       Audio.unlock();
+      if (Speech) Speech.unlock();
       lastSimMs = Date.now();
       hostState.settings = readSettingsFromDom();
       Engine.addOrUpdateHuman(hostState, 0, getInputName(), myCountryId);
@@ -833,7 +856,7 @@ window.PBAmongApp = (function () {
     };
     document.getElementById('btn-act-sabotage').onclick = openSabotageModal;
 
-    // Meeting Tabs
+    // Meeting Tabs & Voice / View toggles
     var qtabs = document.querySelectorAll('.qtab');
     for (var qt = 0; qt < qtabs.length; qt++) {
       (function (btn) {
@@ -842,10 +865,7 @@ window.PBAmongApp = (function () {
           btn.classList.add('active');
           localUiState.quickTab = btn.getAttribute('data-qtab');
           if (viewSnapshot) {
-            UI.renderMeetingScreen(viewSnapshot, myPlayerId, localUiState, {
-              onVote: function (tid) { sendAction({ action: 'vote', targetId: tid }); },
-              onQuickAction: function (qa) { sendAction({ action: 'meeting_msg', payload: qa }); }
-            });
+            UI.renderMeetingScreen(viewSnapshot, myPlayerId, localUiState, getMeetingHandlers());
           }
         };
       })(qtabs[qt]);
@@ -861,6 +881,26 @@ window.PBAmongApp = (function () {
       document.getElementById('tab-meet-vote').className = 'btn sm secondary';
       document.getElementById('tab-meet-map').className = 'btn sm primary';
     };
+
+    var voiceBtn = document.getElementById('btn-meet-voice');
+    if (voiceBtn) {
+      voiceBtn.onclick = function () {
+        if (!Speech) return;
+        Speech.unlock();
+        var on = Speech.toggle();
+        voiceBtn.textContent = on ? '🔊 音声ON' : '🔇 音声OFF';
+      };
+    }
+
+    var toggleAlibiBtn = document.getElementById('btn-toggle-alibi-view');
+    if (toggleAlibiBtn) {
+      toggleAlibiBtn.onclick = function () {
+        localUiState.showAlibiMap = !localUiState.showAlibiMap;
+        if (viewSnapshot && viewSnapshot.phase === 'meeting') {
+          UI.renderMeetingScreen(viewSnapshot, myPlayerId, localUiState, getMeetingHandlers());
+        }
+      };
+    }
 
     document.getElementById('custom-chat-form').onsubmit = function (e) {
       e.preventDefault();

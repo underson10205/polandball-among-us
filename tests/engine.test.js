@@ -172,9 +172,38 @@ function testVentAndDoors() {
   console.log('✓ Vent loop & door sabotage');
 }
 
+function testCallerFirstAndPacedMeeting() {
+  const st = Engine.createLobbyState('パパ', 'japan');
+  Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2 });
+  st.phase = 'playing';
+  st.emergencyCooldown = 0;
+
+  const p0 = st.players[0]; // Human caller
+  p0.x = MapMod.EMERGENCY_BUTTON.x;
+  p0.y = MapMod.EMERGENCY_BUTTON.y;
+  assert.strictEqual(Engine.tryEmergency(st, p0.id), true);
+  assert.strictEqual(st.meeting.waitingForCaller, true, 'Human caller waits first');
+
+  // Step 2s -> CPUs do NOT interrupt while waitingForCaller
+  for (let i = 0; i < 20; i++) Engine.step(st, 0.1);
+  assert.strictEqual(st.meeting.messages.length, 1, 'Only system message while waiting for human caller');
+
+  // Advance speaker manually -> ends waiting & speaks CPU
+  assert.strictEqual(Engine.advanceMeetingSpeaker(st), true);
+  assert.strictEqual(st.meeting.waitingForCaller, false);
+  assert.strictEqual(st.meeting.messages.length, 2, 'First CPU spoke after advance');
+  assert(st.meetingBrain.cpuSpeakCooldown >= 3.5, 'CPU speech cooldown >= 3.5s so text does not flood');
+
+  // Skip straight to voting
+  assert.strictEqual(Engine.startMeetingVotingNow(st), true);
+  assert.strictEqual(st.meeting.subPhase, 'voting');
+  console.log('✓ Human caller-first wait, paced CPU cooldown & voting jump');
+}
+
 testMapAndVents();
 testLobbyAndRoles();
 testGraceKillReportMeetingEjectionAndWin();
 testTasksWinSabotageLossAndDisconnect();
 testVentAndDoors();
+testCallerFirstAndPacedMeeting();
 console.log('ALL ENGINE TESTS PASSED!');

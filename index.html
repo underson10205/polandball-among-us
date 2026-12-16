@@ -233,13 +233,16 @@
         </div>
         <div class="meeting-mobile-tabs">
           <button id="tab-meet-vote" class="btn sm primary">💬 話・投票</button>
-          <button id="tab-meet-map" class="btn sm secondary">🗺️ アリバイマップ</button>
+          <button id="tab-meet-map" class="btn sm secondary">📋 証言まとめ</button>
         </div>
-        <div class="meeting-timer-box">⏱️ <span id="meeting-timer">55</span>s</div>
+        <div class="meeting-head-right">
+          <button id="btn-meet-voice" class="btn sm secondary" title="機械音声の読み上げ切替">🔊 音声ON</button>
+          <div class="meeting-timer-box">⏱️ <span id="meeting-timer">50</span>s</div>
+        </div>
       </header>
 
       <div class="meeting-body">
-        <!-- Left/Main: Players + Voting + Chat + Quick Cards -->
+        <!-- Left/Main: Players + Spotlight + Chat + Quick Cards -->
         <div id="meeting-col-main" class="meeting-col-main">
           <div class="meeting-players-panel">
             <div class="panel-mini-head">
@@ -247,6 +250,22 @@
               <button id="btn-vote-skip" class="btn sm warning">⏭️ スキップ投票</button>
             </div>
             <div id="meeting-player-grid" class="meeting-player-grid"></div>
+          </div>
+
+          <!-- Current Speaker Spotlight -->
+          <div id="meeting-spotlight" class="meeting-spotlight">
+            <canvas id="spotlight-canvas" width="54" height="54"></canvas>
+            <div class="spotlight-body">
+              <div class="spotlight-meta">
+                <span id="spotlight-tag" class="spotlight-tag">🎤 はじめに</span>
+                <strong id="spotlight-name">会議をひらいた人</strong>
+              </div>
+              <div id="spotlight-text" class="spotlight-text">発言をまっています…</div>
+            </div>
+            <div class="spotlight-actions">
+              <button id="btn-meet-next" class="btn sm accent" type="button">⏭️ つぎの人へ</button>
+              <button id="btn-meet-vote-now" class="btn sm primary" type="button">🗳️ 投票へ</button>
+            </div>
           </div>
 
           <div class="meeting-chat-panel">
@@ -268,15 +287,22 @@
           </div>
         </div>
 
-        <!-- Right: Visual Alibi Map -->
+        <!-- Right: Easy-to-read Alibi Summary Board + Toggleable Map -->
         <div id="meeting-col-map" class="meeting-col-map">
           <div class="alibi-card">
-            <div class="alibi-head">
-              <strong>🗺️ ビジュアル・アリバイマップ</strong>
-              <small>みんなが「いた」と言った部屋と⚡矛盾を自動表示！</small>
+            <div class="alibi-head-row">
+              <div class="alibi-head">
+                <strong>📋 みんなの証言まとめ</strong>
+                <small>ウソの矛盾と「いた部屋」を自動で整理！</small>
+              </div>
+              <button id="btn-toggle-alibi-view" class="btn sm secondary" type="button">🗺️ 地図でみる</button>
             </div>
-            <canvas id="alibi-canvas" width="600" height="405"></canvas>
-            <div id="alibi-contradictions-list" class="contradictions-list"></div>
+
+            <div id="alibi-summary-board" class="alibi-summary-board"></div>
+
+            <div id="alibi-map-wrap" class="alibi-map-wrap hidden">
+              <canvas id="alibi-canvas" width="600" height="405"></canvas>
+            </div>
           </div>
         </div>
       </div>
@@ -329,6 +355,7 @@
   <script src="js/gameEngine.js"></script>
   <script src="js/network.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/speech.js"></script>
   <script src="js/tasks.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/ui.js"></script>

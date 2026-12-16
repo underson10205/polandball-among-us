@@ -120,7 +120,33 @@ function testHumanQuickQuestionsAndHumanImpostorLie() {
   console.log('✓ Human one-tap question sweating & human impostor lie detection');
 }
 
+function testCpuCallerSpeaksFirst() {
+  const st = Engine.createLobbyState('パパ', 'japan');
+  Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2, difficulty: 'normal' });
+  st.phase = 'playing';
+
+  // Even if another CPU witnessed a crime, callerCpu must speak FIRST!
+  const callerCpu = st.players.find((p) => p.isCpu && p.role === 'crewmate');
+  const otherDetective = st.players.find((p) => p.isCpu && p.role === 'crewmate' && p.id !== callerCpu.id);
+  const imp = st.players.find((p) => p.role === 'impostor');
+  placeInRoom(otherDetective, 'reactor', 0, 0);
+  placeInRoom(imp, 'reactor', 10, 0);
+  Deduction.recordImmediateWitnessEvent(st, 'vent', imp.id, 'reactor', 5);
+
+  const brain = Deduction.createMeetingBrain(st, {
+    callerId: callerCpu.id,
+    reason: 'body',
+    bodyRoomId: 'storage',
+    victimId: st.players[0].id
+  });
+  const firstMsg = Deduction.generateNextCpuMessage(st, brain);
+  assert(firstMsg && firstMsg.senderId === callerCpu.id, 'CPU caller always speaks first');
+  assert.strictEqual(firstMsg.isCallerOpening, true, 'First message flagged as caller opening');
+  console.log('✓ CPU caller always speaks first with opening reason');
+}
+
 testCrewHonestyAndVisualTaskWitness();
 testImpostorLiesContradictionAndLieLog();
 testHumanQuickQuestionsAndHumanImpostorLie();
+testCpuCallerSpeaksFirst();
 console.log('ALL DEDUCTION TESTS PASSED!');

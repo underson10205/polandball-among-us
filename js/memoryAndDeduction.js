@@ -5,8 +5,8 @@
   var MapMod = typeof module !== 'undefined' && module.exports ? require('./map.js') : root.PBAmongMap;
 
   var MEMORY_WINDOW_SEC = 42;
-  var VISION_NORMAL = 300;
-  var VISION_LIGHTS_OUT = 145;
+  var VISION_NORMAL = 360;
+  var VISION_LIGHTS_OUT = 185;
 
   function pick(arr) {
     if (!arr || !arr.length) return null;
@@ -263,14 +263,17 @@
       }
     }
 
+    var callerPlayer = (meetingInfo && meetingInfo.callerId) ? getPlayerById(state, meetingInfo.callerId) : null;
     var brain = {
       meetingNo: (state.meetingCount || 1),
       callerId: meetingInfo ? meetingInfo.callerId : null,
+      callerMustSpeakFirst: !!(callerPlayer && callerPlayer.alive && callerPlayer.isCpu),
       reason: meetingInfo ? meetingInfo.reason : 'emergency',
       bodyRoomId: meetingInfo ? meetingInfo.bodyRoomId : null,
       victimId: meetingInfo ? meetingInfo.victimId : null,
       alibiClaims: {},      // playerId -> { roomId, partnerId, claimedAt, witnessesFor:[], witnessesAgainst:[], isLie:boolean }
       contradictions: [],   // [{ suspectId, claimedRoom, seenRoom, witnessId }]
+      contradictionCalloutCount: {}, // suspectId -> count (max 2 callouts per suspect)
       suspicion: suspicion,
       spokenBasic: {},      // playerId -> true (gave initial statement)
       reportedCrime: {},    // playerId -> true (reported kill/vent)
@@ -279,7 +282,7 @@
       pressedCount: {},     // playerId -> number of times questioned
       sweatingIds: {},      // playerId -> true (visual nervous tell)
       pendingReplies: [],   // [{ delayRemaining, responderId, askKind, askerId }]
-      cpuSpeakCooldown: 0.7,
+      cpuSpeakCooldown: 2.6,
       lastSpeakerId: null
     };
 
@@ -543,22 +546,24 @@
           };
         }
 
-        // Priority 3: Call out contradiction!
+        // Priority 3: Call out contradiction! (max 2 callouts per suspect so chat stays clear)
         var pConf = Data.PERSONALITIES[cpu.personality || 'cautious'];
         if (Math.random() < (pConf ? pConf.contradictionChance : 0.7)) {
           for (var cc = 0; cc < brain.contradictions.length; cc++) {
             var contr = brain.contradictions[cc];
             var key = cpu.id + ':' + contr.suspectId;
-            if (contr.witnessId === cpu.id && !brain.calledOut[key]) {
+            var cnt = brain.contradictionCalloutCount[contr.suspectId] || 0;
+            if (contr.witnessId === cpu.id && !brain.calledOut[key] && cnt < 2) {
               brain.calledOut[key] = true;
+              brain.contradictionCalloutCount[contr.suspectId] = cnt + 1;
               brain.suspicion[cpu.id][contr.suspectId] += 3.0;
               var sn = pName(state, contr.suspectId);
               var cr = rName(state, contr.claimedRoom);
               var sr = rName(state, contr.seenRoom);
               return {
                 text: easy
-                  ? 'あれれ！？ ' + sn + ' は「' + cr + '」って いったけど、ぼく ' + sr + ' で みたよ！⚡'
-                  : 'ちょっと待って！' + sn + ' は「' + cr + '」と言ったけど、ぼくは ' + sr + ' で見たよ！⚡',
+                  ? 'あれれ！？ ' + sn + ' は「' + cr + '」って いったけど、ぼく ' + sr + ' で みたよ！'
+                  : 'ちょっと待って！' + sn + ' は「' + cr + '」と言ったけど、ぼくは ' + sr + ' で見たよ！',
                 tag: 'contradiction'
               };
             }
@@ -729,7 +734,37 @@
       }
     }
 
-    // 2. Otherwise pick an alive CPU to speak
+    // 2. If meeting caller is a CPU and hasn't given their opening statement yet, they ALWAYS speak first!
+    if (brain.callerMustSpeakFirst && brain.callerId) {
+      brain.callerMustSpeakFirst = false;
+      var callerCpu = getPlayerById(state, brain.callerId);
+      if (callerCpu && callerCpu.alive && callerCpu.isCpu) {
+        var easy = isEasy(state);
+        var callerOut = buildCpuResponseText(state, brain, callerCpu, null);
+        var prefix = '';
+        if (brain.reason === 'body' && brain.bodyRoomId) {
+          var vName = brain.victimId ? pName(state, brain.victimId) : (easy ? 'なかま' : '仲間');
+          var bRoom = rName(state, brain.bodyRoomId);
+          prefix = easy
+            ? 'ぼくが ' + bRoom + ' で ' + vName + ' を みつけたんだ！ '
+            : 'ぼくが ' + bRoom + ' で倒れた ' + vName + ' を見つけたんだ！ ';
+        } else {
+          prefix = easy
+            ? 'みんな きいて！ ぼくが かいぎボタンを おしたよ！ '
+            : 'みんな聞いて！ ぼくが緊急会議のボタンを押したんだ！ ';
+        }
+        brain.lastSpeakerId = callerCpu.id;
+        return {
+          senderId: callerCpu.id,
+          text: prefix + callerOut.text,
+          tag: callerOut.tag || 'caller',
+          sweating: !!callerOut.sweating,
+          isCallerOpening: true
+        };
+      }
+    }
+
+    // 3. Otherwise pick an alive CPU to speak
     var aliveCpus = [];
     for (var i = 0; i < state.players.length; i++) {
       var p = state.players[i];
@@ -737,7 +772,6 @@
     }
     if (!aliveCpus.length) return null;
 
-    // Prioritize CPUs who saw a crime, or haven't spoken yet, or detective with contradiction
     aliveCpus.sort(function (a, b) {
       var sa = scoreSpeakUrgency(state, brain, a);
       var sb = scoreSpeakUrgency(state, brain, b);
@@ -769,7 +803,8 @@
       }
       for (var cc = 0; cc < brain.contradictions.length; cc++) {
         var c = brain.contradictions[cc];
-        if (c.witnessId === cpu.id && !brain.calledOut[cpu.id + ':' + c.suspectId]) {
+        var cnt = (brain.contradictionCalloutCount && brain.contradictionCalloutCount[c.suspectId]) || 0;
+        if (c.witnessId === cpu.id && !brain.calledOut[cpu.id + ':' + c.suspectId] && cnt < 2) {
           score += 90;
         }
       }

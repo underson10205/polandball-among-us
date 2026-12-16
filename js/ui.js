@@ -367,6 +367,216 @@ window.PBAmongUI = (function () {
     return ctxAct;
   }
 
+  function getTagLabel(tag) {
+    if (tag === 'contradiction') return '⚡ ツッコミ';
+    if (tag === 'witness') return '🚨 もくげき！';
+    if (tag === 'caller') return '🎤 会議をひらいた人';
+    if (tag === 'vouch') return '〇 シロ証明';
+    if (tag === 'suspect') return '👀 あやしい？';
+    if (tag === 'question') return '❓ しつもん';
+    if (tag === 'defense') return '💦 いいわけ';
+    if (tag === 'skip') return '⏭️ スキップ提案';
+    if (tag === 'system') return '📢 おしらせ';
+    return '📍 アリバイ';
+  }
+
+  function renderSpotlight(snapshot, myId, easy, handlers) {
+    var m = snapshot.meeting;
+    if (!m) return;
+    var spotBox = document.getElementById('meeting-spotlight');
+    var spCanvas = document.getElementById('spotlight-canvas');
+    var tagEl = document.getElementById('spotlight-tag');
+    var nameEl = document.getElementById('spotlight-name');
+    var textEl = document.getElementById('spotlight-text');
+    var nextBtn = document.getElementById('btn-meet-next');
+    var voteNowBtn = document.getElementById('btn-meet-vote-now');
+    if (!spotBox || !tagEl || !nameEl || !textEl) return;
+
+    spotBox.className = 'meeting-spotlight';
+    var msg = m.currentSpeakerMsg;
+
+    if (m.waitingForCaller && m.subPhase === 'discuss') {
+      spotBox.classList.add('waiting-caller');
+      var callerP = null;
+      for (var c = 0; c < snapshot.players.length; c++) {
+        if (snapshot.players[c].id === m.callerId) { callerP = snapshot.players[c]; break; }
+      }
+      var cName = callerP ? Data.getCountryName(callerP.countryId, easy) : 'みんな';
+      if (spCanvas && callerP) {
+        window.PBRenderer.renderBallToCanvas(spCanvas, callerP.countryId, 'normal', 0);
+      }
+      if (m.callerId === myId) {
+        tagEl.textContent = '🎤 あなたのばん！（残り ' + (m.callerWaitTimer || 0) + 's）';
+        nameEl.textContent = 'あなた（' + cName + '）';
+        textEl.textContent = easy
+          ? 'ボタンをおした あなたから 先に はなそう！（下のボタンで発言するか「みんなに聞く」をおしてね）'
+          : '会議をひらいたあなたから先に話そう！下のボタンで発言するか「みんなに聞く」を押してね';
+      } else {
+        tagEl.textContent = '🎤 まっています（' + (m.callerWaitTimer || 0) + 's）';
+        nameEl.textContent = cName;
+        textEl.textContent = cName + ' が最初に話すのを待っています…';
+      }
+    } else if (msg) {
+      if (msg.tag) spotBox.classList.add('tag-' + msg.tag);
+      var sender = null;
+      for (var s = 0; s < snapshot.players.length; s++) {
+        if (snapshot.players[s].id === msg.senderId) { sender = snapshot.players[s]; break; }
+      }
+      if (spCanvas) {
+        var cId = sender ? sender.countryId : 'poland';
+        window.PBRenderer.renderBallToCanvas(spCanvas, cId, msg.sweating ? 'hurt' : 'happy', 0);
+      }
+      tagEl.textContent = msg.isCallerOpening ? '🎤 会議をひらいた人' : getTagLabel(msg.tag);
+      nameEl.textContent = sender
+        ? (Data.getCountryName(sender.countryId, easy) + (msg.sweating ? ' 💦' : ''))
+        : (easy ? 'おしらせ' : '宇宙船システム');
+      textEl.textContent = msg.text;
+    }
+
+    if (nextBtn) {
+      nextBtn.disabled = m.subPhase !== 'discuss';
+      nextBtn.textContent = m.waitingForCaller ? '⏭️ みんなに聞く' : '⏭️ つぎの人へ';
+      nextBtn.onclick = function () {
+        if (handlers.onNextSpeaker) handlers.onNextSpeaker();
+      };
+    }
+    if (voteNowBtn) {
+      voteNowBtn.disabled = m.subPhase !== 'discuss';
+      voteNowBtn.onclick = function () {
+        if (handlers.onStartVoting) handlers.onStartVoting();
+      };
+    }
+  }
+
+  function renderAlibiSummaryBoard(snapshot, easy) {
+    var board = document.getElementById('alibi-summary-board');
+    if (!board) return;
+    var m = snapshot.meeting;
+    if (!m) return;
+    board.innerHTML = '';
+
+    var pMap = {};
+    var i;
+    for (i = 0; i < snapshot.players.length; i++) {
+      pMap[snapshot.players[i].id] = snapshot.players[i];
+    }
+
+    var contradictions = m.contradictions || [];
+    var suspectFlags = {};
+
+    // Section 1: Clear Contradictions (Lies detected!)
+    var sec1Title = document.createElement('div');
+    sec1Title.className = 'summary-section-title';
+    sec1Title.textContent = '⚡ 見つけたウソ・話の食い違い';
+    board.appendChild(sec1Title);
+
+    if (!contradictions.length) {
+      var noContr = document.createElement('div');
+      noContr.className = 'summary-empty';
+      noContr.textContent = easy
+        ? 'まだ ウソの しょうこは 見つかっていないよ。みんなの 話を 聞いてみよう！'
+        : 'まだ話の食い違いは見つかっていません。みんなの証言やワンタップ質問で確かめよう！';
+      board.appendChild(noContr);
+    } else {
+      var grouped = {};
+      var groupKeys = [];
+      for (i = 0; i < contradictions.length; i++) {
+        var ct = contradictions[i];
+        suspectFlags[ct.suspectId] = true;
+        var gk = ct.suspectId + '|' + ct.claimedRoom + '|' + ct.seenRoom;
+        if (!grouped[gk]) {
+          grouped[gk] = { suspectId: ct.suspectId, claimedRoom: ct.claimedRoom, seenRoom: ct.seenRoom, witnessIds: [] };
+          groupKeys.push(gk);
+        }
+        if (grouped[gk].witnessIds.indexOf(ct.witnessId) === -1) {
+          grouped[gk].witnessIds.push(ct.witnessId);
+        }
+      }
+      for (i = 0; i < groupKeys.length; i++) {
+        var g = grouped[groupKeys[i]];
+        var susP = pMap[g.suspectId];
+        var sN = susP ? Data.getCountryName(susP.countryId, easy) : '?';
+        var wNames = g.witnessIds.slice(0, 3).map(function (wid) {
+          return pMap[wid] ? Data.getCountryName(pMap[wid].countryId, easy) : '?';
+        });
+        var extra = g.witnessIds.length > 3 ? (' ほか' + (g.witnessIds.length - 3) + '人') : '';
+
+        var card = document.createElement('div');
+        card.className = 'summary-contr-card';
+        var cTitle = document.createElement('div');
+        cTitle.className = 'summary-contr-title';
+        cTitle.textContent = '🚨 ' + sN + ' の話がおかしい！';
+        var cClaim = document.createElement('div');
+        cClaim.textContent = '・本人の話：「' + MapMod.getRoomName(g.claimedRoom, easy) + '」にいた';
+        var cSeen = document.createElement('div');
+        cSeen.textContent = '・目撃情報：' + wNames.join('・') + extra + ' が「' + MapMod.getRoomName(g.seenRoom, easy) + '」で見た！';
+        card.appendChild(cTitle);
+        card.appendChild(cClaim);
+        card.appendChild(cSeen);
+        board.appendChild(card);
+      }
+    }
+
+    // Section 2: Grouped Room Alibis
+    var sec2Title = document.createElement('div');
+    sec2Title.className = 'summary-section-title';
+    sec2Title.textContent = '📍 みんなが「いた」と言った場所';
+    board.appendChild(sec2Title);
+
+    var claims = m.alibiClaims || {};
+    var byRoom = {};
+    var roomKeys = [];
+    for (var pid in claims) {
+      if (!Object.prototype.hasOwnProperty.call(claims, pid)) continue;
+      var cl = claims[pid];
+      if (!cl || !cl.roomId) continue;
+      if (!byRoom[cl.roomId]) {
+        byRoom[cl.roomId] = [];
+        roomKeys.push(cl.roomId);
+      }
+      byRoom[cl.roomId].push(pid);
+    }
+
+    if (!roomKeys.length) {
+      var noClaims = document.createElement('div');
+      noClaims.className = 'summary-empty';
+      noClaims.textContent = 'これからみんなが「どこにいたか」を順番に話します…';
+      board.appendChild(noClaims);
+    } else {
+      for (i = 0; i < roomKeys.length; i++) {
+        var rid = roomKeys[i];
+        var rCard = document.createElement('div');
+        rCard.className = 'summary-room-card';
+        var rTitle = document.createElement('div');
+        rTitle.className = 'summary-room-name';
+        rTitle.textContent = '📍 ' + MapMod.getRoomName(rid, easy);
+        rCard.appendChild(rTitle);
+
+        var chips = document.createElement('div');
+        chips.className = 'summary-room-chips';
+        var list = byRoom[rid];
+        for (var j = 0; j < list.length; j++) {
+          var pl = pMap[list[j]];
+          if (!pl) continue;
+          var chip = document.createElement('div');
+          chip.className = 'summary-person-chip' + (suspectFlags[pl.id] ? ' suspect-flag' : '');
+          var cv = document.createElement('canvas');
+          cv.width = 22;
+          cv.height = 22;
+          window.PBRenderer.renderBallToCanvas(cv, pl.countryId, pl.alive ? 'normal' : 'dead', 0);
+          chip.appendChild(cv);
+
+          var nm = document.createElement('span');
+          nm.textContent = Data.getCountryName(pl.countryId, easy) + (suspectFlags[pl.id] ? ' ⚡ウソかも' : '');
+          chip.appendChild(nm);
+          chips.appendChild(chip);
+        }
+        rCard.appendChild(chips);
+        board.appendChild(rCard);
+      }
+    }
+  }
+
   function renderMeetingScreen(snapshot, myId, localUiState, handlers) {
     var m = snapshot.meeting;
     if (!m) return;
@@ -385,6 +595,9 @@ window.PBAmongUI = (function () {
     }
     if (timerEl) timerEl.textContent = String(m.timer);
 
+    // Lightweight update of spotlight countdown/waiting guide every tick
+    renderSpotlight(snapshot, myId, easy, handlers);
+
     var stampVer = localUiState.stampVer || 0;
     var voteCount = m.votes ? Object.keys(m.votes).length : 0;
     var claimCount = m.alibiClaims ? Object.keys(m.alibiClaims).length : 0;
@@ -393,6 +606,7 @@ window.PBAmongUI = (function () {
     var renderKey = [
       m.number,
       m.subPhase,
+      m.waitingForCaller ? 1 : 0,
       m.messages.length,
       voteCount,
       claimCount,
@@ -401,6 +615,7 @@ window.PBAmongUI = (function () {
       stampVer,
       localUiState.quickTab || 'ask',
       localUiState.quickTargetId || '',
+      localUiState.showAlibiMap ? 1 : 0,
       easy ? 1 : 0
     ].join('|');
 
@@ -495,8 +710,9 @@ window.PBAmongUI = (function () {
       }
     }
 
-    // Chat Log (append only new messages to avoid flicker)
+    // Chat Log (append only new messages + trigger speech synthesis for newest public message)
     var chatLog = document.getElementById('meeting-chat-log');
+    var latestNewPublicMsg = null;
     if (chatLog) {
       if (localUiState.lastRenderedMeetingNo !== m.number) {
         chatLog.innerHTML = '';
@@ -512,6 +728,8 @@ window.PBAmongUI = (function () {
 
         localUiState.renderedMsgIds[msg.id] = true;
         added = true;
+        if (!msg.ghostOnly) latestNewPublicMsg = msg;
+
         var row = document.createElement('div');
         row.className = 'chat-item tag-' + (msg.tag || 'chat');
 
@@ -547,49 +765,34 @@ window.PBAmongUI = (function () {
       }
     }
 
-    // Visual Alibi Map & Contradictions list
-    var alibiCanvas = document.getElementById('alibi-canvas');
-    if (alibiCanvas) {
-      Renderer.renderAlibiMap(alibiCanvas, snapshot, easy);
-    }
-    var contrEl = document.getElementById('alibi-contradictions-list');
-    if (contrEl) {
-      contrEl.innerHTML = '';
-      var list = m.contradictions || [];
-      if (!list.length) {
-        var ok = document.createElement('div');
-        ok.style.color = '#94a3b8';
-        ok.textContent = easy ? 'まだ むじゅん（ウソの あやしい点）は 見つかっていません。みんなに 質問してみよう！' : 'まだ証言の矛盾は見つかっていません。ワンタップ質問でアリバイを聞き出そう！';
-        contrEl.appendChild(ok);
-      } else {
-        var grouped = {};
-        var groupKeys = [];
-        for (i = 0; i < list.length; i++) {
-          var ct = list[i];
-          var gk = ct.suspectId + '|' + ct.claimedRoom + '|' + ct.seenRoom;
-          if (!grouped[gk]) {
-            grouped[gk] = { suspectId: ct.suspectId, claimedRoom: ct.claimedRoom, seenRoom: ct.seenRoom, witnessIds: [] };
-            groupKeys.push(gk);
-          }
-          if (grouped[gk].witnessIds.indexOf(ct.witnessId) === -1) {
-            grouped[gk].witnessIds.push(ct.witnessId);
-          }
-        }
-        for (i = 0; i < groupKeys.length; i++) {
-          var gItem = grouped[groupKeys[i]];
-          var item = document.createElement('div');
-          item.className = 'contradiction-item';
-          var susP = snapshot.players.filter(function (x) { return x.id === gItem.suspectId; })[0];
-          var sN = susP ? Data.getCountryName(susP.countryId, easy) : '?';
-          var wNames = gItem.witnessIds.slice(0, 3).map(function (wid) {
-            var wp = snapshot.players.filter(function (x) { return x.id === wid; })[0];
-            return wp ? Data.getCountryName(wp.countryId, easy) : '?';
-          });
-          var extra = gItem.witnessIds.length > 3 ? (' ほか' + (gItem.witnessIds.length - 3) + '人') : '';
-          item.textContent = '⚡ ' + sN + '：「' + MapMod.getRoomName(gItem.claimedRoom, easy) + '」主張 ⇔ ' + wNames.join('・') + extra + ' が「' + MapMod.getRoomName(gItem.seenRoom, easy) + '」で目撃！';
-          contrEl.appendChild(item);
-        }
+    if (latestNewPublicMsg && localUiState.lastSpokenMsgId !== latestNewPublicMsg.id && window.PBAmongSpeech) {
+      localUiState.lastSpokenMsgId = latestNewPublicMsg.id;
+      var spPlayer = null;
+      for (i = 0; i < snapshot.players.length; i++) {
+        if (snapshot.players[i].id === latestNewPublicMsg.senderId) { spPlayer = snapshot.players[i]; break; }
       }
+      var spCountry = spPlayer ? spPlayer.countryId : null;
+      var spName = spPlayer ? Data.getCountryName(spPlayer.countryId, easy) : '';
+      window.PBAmongSpeech.speakMessage(latestNewPublicMsg, spCountry, spName);
+    }
+
+    // Summary Board vs Map Toggle
+    var sumBoard = document.getElementById('alibi-summary-board');
+    var mapWrap = document.getElementById('alibi-map-wrap');
+    var toggleBtn = document.getElementById('btn-toggle-alibi-view');
+    if (sumBoard && mapWrap) {
+      sumBoard.classList.toggle('hidden', !!localUiState.showAlibiMap);
+      mapWrap.classList.toggle('hidden', !localUiState.showAlibiMap);
+    }
+    if (toggleBtn) {
+      toggleBtn.textContent = localUiState.showAlibiMap ? '📋 まとめでみる' : '🗺️ 地図でみる';
+    }
+
+    if (localUiState.showAlibiMap) {
+      var alibiCanvas = document.getElementById('alibi-canvas');
+      if (alibiCanvas) Renderer.renderAlibiMap(alibiCanvas, snapshot, easy);
+    } else {
+      renderAlibiSummaryBoard(snapshot, easy);
     }
 
     // Quick One-Tap Chat Builder

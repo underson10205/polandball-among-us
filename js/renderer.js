@@ -183,7 +183,7 @@ window.PBAmongRenderer = (function () {
     }
     if (!me) me = snapshot.players[0] || { x: 1110, y: 210, alive: true };
 
-    var zoom = cssW < 520 ? 0.84 : 1.0;
+    var zoom = cssW < 520 ? 0.68 : 0.78;
     var viewW = cssW / zoom;
     var viewH = cssH / zoom;
     var camX = me.x - viewW / 2;
@@ -250,7 +250,7 @@ window.PBAmongRenderer = (function () {
 
     // Draw Fainted Bodies (Comical X X eyes + spinning stars!)
     var lightsOut = snapshot.sabotage && snapshot.sabotage.active === 'lights';
-    var myVision = (!me.alive || myRole === 'impostor') ? 540 : (lightsOut ? 175 : 335);
+    var myVision = (!me.alive || myRole === 'impostor') ? 760 : (lightsOut ? 245 : 480);
 
     if (snapshot.bodies) {
       for (i = 0; i < snapshot.bodies.length; i++) {
@@ -325,12 +325,12 @@ window.PBAmongRenderer = (function () {
     if (me.alive) {
       var screenMeX = (me.x - camX) * zoom;
       var screenMeY = (me.y - camY) * zoom;
-      var rInner = Math.max(40, myVision * zoom * 0.58);
-      var rOuter = Math.max(80, myVision * zoom * 1.05);
+      var rInner = Math.max(60, myVision * zoom * 0.72);
+      var rOuter = Math.max(120, myVision * zoom * 1.12);
       var grad = ctx.createRadialGradient(screenMeX, screenMeY, rInner, screenMeX, screenMeY, rOuter);
       grad.addColorStop(0, 'rgba(6, 10, 20, 0)');
-      grad.addColorStop(0.75, lightsOut ? 'rgba(6, 10, 20, 0.85)' : 'rgba(6, 10, 20, 0.48)');
-      grad.addColorStop(1, lightsOut ? 'rgba(6, 10, 20, 0.96)' : 'rgba(6, 10, 20, 0.84)');
+      grad.addColorStop(0.75, lightsOut ? 'rgba(6, 10, 20, 0.84)' : 'rgba(6, 10, 20, 0.42)');
+      grad.addColorStop(1, lightsOut ? 'rgba(6, 10, 20, 0.95)' : 'rgba(6, 10, 20, 0.76)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, cssW, cssH);
     }

@@ -196,8 +196,8 @@
     difficulty: 'normal', // 'easy' | 'normal' | 'hard'
     gracePeriodSec: 25,
     killCooldownSec: 22,
-    meetingDiscussSec: 15,
-    meetingVoteSec: 55,
+    meetingDiscussSec: 50,
+    meetingVoteSec: 65,
     tasksPerCrew: 5,
     easyJapanese: false,
     humanRoleMode: 'random', // 'random' | 'crew_only'

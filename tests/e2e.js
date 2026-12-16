@@ -150,10 +150,34 @@ async function saveShot(page, name) {
     const meetActive = await desk.ev("document.getElementById('screen-meeting').classList.contains('active')");
     if (!meetActive) throw new Error('Meeting screen did not open');
 
-    // Wait for CPUs to talk & alibi map to populate
-    await sleep(3600);
+    // Verify caller-first spotlight prompt & distinct character voice profiles
+    const waitingCaller = await desk.ev("document.getElementById('meeting-spotlight').classList.contains('waiting-caller')");
+    if (!waitingCaller) throw new Error('Expected waiting-caller spotlight when human opens meeting');
+    const voiceCheck = await desk.ev(`(() => {
+      const p1 = PBAmongSpeech.getProfile('japan');
+      const p2 = PBAmongSpeech.getProfile('usa');
+      PBAmongSpeech.speakMessage({ senderId: 'p1', text: 'テスト発話→カフェテリア' }, 'japan', '日本');
+      return p1.pitch !== p2.pitch;
+    })()`);
+    if (!voiceCheck) throw new Error('Expected distinct voice profiles per country');
+
+    // Advance twice via "みんなに聞く / つぎの人へ" so CPUs speak in turn & populate summary board
+    await desk.ev("document.getElementById('btn-meet-next').click()");
+    await sleep(300);
+    await desk.ev("document.getElementById('btn-meet-next').click()");
+    await sleep(350);
     const msgCountBefore = await desk.ev("document.querySelectorAll('#meeting-chat-log .chat-item').length");
-    if (msgCountBefore < 2) throw new Error('Expected CPU testimonies in chat, got ' + msgCountBefore);
+    if (msgCountBefore < 2) throw new Error('Expected CPU testimonies after next-speaker clicks, got ' + msgCountBefore);
+
+    // Verify summary board populated and map toggle switches back and forth
+    const summaryCards = await desk.ev("document.querySelectorAll('#alibi-summary-board .summary-room-card, #alibi-summary-board .summary-contr-card').length");
+    if (summaryCards < 1) throw new Error('Expected alibi summary board cards');
+    await desk.ev("document.getElementById('btn-toggle-alibi-view').click()");
+    await sleep(200);
+    const mapShown = await desk.ev("!document.getElementById('alibi-map-wrap').classList.contains('hidden')");
+    if (!mapShown) throw new Error('Alibi map wrap did not open on toggle');
+    await desk.ev("document.getElementById('btn-toggle-alibi-view').click()");
+    await sleep(200);
 
     // Click stamp button on p1 & press one-tap question "Where were you?"
     await desk.ev("document.querySelector('[data-stamp-player=\"p1\"]').click()");
@@ -166,11 +190,10 @@ async function saveShot(page, name) {
     if (msgCountAfter <= msgCountBefore) throw new Error('One-tap question + CPU reply did not appear');
     await saveShot(desk, '03_meeting_desktop.png');
 
-    // Wait/transition to voting, cast skip vote, verify gameover lie reveal
+    // Jump straight to voting via UI button, cast skip vote, verify gameover lie reveal
+    await desk.ev("document.getElementById('btn-meet-vote-now').click()");
     await desk.ev(`(() => {
       const st = PBAmongApp.getHostState();
-      st.meeting.subPhase = 'voting';
-      st.meeting.timer = 20;
       // Inject an impostor lie in case match finishes early in E2E
       if (!st.lieLog.length) {
         const imp = st.players.find(p => p.role === 'impostor');
@@ -204,12 +227,12 @@ async function saveShot(page, name) {
     await mob.ev("document.getElementById('set-easy-jp').checked = true");
     await mob.ev("document.getElementById('set-grace').value = '0'");
     await mob.ev("document.getElementById('btn-start-match').click()");
-    await sleep(3900);
+    await sleep(4300);
     const mobOverflowPlay = await mob.ev("document.documentElement.scrollWidth > window.innerWidth + 2");
     if (mobOverflowPlay) throw new Error('Horizontal overflow detected on mobile gameplay');
     await saveShot(mob, '05_play_mobile.png');
 
-    // Trigger meeting on mobile & check tabs + alibi map tab
+    // Trigger meeting on mobile, advance speakers & check summary board tab
     await mob.ev(`(() => {
       const st = PBAmongApp.getHostState();
       st.emergencyCooldown = 0;
@@ -217,7 +240,11 @@ async function saveShot(page, name) {
       st.players[0].y = PBAmongMap.EMERGENCY_BUTTON.y + 15;
       PBAmongEngine.tryEmergency(st, 'p0');
     })()`);
-    await sleep(2200);
+    await sleep(350);
+    await mob.ev("document.getElementById('btn-meet-next').click()");
+    await sleep(250);
+    await mob.ev("document.getElementById('btn-meet-next').click()");
+    await sleep(350);
     const mobOverflowMeet = await mob.ev("document.documentElement.scrollWidth > window.innerWidth + 2");
     if (mobOverflowMeet) throw new Error('Horizontal overflow detected on mobile meeting');
     await saveShot(mob, '06_meeting_mobile.png');
@@ -273,9 +300,9 @@ async function saveShot(page, name) {
       g.y = PBAmongMap.EMERGENCY_BUTTON.y + 15;
     })()`);
     let useReady = false;
-    for (let w = 0; w < 20; w++) {
+    for (let w = 0; w < 25; w++) {
       await sleep(150);
-      useReady = await guestTab.ev("!document.getElementById('btn-act-use').disabled");
+      useReady = await guestTab.ev("!document.getElementById('btn-act-use').disabled && document.getElementById('lbl-use-text').textContent === 'かいぎ!'");
       if (useReady) break;
     }
     if (!useReady) throw new Error('Guest USE button did not become enabled near emergency button');

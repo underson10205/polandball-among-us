@@ -489,6 +489,11 @@
     return completed;
   }
 
+  function estimateSpeechDurationSec(text) {
+    var len = String(text || '').length;
+    return Math.max(3.6, Math.min(7.2, 1.8 + len * 0.14));
+  }
+
   function startMeeting(state, callerId, reason, body) {
     if (state.phase !== 'playing') return false;
     state.meetingCount += 1;
@@ -516,6 +521,9 @@
       victimCountryId: body ? body.countryId : null
     };
 
+    var callerPlayer = state.playersById[callerId];
+    var callerIsHuman = !!(callerPlayer && !callerPlayer.isCpu);
+
     state.meetingBrain = Deduction.createMeetingBrain(state, info);
     state.meeting = {
       number: state.meetingCount,
@@ -526,6 +534,8 @@
       victimCountryId: info.victimCountryId,
       subPhase: 'discuss', // 'discuss' | 'voting' | 'vote_result'
       timer: state.settings.meetingDiscussSec,
+      waitingForCaller: callerIsHuman,
+      callerWaitTimer: callerIsHuman ? 12 : 0,
       messages: [],
       votes: {},          // voterId -> targetId | 'skip'
       cpuVotesCast: false,
@@ -533,7 +543,7 @@
     };
 
     var easy = !!state.settings.easyJapanese;
-    var callerName = Data.getCountryName((state.playersById[callerId] || {}).countryId || 'poland', easy);
+    var callerName = Data.getCountryName((callerPlayer || {}).countryId || 'poland', easy);
     var sysMsg = reason === 'body'
       ? (easy
           ? callerName + ' が ' + MapMod.getRoomName(info.bodyRoomId, true) + ' で たおれた 仲間を みつけた！'
@@ -610,7 +620,51 @@
 
     msg.id = 'm_' + state.meeting.messages.length + '_' + Math.floor(state.totalElapsedSec * 100);
     state.meeting.messages.push(msg);
+
+    if (state.meeting.waitingForCaller && playerId === state.meeting.callerId) {
+      state.meeting.waitingForCaller = false;
+      state.meeting.callerWaitTimer = 0;
+      state.meetingBrain.cpuSpeakCooldown = 2.2;
+    }
+
     state.events.push({ type: 'chat_msg', senderId: playerId });
+    return true;
+  }
+
+  function advanceMeetingSpeaker(state) {
+    if (state.phase !== 'meeting' || !state.meeting || !state.meetingBrain) return false;
+    if (state.meeting.subPhase === 'vote_result') return false;
+    var m = state.meeting;
+    var brain = state.meetingBrain;
+    m.waitingForCaller = false;
+    m.callerWaitTimer = 0;
+    if (brain.pendingReplies.length > 0) {
+      brain.pendingReplies[0].delayRemaining = 0;
+    }
+    brain.cpuSpeakCooldown = 0;
+    var nextMsg = Deduction.generateNextCpuMessage(state, brain);
+    if (nextMsg) {
+      nextMsg.id = 'm_' + m.messages.length + '_' + Math.floor(state.totalElapsedSec * 100);
+      m.messages.push(nextMsg);
+      brain.cpuSpeakCooldown = estimateSpeechDurationSec(nextMsg.text);
+      state.events.push({ type: 'chat_msg', senderId: nextMsg.senderId });
+      return true;
+    }
+    // All CPUs finished talking -> shorten remaining discuss time
+    if (m.subPhase === 'discuss' && m.timer > 4) {
+      m.timer = 3;
+    }
+    return false;
+  }
+
+  function startMeetingVotingNow(state) {
+    if (state.phase !== 'meeting' || !state.meeting) return false;
+    if (state.meeting.subPhase !== 'discuss') return false;
+    state.meeting.waitingForCaller = false;
+    state.meeting.callerWaitTimer = 0;
+    state.meeting.subPhase = 'voting';
+    state.meeting.timer = state.settings.meetingVoteSec;
+    state.events.push({ type: 'voting_started' });
     return true;
   }
 
@@ -783,21 +837,35 @@
           if (replyMsg) {
             replyMsg.id = 'm_' + m.messages.length + '_' + Math.floor(state.totalElapsedSec * 100);
             m.messages.push(replyMsg);
+            brain.cpuSpeakCooldown = Math.max(brain.cpuSpeakCooldown, estimateSpeechDurationSec(replyMsg.text));
             state.events.push({ type: 'chat_msg', senderId: replyMsg.senderId });
           }
         }
       }
 
-      // Periodic CPU testimonies
-      if (brain && m.subPhase !== 'vote_result') {
+      // Wait for human caller to speak first (or auto-release after timer)
+      if (m.waitingForCaller) {
+        m.callerWaitTimer -= dt;
+        if (m.callerWaitTimer <= 0) {
+          m.waitingForCaller = false;
+          m.callerWaitTimer = 0;
+          if (brain) brain.cpuSpeakCooldown = 0.4;
+        }
+      } else if (brain && m.subPhase !== 'vote_result') {
+        // Periodic CPU testimonies paced cleanly to speech duration
         brain.cpuSpeakCooldown -= dt;
         if (brain.cpuSpeakCooldown <= 0) {
-          brain.cpuSpeakCooldown = 1.05 + Math.random() * 0.65;
           var cpuMsg = Deduction.generateNextCpuMessage(state, brain);
           if (cpuMsg) {
             cpuMsg.id = 'm_' + m.messages.length + '_' + Math.floor(state.totalElapsedSec * 100);
             m.messages.push(cpuMsg);
+            brain.cpuSpeakCooldown = estimateSpeechDurationSec(cpuMsg.text);
             state.events.push({ type: 'chat_msg', senderId: cpuMsg.senderId });
+          } else {
+            brain.cpuSpeakCooldown = 2.0;
+            if (m.subPhase === 'discuss' && m.timer > 5) {
+              m.timer = 4;
+            }
           }
         }
       }
@@ -964,6 +1032,13 @@
 
     var meetingSnap = null;
     if (state.meeting) {
+      var curSpeakerMsg = null;
+      for (var mi = state.meeting.messages.length - 1; mi >= 0; mi--) {
+        if (!state.meeting.messages[mi].ghostOnly) {
+          curSpeakerMsg = state.meeting.messages[mi];
+          break;
+        }
+      }
       meetingSnap = {
         number: state.meeting.number,
         callerId: state.meeting.callerId,
@@ -973,6 +1048,9 @@
         victimCountryId: state.meeting.victimCountryId,
         subPhase: state.meeting.subPhase,
         timer: Math.max(0, Math.ceil(state.meeting.timer)),
+        waitingForCaller: !!state.meeting.waitingForCaller,
+        callerWaitTimer: Math.max(0, Math.ceil(state.meeting.callerWaitTimer || 0)),
+        currentSpeakerMsg: curSpeakerMsg,
         messages: state.meeting.messages,
         votes: state.meeting.subPhase === 'vote_result' ? state.meeting.votes : Object.keys(state.meeting.votes).reduce(function (acc, k) {
           acc[k] = 'voted';
@@ -1024,6 +1102,8 @@
     tryReport: tryReport,
     tryEmergency: tryEmergency,
     submitMeetingAction: submitMeetingAction,
+    advanceMeetingSpeaker: advanceMeetingSpeaker,
+    startMeetingVotingNow: startMeetingVotingNow,
     castVote: castVote,
     step: step,
     buildPrivateInit: buildPrivateInit,

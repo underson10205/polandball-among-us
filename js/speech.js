@@ -1,0 +1,148 @@
+// Character-distinct Japanese Web Speech API Synthesizer (No external app required, iOS/iPad Safari safe)
+window.PBAmongSpeech = (function () {
+  'use strict';
+
+  var VOICE_PROFILES = {
+    poland: { pitch: 1.32, rate: 1.06, voiceSlot: 0 },
+    japan: { pitch: 1.12, rate: 1.02, voiceSlot: 1 },
+    usa: { pitch: 0.78, rate: 1.10, voiceSlot: 2 },
+    uk: { pitch: 0.88, rate: 0.94, voiceSlot: 3 },
+    france: { pitch: 1.24, rate: 0.98, voiceSlot: 4 },
+    germany: { pitch: 0.72, rate: 1.04, voiceSlot: 5 },
+    italy: { pitch: 1.20, rate: 1.14, voiceSlot: 6 },
+    sweden: { pitch: 1.02, rate: 0.98, voiceSlot: 7 },
+    spain: { pitch: 1.16, rate: 1.12, voiceSlot: 0 },
+    brazil_ball: { pitch: 1.38, rate: 1.13, voiceSlot: 1 },
+    swiss_ball: { pitch: 0.96, rate: 0.95, voiceSlot: 2 },
+    korea_ball: { pitch: 1.28, rate: 1.15, voiceSlot: 3 },
+    greece_ball: { pitch: 0.82, rate: 0.92, voiceSlot: 4 },
+    turkey_ball: { pitch: 0.68, rate: 1.02, voiceSlot: 5 },
+    argentina_ball: { pitch: 1.08, rate: 1.10, voiceSlot: 6 },
+    portugal: { pitch: 1.44, rate: 1.04, voiceSlot: 7 }
+  };
+
+  var enabled = true;
+  var unlocked = false;
+  var jaVoices = [];
+  var speakTimer = null;
+
+  function hasSynth() {
+    return typeof window !== 'undefined' &&
+      typeof window.speechSynthesis !== 'undefined' &&
+      typeof window.SpeechSynthesisUtterance !== 'undefined';
+  }
+
+  function refreshVoices() {
+    if (!hasSynth()) return;
+    try {
+      var all = window.speechSynthesis.getVoices() || [];
+      var list = [];
+      for (var i = 0; i < all.length; i++) {
+        var lang = String(all[i].lang || '').toLowerCase();
+        if (lang.indexOf('ja') === 0) {
+          list.push(all[i]);
+        }
+      }
+      jaVoices = list;
+    } catch (e) {}
+  }
+
+  if (hasSynth()) {
+    refreshVoices();
+    try {
+      if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
+      }
+    } catch (e) {}
+  }
+
+  function getProfile(countryId) {
+    return VOICE_PROFILES[countryId] || { pitch: 1.0, rate: 1.04, voiceSlot: 0 };
+  }
+
+  function cleanText(text) {
+    var s = String(text || '');
+    s = s.replace(/→/g, ' から ');
+    s = s.replace(/[⚡💦📢〇✕△？❓👥📍🚨🕳️⏭️💫👻✨⭐🎤🗣️💬]/g, '');
+    s = s.replace(/\s+/g, ' ').trim();
+    return s;
+  }
+
+  function unlock() {
+    if (unlocked || !hasSynth()) return;
+    unlocked = true;
+    refreshVoices();
+    try {
+      var u = new window.SpeechSynthesisUtterance(' ');
+      u.lang = 'ja-JP';
+      u.volume = 0;
+      u.rate = 1.5;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function stop() {
+    if (speakTimer) {
+      clearTimeout(speakTimer);
+      speakTimer = null;
+    }
+    if (!hasSynth()) return;
+    try {
+      window.speechSynthesis.cancel();
+    } catch (e) {}
+  }
+
+  function speakMessage(msg, countryId, speakerName) {
+    if (!enabled || !hasSynth() || !msg || !msg.text) return;
+    refreshVoices();
+
+    var body = cleanText(msg.text);
+    if (!body) return;
+
+    var isSystem = msg.senderId === 'system';
+    var fullText = isSystem ? body : ((speakerName ? (speakerName + '。') : '') + body);
+    var prof = isSystem ? { pitch: 1.0, rate: 1.06, voiceSlot: 0 } : getProfile(countryId);
+
+    stop();
+    speakTimer = setTimeout(function () {
+      speakTimer = null;
+      if (!enabled || !hasSynth()) return;
+      try {
+        var utt = new window.SpeechSynthesisUtterance(fullText);
+        utt.lang = 'ja-JP';
+        utt.pitch = prof.pitch;
+        utt.rate = prof.rate;
+        if (jaVoices.length > 0) {
+          utt.voice = jaVoices[prof.voiceSlot % jaVoices.length];
+        }
+        window.speechSynthesis.speak(utt);
+      } catch (e) {}
+    }, 35);
+  }
+
+  function setEnabled(flag) {
+    enabled = !!flag;
+    if (!enabled) stop();
+    return enabled;
+  }
+
+  function toggle() {
+    return setEnabled(!enabled);
+  }
+
+  function isEnabled() {
+    return enabled;
+  }
+
+  return {
+    VOICE_PROFILES: VOICE_PROFILES,
+    getProfile: getProfile,
+    cleanText: cleanText,
+    unlock: unlock,
+    stop: stop,
+    speakMessage: speakMessage,
+    setEnabled: setEnabled,
+    toggle: toggle,
+    isEnabled: isEnabled
+  };
+})();
