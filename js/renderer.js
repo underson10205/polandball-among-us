@@ -152,6 +152,19 @@ window.PBAmongRenderer = (function () {
     return cv;
   }
 
+  function computeCameraZoom(cssW, cssH) {
+    if (cssW < cssH) {
+      // Portrait phone / tablet: ~1.8-2x closer than old 0.68, showing ~315-480 world px across
+      return Math.max(1.15, Math.min(1.60, cssW / 315));
+    }
+    // Landscape PC / iPad / phone: Among Us proportions (~720x460 world viewport, ~2x closer than old 0.78)
+    return Math.max(1.08, Math.min(2.40, Math.min(cssW / 720, cssH / 460)));
+  }
+
+  function getVisionRadius(me, myRole, lightsOut) {
+    return (!me || !me.alive || myRole === 'impostor') ? 540 : (lightsOut ? 175 : 335);
+  }
+
   function renderWorld(canvas, snapshot, myId, myRole, timeSec) {
     if (!canvas || !snapshot) return;
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -183,13 +196,15 @@ window.PBAmongRenderer = (function () {
     }
     if (!me) me = snapshot.players[0] || { x: 1110, y: 210, alive: true };
 
-    var zoom = cssW < 520 ? 0.68 : 0.78;
+    var zoom = computeCameraZoom(cssW, cssH);
     var viewW = cssW / zoom;
     var viewH = cssH / zoom;
     var camX = me.x - viewW / 2;
     var camY = me.y - viewH / 2;
-    camX = Math.max(0, Math.min(MapMod.WORLD_W - viewW, camX));
-    camY = Math.max(0, Math.min(MapMod.WORLD_H - viewH, camY));
+    var maxCamX = Math.max(0, MapMod.WORLD_W - viewW);
+    var maxCamY = Math.max(0, MapMod.WORLD_H - viewH);
+    camX = Math.max(0, Math.min(maxCamX, camX));
+    camY = Math.max(0, Math.min(maxCamY, camY));
 
     ctx.fillStyle = '#090d16';
     ctx.fillRect(0, 0, cssW, cssH);
@@ -250,7 +265,7 @@ window.PBAmongRenderer = (function () {
 
     // Draw Fainted Bodies (Comical X X eyes + spinning stars!)
     var lightsOut = snapshot.sabotage && snapshot.sabotage.active === 'lights';
-    var myVision = (!me.alive || myRole === 'impostor') ? 760 : (lightsOut ? 245 : 480);
+    var myVision = getVisionRadius(me, myRole, lightsOut);
 
     if (snapshot.bodies) {
       for (i = 0; i < snapshot.bodies.length; i++) {
@@ -325,12 +340,12 @@ window.PBAmongRenderer = (function () {
     if (me.alive) {
       var screenMeX = (me.x - camX) * zoom;
       var screenMeY = (me.y - camY) * zoom;
-      var rInner = Math.max(60, myVision * zoom * 0.72);
-      var rOuter = Math.max(120, myVision * zoom * 1.12);
+      var rInner = Math.max(40, myVision * zoom * 0.58);
+      var rOuter = Math.max(80, myVision * zoom * 1.05);
       var grad = ctx.createRadialGradient(screenMeX, screenMeY, rInner, screenMeX, screenMeY, rOuter);
       grad.addColorStop(0, 'rgba(6, 10, 20, 0)');
-      grad.addColorStop(0.75, lightsOut ? 'rgba(6, 10, 20, 0.84)' : 'rgba(6, 10, 20, 0.42)');
-      grad.addColorStop(1, lightsOut ? 'rgba(6, 10, 20, 0.95)' : 'rgba(6, 10, 20, 0.76)');
+      grad.addColorStop(0.75, lightsOut ? 'rgba(6, 10, 20, 0.85)' : 'rgba(6, 10, 20, 0.48)');
+      grad.addColorStop(1, lightsOut ? 'rgba(6, 10, 20, 0.96)' : 'rgba(6, 10, 20, 0.84)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, cssW, cssH);
     }
@@ -585,6 +600,8 @@ window.PBAmongRenderer = (function () {
   }
 
   return {
+    computeCameraZoom: computeCameraZoom,
+    getVisionRadius: getVisionRadius,
     renderWorld: renderWorld,
     renderAdminMap: renderAdminMap,
     renderSecurityCameras: renderSecurityCameras,

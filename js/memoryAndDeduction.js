@@ -5,8 +5,8 @@
   var MapMod = typeof module !== 'undefined' && module.exports ? require('./map.js') : root.PBAmongMap;
 
   var MEMORY_WINDOW_SEC = 42;
-  var VISION_NORMAL = 360;
-  var VISION_LIGHTS_OUT = 185;
+  var VISION_NORMAL = 300;
+  var VISION_LIGHTS_OUT = 145;
 
   function pick(arr) {
     if (!arr || !arr.length) return null;

@@ -108,6 +108,19 @@ async function saveShot(page, name) {
     await sleep(3500);
     const playActive = await desk.ev("document.getElementById('screen-play').classList.contains('active')");
     if (!playActive) throw new Error('Expected gameplay screen active');
+    const zoomVisionOk = await desk.ev(`(() => {
+      const crewVis = PBAmongRenderer.getVisionRadius({ alive: true }, 'crewmate', false) === 335;
+      const darkVis = PBAmongRenderer.getVisionRadius({ alive: true }, 'crewmate', true) === 175;
+      const impVis = PBAmongRenderer.getVisionRadius({ alive: true }, 'impostor', false) === 540;
+      const zDesk = PBAmongRenderer.computeCameraZoom(1280, 800);
+      const zMob = PBAmongRenderer.computeCameraZoom(390, 844);
+      const zWide = PBAmongRenderer.computeCameraZoom(1920, 950);
+      return crewVis && darkVis && impVis &&
+        zDesk >= 1.6 && zDesk <= 1.9 &&
+        zMob >= 1.15 && zMob <= 1.4 &&
+        zWide >= 1.9 && zWide <= 2.3;
+    })()`);
+    if (!zoomVisionOk) throw new Error('Expected reverted vision radius (335/175/540) and ~2x camera zoom scale');
     await saveShot(desk, '02_play_desktop.png');
 
     // Open HUD task drawer and map modal
