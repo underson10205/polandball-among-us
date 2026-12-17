@@ -208,7 +208,7 @@
             // Escape via nearest vent or flee to another room
             var nearVent = null;
             for (var v = 0; v < MapMod.VENTS.length; v++) {
-              if (Math.hypot(MapMod.VENTS[v].x - p.x, MapMod.VENTS[v].y - p.y) <= 135) {
+              if (Math.hypot(MapMod.VENTS[v].x - p.x, MapMod.VENTS[v].y - p.y) <= 240) {
                 nearVent = MapMod.VENTS[v];
                 break;
               }
@@ -282,7 +282,7 @@
           // Wander to a random room
           var rm = pick(MapMod.ROOMS);
           ai.mode = 'wander';
-          setDestination(p, rm.center.x + (Math.random() * 70 - 35), rm.center.y + (Math.random() * 70 - 35), closedDoors);
+          setDestination(p, rm.center.x + (Math.random() * 140 - 70), rm.center.y + (Math.random() * 140 - 70), closedDoors);
         }
       } else {
         // Impostor: pretend to do a task spot

@@ -4,6 +4,8 @@ const MapMod = require('../js/map.js');
 const Engine = require('../js/gameEngine.js');
 
 function testMapAndVents() {
+  assert.strictEqual(MapMod.WORLD_W, 4000, 'World width is 4000');
+  assert.strictEqual(MapMod.WORLD_H, 2700, 'World height is 2700');
   assert.strictEqual(MapMod.ROOMS.length, 12, 'Should have 12 rooms');
   for (const a of MapMod.ROOMS) {
     assert(MapMod.isWalkable(a.center.x, a.center.y), `Room center walkable: ${a.id}`);
@@ -11,6 +13,34 @@ function testMapAndVents() {
       const p = MapMod.findPath(a.center.x, a.center.y, b.center.x, b.center.y);
       assert(p.length > 0, `Path exists ${a.id} -> ${b.id}`);
     }
+  }
+  for (const edge of MapMod.WAYPOINT_EDGES) {
+    const wa = MapMod.WP_MAP[edge[0]];
+    const wb = MapMod.WP_MAP[edge[1]];
+    const len = Math.hypot(wb.x - wa.x, wb.y - wa.y);
+    const steps = Math.max(1, Math.ceil(len / 15));
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const px = wa.x + (wb.x - wa.x) * t;
+      const py = wa.y + (wb.y - wa.y) * t;
+      assert(MapMod.isWalkable(px, py), `Waypoint edge walkable ${edge[0]}->${edge[1]} at (${Math.round(px)},${Math.round(py)})`);
+    }
+  }
+  for (const sp of MapMod.TASK_SPOTS) {
+    assert(MapMod.isWalkable(sp.x, sp.y), `Task spot walkable: ${sp.id}`);
+  }
+  for (const vt of MapMod.VENTS) {
+    assert(MapMod.isWalkable(vt.x, vt.y), `Vent walkable: ${vt.id}`);
+  }
+  for (const sb of MapMod.SABOTAGE_FIX_SPOTS) {
+    assert(MapMod.isWalkable(sb.x, sb.y), `Sabotage spot walkable: ${sb.sabotageId}`);
+  }
+  assert(MapMod.isWalkable(MapMod.EMERGENCY_BUTTON.x, MapMod.EMERGENCY_BUTTON.y), 'Emergency button walkable');
+  assert(MapMod.isWalkable(MapMod.SECURITY_CAM_CONSOLE.x, MapMod.SECURITY_CAM_CONSOLE.y), 'Security console walkable');
+  assert(MapMod.isWalkable(MapMod.ADMIN_CONSOLE.x, MapMod.ADMIN_CONSOLE.y), 'Admin console walkable');
+  for (let idx = 0; idx < 10; idx++) {
+    const spw = MapMod.getCafeteriaSpawn(idx, 10);
+    assert(MapMod.isWalkable(spw.x, spw.y), `Cafeteria spawn ${idx} walkable`);
   }
   for (const v of MapMod.VENTS) {
     assert.strictEqual(v.targets.length, 2, `Vent ${v.id} connects to 2 siblings`);
@@ -22,7 +52,7 @@ function testMapAndVents() {
     assert(!/[（(]/.test(rm.name), `Room name must not contain parenthetical furigana: ${rm.name}`);
   }
   assert(!/[（(]/.test(MapMod.getRoomName('corridor', false)), 'Corridor name must not contain parenthetical furigana');
-  console.log('✓ Map 12x12 reachability & vent symmetry');
+  console.log('✓ Map 12x12 reachability, 4000x2700 walkability & vent symmetry');
 }
 
 function testLobbyAndRoles() {

@@ -9,30 +9,47 @@ window.PBAmongRenderer = (function () {
   var staticMapCanvas = null;
   var staticMapEasyMode = null;
 
+  function getMedscanSpot() {
+    for (var t = 0; t < MapMod.TASK_SPOTS.length; t++) {
+      if (MapMod.TASK_SPOTS[t].id === 'spot_medscan') return MapMod.TASK_SPOTS[t];
+    }
+    return { x: 1290, y: 840 };
+  }
+
   function buildStaticMap(easyMode) {
     if (staticMapCanvas && staticMapEasyMode === !!easyMode) {
       return staticMapCanvas;
     }
+    var mapW = 1600;
+    var mapH = 1080;
+    var scX = mapW / MapMod.WORLD_W;
+    var scY = mapH / MapMod.WORLD_H;
+
     var cv = document.createElement('canvas');
-    cv.width = MapMod.WORLD_W;
-    cv.height = MapMod.WORLD_H;
+    cv.width = mapW;
+    cv.height = mapH;
+    cv._scaleX = scX;
+    cv._scaleY = scY;
+
     var ctx = cv.getContext('2d');
+    ctx.save();
+    ctx.scale(scX, scY);
 
     // Deep space background with crisp stars
     ctx.fillStyle = '#090d16';
     ctx.fillRect(0, 0, MapMod.WORLD_W, MapMod.WORLD_H);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-    for (var s = 0; s < 140; s++) {
-      var sx = ((s * 317 + 73) % (MapMod.WORLD_W - 20)) + 10;
-      var sy = ((s * 193 + 41) % (MapMod.WORLD_H - 20)) + 10;
-      var sz = (s % 4 === 0) ? 2.4 : 1.4;
+    for (var s = 0; s < 240; s++) {
+      var sx = ((s * 631 + 143) % (MapMod.WORLD_W - 40)) + 20;
+      var sy = ((s * 389 + 83) % (MapMod.WORLD_H - 40)) + 20;
+      var sz = (s % 4 === 0) ? 5.2 : 3.2;
       ctx.fillRect(sx, sy, sz, sz);
     }
 
     // Outer metallic hull wall border for corridors & rooms
     ctx.fillStyle = '#0f172a';
     ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 10;
+    ctx.lineWidth = 18;
     var i;
     for (i = 0; i < MapMod.CORRIDORS.length; i++) {
       var c = MapMod.CORRIDORS[i];
@@ -48,9 +65,8 @@ window.PBAmongRenderer = (function () {
       var cr = MapMod.CORRIDORS[i];
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(cr.x, cr.y, cr.w, cr.h);
-      // Subtle floor stripe
       ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
-      ctx.fillRect(cr.x + 8, cr.y + 8, cr.w - 16, cr.h - 16);
+      ctx.fillRect(cr.x + 14, cr.y + 14, cr.w - 28, cr.h - 28);
     }
 
     // Fill rooms
@@ -62,14 +78,14 @@ window.PBAmongRenderer = (function () {
 
       // Subtle floor tile grid
       ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-      ctx.lineWidth = 1;
-      for (var gx = rect.x + 40; gx < rect.x + rect.w; gx += 40) {
+      ctx.lineWidth = 2;
+      for (var gx = rect.x + 80; gx < rect.x + rect.w; gx += 80) {
         ctx.beginPath();
         ctx.moveTo(gx, rect.y);
         ctx.lineTo(gx, rect.y + rect.h);
         ctx.stroke();
       }
-      for (var gy = rect.y + 40; gy < rect.y + rect.h; gy += 40) {
+      for (var gy = rect.y + 80; gy < rect.y + rect.h; gy += 80) {
         ctx.beginPath();
         ctx.moveTo(rect.x, gy);
         ctx.lineTo(rect.x + rect.w, gy);
@@ -79,7 +95,7 @@ window.PBAmongRenderer = (function () {
       // Room accent strip
       ctx.fillStyle = room.accentColor;
       ctx.globalAlpha = 0.28;
-      ctx.fillRect(rect.x, rect.y, rect.w, 8);
+      ctx.fillRect(rect.x, rect.y, rect.w, 14);
       ctx.globalAlpha = 1;
     }
 
@@ -87,69 +103,219 @@ window.PBAmongRenderer = (function () {
     var eb = MapMod.EMERGENCY_BUTTON;
     ctx.fillStyle = '#475569';
     ctx.beginPath();
-    ctx.arc(eb.x, eb.y, 44, 0, Math.PI * 2);
+    ctx.arc(eb.x, eb.y, 54, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 5;
     ctx.stroke();
     ctx.fillStyle = '#ef4444';
     ctx.beginPath();
-    ctx.arc(eb.x, eb.y, 17, 0, Math.PI * 2);
+    ctx.arc(eb.x, eb.y, 20, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#fecaca';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     ctx.stroke();
 
     // Medbay Scanner Pad
+    var medSp = getMedscanSpot();
     ctx.fillStyle = '#064e3b';
     ctx.strokeStyle = '#34d399';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.arc(645, 420, 28, 0, Math.PI * 2);
+    ctx.arc(medSp.x, medSp.y, 32, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     // Security Monitor Console & Admin Map Table
     ctx.fillStyle = '#0c4a6e';
-    ctx.fillRect(MapMod.SECURITY_CAM_CONSOLE.x - 24, MapMod.SECURITY_CAM_CONSOLE.y - 16, 48, 32);
+    ctx.fillRect(MapMod.SECURITY_CAM_CONSOLE.x - 28, MapMod.SECURITY_CAM_CONSOLE.y - 20, 56, 40);
     ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(MapMod.SECURITY_CAM_CONSOLE.x - 24, MapMod.SECURITY_CAM_CONSOLE.y - 16, 48, 32);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(MapMod.SECURITY_CAM_CONSOLE.x - 28, MapMod.SECURITY_CAM_CONSOLE.y - 20, 56, 40);
 
     ctx.fillStyle = '#14532d';
-    ctx.fillRect(MapMod.ADMIN_CONSOLE.x - 32, MapMod.ADMIN_CONSOLE.y - 20, 64, 40);
+    ctx.fillRect(MapMod.ADMIN_CONSOLE.x - 38, MapMod.ADMIN_CONSOLE.y - 24, 76, 48);
     ctx.strokeStyle = '#4ade80';
-    ctx.strokeRect(MapMod.ADMIN_CONSOLE.x - 32, MapMod.ADMIN_CONSOLE.y - 20, 64, 40);
+    ctx.strokeRect(MapMod.ADMIN_CONSOLE.x - 38, MapMod.ADMIN_CONSOLE.y - 24, 76, 48);
 
     // Vents
     for (i = 0; i < MapMod.VENTS.length; i++) {
       var v = MapMod.VENTS[i];
       ctx.fillStyle = '#334155';
-      ctx.fillRect(v.x - 18, v.y - 12, 36, 24);
+      ctx.fillRect(v.x - 22, v.y - 14, 44, 28);
       ctx.strokeStyle = '#94a3b8';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(v.x - 18, v.y - 12, 36, 24);
-      ctx.fillStyle = '#0f172a';
-      for (var sl = -11; sl <= 11; sl += 7) {
-        ctx.fillRect(v.x + sl - 2, v.y - 8, 4, 16);
-      }
+      ctx.lineWidth = 3;
+      ctx.strokeRect(v.x - 22, v.y - 14, 44, 28);
     }
 
-    // Room Labels
-    ctx.font = '800 18px "M PLUS Rounded 1c", system-ui, sans-serif';
+    // Room Labels (scaled legible typography for overview modals)
+    ctx.font = '800 34px "M PLUS Rounded 1c", system-ui, sans-serif';
     ctx.textAlign = 'center';
     for (i = 0; i < MapMod.ROOMS.length; i++) {
       var r = MapMod.ROOMS[i];
       var lbl = MapMod.getRoomName(r.id, easyMode);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-      ctx.fillRect(r.center.x - 90, r.rect.y + 12, 180, 26);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+      ctx.fillRect(r.center.x - 160, r.rect.y + 18, 320, 48);
       ctx.fillStyle = '#f8fafc';
-      ctx.fillText(lbl, r.center.x, r.rect.y + 31);
+      ctx.fillText(lbl, r.center.x, r.rect.y + 54);
     }
 
+    ctx.restore();
     staticMapCanvas = cv;
     staticMapEasyMode = !!easyMode;
     return cv;
+  }
+
+  function isRectVisible(rx, ry, rw, rh, vx, vy, vw, vh) {
+    var margin = 80;
+    return rx + rw >= vx - margin && rx <= vx + vw + margin &&
+           ry + rh >= vy - margin && ry <= vy + vh + margin;
+  }
+
+  function drawWorldMapViewport(ctx, camX, camY, viewW, viewH, easyMode) {
+    // Crisp viewport-culled stars
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    var s;
+    for (s = 0; s < 240; s++) {
+      var sx = ((s * 631 + 143) % (MapMod.WORLD_W - 20)) + 10;
+      var sy = ((s * 389 + 83) % (MapMod.WORLD_H - 20)) + 10;
+      if (sx < camX - 10 || sx > camX + viewW + 10 || sy < camY - 10 || sy > camY + viewH + 10) continue;
+      var sz = (s % 4 === 0) ? 2.6 : 1.5;
+      ctx.fillRect(sx, sy, sz, sz);
+    }
+
+    // Outer metallic hull wall border for visible corridors & rooms
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 10;
+    var i;
+    for (i = 0; i < MapMod.CORRIDORS.length; i++) {
+      var c = MapMod.CORRIDORS[i];
+      if (!isRectVisible(c.x, c.y, c.w, c.h, camX, camY, viewW, viewH)) continue;
+      ctx.strokeRect(c.x, c.y, c.w, c.h);
+    }
+    for (i = 0; i < MapMod.ROOMS.length; i++) {
+      var rm = MapMod.ROOMS[i].rect;
+      if (!isRectVisible(rm.x, rm.y, rm.w, rm.h, camX, camY, viewW, viewH)) continue;
+      ctx.strokeRect(rm.x, rm.y, rm.w, rm.h);
+    }
+
+    // Fill visible corridors
+    for (i = 0; i < MapMod.CORRIDORS.length; i++) {
+      var cr = MapMod.CORRIDORS[i];
+      if (!isRectVisible(cr.x, cr.y, cr.w, cr.h, camX, camY, viewW, viewH)) continue;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(cr.x, cr.y, cr.w, cr.h);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.fillRect(cr.x + 10, cr.y + 10, cr.w - 20, cr.h - 20);
+    }
+
+    // Fill visible rooms + 50px tile grid + accent strip
+    for (i = 0; i < MapMod.ROOMS.length; i++) {
+      var room = MapMod.ROOMS[i];
+      var rect = room.rect;
+      if (!isRectVisible(rect.x, rect.y, rect.w, rect.h, camX, camY, viewW, viewH)) continue;
+      ctx.fillStyle = room.floorColor;
+      ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      for (var gx = rect.x + 50; gx < rect.x + rect.w; gx += 50) {
+        ctx.beginPath();
+        ctx.moveTo(gx, rect.y);
+        ctx.lineTo(gx, rect.y + rect.h);
+        ctx.stroke();
+      }
+      for (var gy = rect.y + 50; gy < rect.y + rect.h; gy += 50) {
+        ctx.beginPath();
+        ctx.moveTo(rect.x, gy);
+        ctx.lineTo(rect.x + rect.w, gy);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = room.accentColor;
+      ctx.globalAlpha = 0.28;
+      ctx.fillRect(rect.x, rect.y, rect.w, 10);
+      ctx.globalAlpha = 1;
+    }
+
+    // Emergency Table (when visible)
+    var eb = MapMod.EMERGENCY_BUTTON;
+    if (isRectVisible(eb.x - 60, eb.y - 60, 120, 120, camX, camY, viewW, viewH)) {
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.arc(eb.x, eb.y, 54, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(eb.x, eb.y, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fecaca';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    // Medbay Scanner Pad (when visible)
+    var medSp = getMedscanSpot();
+    if (isRectVisible(medSp.x - 40, medSp.y - 40, 80, 80, camX, camY, viewW, viewH)) {
+      ctx.fillStyle = '#064e3b';
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(medSp.x, medSp.y, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Security Monitor Console (when visible)
+    var sc = MapMod.SECURITY_CAM_CONSOLE;
+    if (isRectVisible(sc.x - 36, sc.y - 26, 72, 52, camX, camY, viewW, viewH)) {
+      ctx.fillStyle = '#0c4a6e';
+      ctx.fillRect(sc.x - 28, sc.y - 18, 56, 36);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(sc.x - 28, sc.y - 18, 56, 36);
+    }
+
+    // Admin Map Table (when visible)
+    var ac = MapMod.ADMIN_CONSOLE;
+    if (isRectVisible(ac.x - 44, ac.y - 30, 88, 60, camX, camY, viewW, viewH)) {
+      ctx.fillStyle = '#14532d';
+      ctx.fillRect(ac.x - 36, ac.y - 22, 72, 44);
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(ac.x - 36, ac.y - 22, 72, 44);
+    }
+
+    // Visible Vents
+    for (i = 0; i < MapMod.VENTS.length; i++) {
+      var v = MapMod.VENTS[i];
+      if (!isRectVisible(v.x - 24, v.y - 16, 48, 32, camX, camY, viewW, viewH)) continue;
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(v.x - 20, v.y - 13, 40, 26);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(v.x - 20, v.y - 13, 40, 26);
+      ctx.fillStyle = '#0f172a';
+      for (var sl = -12; sl <= 12; sl += 8) {
+        ctx.fillRect(v.x + sl - 2, v.y - 9, 4, 18);
+      }
+    }
+
+    // Visible Room Labels (razor-sharp native vector text)
+    ctx.font = '800 22px "M PLUS Rounded 1c", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    for (i = 0; i < MapMod.ROOMS.length; i++) {
+      var r = MapMod.ROOMS[i];
+      if (!isRectVisible(r.center.x - 110, r.rect.y + 16, 220, 32, camX, camY, viewW, viewH)) continue;
+      var lbl = MapMod.getRoomName(r.id, easyMode);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+      ctx.fillRect(r.center.x - 110, r.rect.y + 16, 220, 32);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(lbl, r.center.x, r.rect.y + 39);
+    }
   }
 
   function computeCameraZoom(cssW, cssH) {
@@ -184,7 +350,6 @@ window.PBAmongRenderer = (function () {
     ctx.scale(dpr, dpr);
 
     var easy = !!(snapshot.settings && snapshot.settings.easyJapanese);
-    var mapImg = buildStaticMap(easy);
 
     var me = null;
     var i;
@@ -194,7 +359,7 @@ window.PBAmongRenderer = (function () {
         break;
       }
     }
-    if (!me) me = snapshot.players[0] || { x: 1110, y: 210, alive: true };
+    if (!me) me = snapshot.players[0] || { x: MapMod.EMERGENCY_BUTTON.x, y: MapMod.EMERGENCY_BUTTON.y, alive: true };
 
     var zoom = computeCameraZoom(cssW, cssH);
     var viewW = cssW / zoom;
@@ -213,8 +378,8 @@ window.PBAmongRenderer = (function () {
     ctx.scale(zoom, zoom);
     ctx.translate(-camX, -camY);
 
-    // Draw pre-rendered static map
-    ctx.drawImage(mapImg, 0, 0);
+    // Draw razor-sharp viewport-culled vector spaceship map
+    drawWorldMapViewport(ctx, camX, camY, viewW, viewH, easy);
 
     // Closed sabotage doors
     if (snapshot.sabotage && snapshot.sabotage.doors) {
@@ -452,6 +617,8 @@ window.PBAmongRenderer = (function () {
     var h = canvas.height;
     var ctx = canvas.getContext('2d');
     var mapImg = buildStaticMap(!!(snapshot.settings && snapshot.settings.easyJapanese));
+    var imgScX = mapImg._scaleX || (mapImg.width / MapMod.WORLD_W);
+    var imgScY = mapImg._scaleY || (mapImg.height / MapMod.WORLD_H);
     var halfW = w / 2;
     var halfH = h / 2;
 
@@ -465,11 +632,11 @@ window.PBAmongRenderer = (function () {
       ctx.rect(dx + 2, dy + 2, halfW - 4, halfH - 4);
       ctx.clip();
 
-      var srcW = 360;
-      var srcH = 240;
+      var srcW = 540;
+      var srcH = 360;
       var srcX = Math.max(0, Math.min(MapMod.WORLD_W - srcW, cam.x - srcW / 2));
       var srcY = Math.max(0, Math.min(MapMod.WORLD_H - srcH, cam.y - srcH / 2));
-      ctx.drawImage(mapImg, srcX, srcY, srcW, srcH, dx, dy, halfW, halfH);
+      ctx.drawImage(mapImg, srcX * imgScX, srcY * imgScY, srcW * imgScX, srcH * imgScY, dx, dy, halfW, halfH);
 
       var scaleX = halfW / srcW;
       var scaleY = halfH / srcH;

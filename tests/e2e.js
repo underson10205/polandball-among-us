@@ -131,6 +131,7 @@ async function saveShot(page, name) {
     await sleep(250);
     const modalVisible = await desk.ev("!document.getElementById('modal-overlay').classList.contains('hidden')");
     if (!modalVisible) throw new Error('Map modal failed to open');
+    await saveShot(desk, '09_map_modal.png');
     await desk.ev("document.querySelector('#modal-card button').click()");
     await sleep(150);
 

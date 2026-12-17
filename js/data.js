@@ -237,7 +237,7 @@
       kana: 'リアクター ぴんち！',
       roomId: 'reactor',
       urgent: true,
-      timerSec: 42,
+      timerSec: 50,
       icon: '☢️'
     },
     o2: {
@@ -246,7 +246,7 @@
       kana: 'さんそ ぴんち！',
       roomId: 'o2',
       urgent: true,
-      timerSec: 42,
+      timerSec: 50,
       icon: '🫧'
     },
     doors: {
