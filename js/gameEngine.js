@@ -207,7 +207,7 @@
         ventId: null,
         activeVisualTask: false,
         tasks: [],
-        killCooldown: state.settings.killCooldownSec,
+        killCooldown: Math.min(10, state.settings.killCooldownSec),
         emergencyUsed: false,
         votedFor: null,
         memory: { roomTrail: [], sightings: [] },
@@ -231,7 +231,7 @@
     }
 
     // Assign tasks to crewmates (and decoy list to impostors for fake visuals)
-    var tCount = Math.max(2, Math.min(8, state.settings.tasksPerCrew || 5));
+    var tCount = Math.max(2, Math.min(10, state.settings.tasksPerCrew || 7));
     for (i = 0; i < total; i++) {
       players[i].tasks = buildAssignedTasks(tCount);
     }

@@ -375,7 +375,47 @@ async function saveShot(page, name) {
       if (hostGotQuestion) break;
     }
     if (!hostGotQuestion) throw new Error('Guest question did not sync to host meeting log');
-    console.log('✓ 2-Tab Multiplayer BroadcastChannel sync & role secrecy passed');
+
+    // Verify iPad Landscape (1024x660 Safari usable height) meeting quick-chat usability
+    await hostTab.send('Emulation.setDeviceMetricsOverride', {
+      width: 1024,
+      height: 660,
+      deviceScaleFactor: 1,
+      mobile: false
+    });
+    await sleep(250);
+    const ipadCheck = await hostTab.ev(`(() => {
+      const results = {};
+      const tabs = ['ask', 'claim', 'suspect'];
+      for (const t of tabs) {
+        document.querySelector('.qtab[data-qtab="' + t + '"]').click();
+        const box = document.getElementById('quick-chat-content');
+        const form = document.getElementById('custom-chat-form');
+        const rBox = box.getBoundingClientRect();
+        const rForm = form.getBoundingClientRect();
+        results[t] = {
+          boxH: Math.round(rBox.height),
+          formBottom: Math.round(rForm.bottom),
+          btnCount: box.querySelectorAll('button').length
+        };
+      }
+      document.querySelector('.qtab[data-qtab="ask"]').click();
+      const askBtn = document.getElementById('btn-q-ask-where');
+      const rAsk = askBtn ? askBtn.getBoundingClientRect() : null;
+      results.askBtnVisible = !!(rAsk && rAsk.height >= 24 && rAsk.bottom <= 660);
+      return results;
+    })()`);
+    await saveShot(hostTab, '10_meeting_ipad_landscape.png');
+    if (
+      ipadCheck.ask.boxH < 105 ||
+      ipadCheck.claim.boxH < 105 ||
+      ipadCheck.suspect.boxH < 105 ||
+      ipadCheck.ask.formBottom > 660 ||
+      !ipadCheck.askBtnVisible
+    ) {
+      throw new Error('iPad landscape quick-chat panel cramped or clipped: ' + JSON.stringify(ipadCheck));
+    }
+    console.log('✓ 2-Tab Multiplayer BroadcastChannel sync, role secrecy & iPad 1024x660 meeting layout passed');
 
     // Verify zero console/runtime errors across all sessions
     const allErrors = [...desk.errors, ...mob.errors, ...hostTab.errors, ...guestTab.errors];

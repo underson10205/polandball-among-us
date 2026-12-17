@@ -194,11 +194,11 @@
     totalPlayers: 10,
     impostorCount: 2,
     difficulty: 'normal', // 'easy' | 'normal' | 'hard'
-    gracePeriodSec: 25,
-    killCooldownSec: 22,
+    gracePeriodSec: 12,
+    killCooldownSec: 19,
     meetingDiscussSec: 120,
     meetingVoteSec: 20,
-    tasksPerCrew: 5,
+    tasksPerCrew: 7,
     easyJapanese: false,
     humanRoleMode: 'random', // 'random' | 'crew_only'
     confirmEjects: true,

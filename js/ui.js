@@ -853,6 +853,9 @@ window.PBAmongUI = (function () {
         })(aliveOthers[i]);
       }
       if (localUiState.quickTargetId) {
+        var askRow = document.createElement('div');
+        askRow.className = 'quick-action-row';
+
         var askWhere = document.createElement('button');
         askWhere.type = 'button';
         askWhere.className = 'btn sm primary';
@@ -871,8 +874,9 @@ window.PBAmongUI = (function () {
           onQuickAction({ kind: 'ask_with', targetId: localUiState.quickTargetId });
         };
 
-        box.appendChild(askWhere);
-        box.appendChild(askWith);
+        askRow.appendChild(askWhere);
+        askRow.appendChild(askWith);
+        box.appendChild(askRow);
       }
     } else if (tab === 'claim') {
       for (i = 0; i < MapMod.ROOMS.length; i++) {
@@ -914,6 +918,8 @@ window.PBAmongUI = (function () {
           box.appendChild(sb);
         })(aliveOthers[i]);
       }
+      var susRow = document.createElement('div');
+      susRow.className = 'quick-action-row';
       if (localUiState.quickTargetId) {
         var ventBtn = document.createElement('button');
         ventBtn.type = 'button';
@@ -922,7 +928,7 @@ window.PBAmongUI = (function () {
         ventBtn.onclick = function () {
           onQuickAction({ kind: 'claim_saw_vent', targetId: localUiState.quickTargetId });
         };
-        box.appendChild(ventBtn);
+        susRow.appendChild(ventBtn);
       }
       var skipSug = document.createElement('button');
       skipSug.type = 'button';
@@ -931,7 +937,8 @@ window.PBAmongUI = (function () {
       skipSug.onclick = function () {
         onQuickAction({ kind: 'skip_suggest' });
       };
-      box.appendChild(skipSug);
+      susRow.appendChild(skipSug);
+      box.appendChild(susRow);
     }
   }
 

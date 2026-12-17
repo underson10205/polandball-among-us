@@ -224,11 +224,15 @@ function testVentAndDoors() {
 }
 
 function testCallerFirstAndPacedMeeting() {
+  assert.strictEqual(Data.DEFAULT_SETTINGS.tasksPerCrew, 7, 'Default tasks per crew is 7 (Among Us standard)');
+  assert.strictEqual(Data.DEFAULT_SETTINGS.gracePeriodSec, 12, 'Default grace period is 12s');
+  assert.strictEqual(Data.DEFAULT_SETTINGS.killCooldownSec, 19, 'Default kill cooldown is 19s');
   assert.strictEqual(Data.DEFAULT_SETTINGS.meetingDiscussSec, 120, 'Default discuss is 120s');
   assert.strictEqual(Data.DEFAULT_SETTINGS.meetingVoteSec, 20, 'Default vote is 20s');
 
   const st = Engine.createLobbyState('パパ', 'japan');
   Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2 });
+  assert.strictEqual(st.players[0].tasks.length, 7, 'Match assigns 7 tasks by default');
   st.phase = 'playing';
   st.emergencyCooldown = 0;
 

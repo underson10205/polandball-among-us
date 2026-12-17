@@ -91,7 +91,7 @@
     var ai = ensureAiState(p);
     var closedDoors = state.sabotage ? state.sabotage.doors : null;
     var speed = (state.settings && state.settings.moveSpeed) || 215;
-    if (!p.alive) speed *= 1.15;
+    if (!p.alive) speed *= 0.85;
 
     // If inside vent (impostor), wait briefly then jump or exit
     if (p.inVent) {
@@ -319,7 +319,7 @@
           ai.targetSpotId = null;
         }
         ai.mode = 'idle';
-        ai.waitTimer = 0.4 + Math.random() * 0.7;
+        ai.waitTimer = p.alive ? (1.6 + Math.random() * 1.8) : (2.8 + Math.random() * 2.4);
       }
       return;
     }
@@ -369,14 +369,23 @@
           }
         }
         if (openTask) {
-          var spot = null;
-          for (var sp = 0; sp < MapMod.TASK_SPOTS.length; sp++) {
-            if (MapMod.TASK_SPOTS[sp].id === openTask.spotId) { spot = MapMod.TASK_SPOTS[sp]; break; }
-          }
-          if (spot) {
-            ai.mode = 'task';
-            ai.targetSpotId = spot.id;
-            setDestination(p, spot.x, spot.y, closedDoors);
+          // Occasional human-like patrol / checking a room between tasks so CPUs don't speedrun robotic straight lines
+          if (p.alive && !ai.justPatrolled && Math.random() < 0.28) {
+            var patrolRm = pick(MapMod.ROOMS);
+            ai.justPatrolled = true;
+            ai.mode = 'wander';
+            setDestination(p, patrolRm.center.x + (Math.random() * 140 - 70), patrolRm.center.y + (Math.random() * 140 - 70), closedDoors);
+          } else {
+            ai.justPatrolled = false;
+            var spot = null;
+            for (var sp = 0; sp < MapMod.TASK_SPOTS.length; sp++) {
+              if (MapMod.TASK_SPOTS[sp].id === openTask.spotId) { spot = MapMod.TASK_SPOTS[sp]; break; }
+            }
+            if (spot) {
+              ai.mode = 'task';
+              ai.targetSpotId = spot.id;
+              setDestination(p, spot.x, spot.y, closedDoors);
+            }
           }
         } else {
           // All tasks finished! Alive crewmates pair up and follow another alive player; ghosts wander.
@@ -425,17 +434,17 @@
             ai.waitTimer = 0.5;
           } else if (ai.mode === 'task') {
             ai.mode = 'work';
-            ai.workTimer = 2.0 + Math.random() * 1.4;
+            ai.workTimer = 6.0 + Math.random() * 4.0;
             // Activate visual task flag if medscan or asteroids
             if (ai.targetSpotId === 'spot_medscan' || ai.targetSpotId === 'spot_asteroids') {
               p.activeVisualTask = true;
             }
           } else if (ai.mode === 'fake_task') {
             ai.mode = 'work';
-            ai.workTimer = 1.8 + Math.random() * 1.4;
+            ai.workTimer = 5.0 + Math.random() * 3.5;
           } else {
             ai.mode = 'idle';
-            ai.waitTimer = 0.6 + Math.random() * 0.8;
+            ai.waitTimer = 1.0 + Math.random() * 1.2;
           }
         }
         p.vx = 0;

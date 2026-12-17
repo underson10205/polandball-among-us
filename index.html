@@ -116,8 +116,8 @@
                 <span>🛡️ 初手キル禁止タイム</span>
                 <select id="set-grace">
                   <option value="0">なし（0秒）</option>
-                  <option value="15">15秒</option>
-                  <option value="25" selected>25秒（おすすめ）</option>
+                  <option value="12" selected>12秒（おすすめ）</option>
+                  <option value="25">25秒（やさしい）</option>
                   <option value="40">40秒（超やさしい）</option>
                 </select>
               </label>
@@ -125,9 +125,9 @@
               <label class="setting-item">
                 <span>📋 タスクの数</span>
                 <select id="set-tasks">
-                  <option value="3">3こ（はやめ）</option>
-                  <option value="5" selected>5こ（ふつう）</option>
-                  <option value="7">7こ（たっぷり）</option>
+                  <option value="5">5こ（はやめ）</option>
+                  <option value="7" selected>7こ（本家標準・おすすめ）</option>
+                  <option value="9">9こ（たっぷり）</option>
                 </select>
               </label>
 
@@ -189,7 +189,7 @@
           <div class="task-gauge-bar"><div id="hud-task-fill" class="task-gauge-fill"></div></div>
         </div>
         <div class="room-pill" id="hud-room-name">カフェテリア</div>
-        <div id="hud-grace-pill" class="grace-pill hidden">🛡️ 25s</div>
+        <div id="hud-grace-pill" class="grace-pill hidden">🛡️ 12s</div>
       </div>
 
       <div class="hud-right-btns">
