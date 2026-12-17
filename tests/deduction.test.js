@@ -213,9 +213,61 @@ function testNonSniperCleanRoundBalance() {
   console.log(`✓ Non-sniper clean round balance (${nonImpostorOrSkipMeetings}/${RUNS} skip/miss) & direct witness accuracy`);
 }
 
+function testVentStealthWhileInsideVent() {
+  const st = Engine.createLobbyState('パパ', 'japan');
+  Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2, difficulty: 'normal' });
+  st.phase = 'playing';
+
+  const imp = st.players.find((p) => p.role === 'impostor');
+  const obs = st.players.find((p) => p.role === 'crewmate' && p.isCpu);
+
+  // Put everyone else in navigation far from medbay & electrical
+  for (const p of st.players) {
+    if (p.id !== imp.id && p.id !== obs.id) {
+      placeInRoom(p, 'navigation', 0, 0);
+    }
+  }
+
+  // Imp enters v_med alone; obs stands right next to destination v_elec
+  const vMed = MapMod.VENT_MAP.v_med;
+  const vElec = MapMod.VENT_MAP.v_elec;
+  imp.x = vMed.x;
+  imp.y = vMed.y;
+  obs.x = vElec.x + 25;
+  obs.y = vElec.y;
+
+  st.elapsedRoundSec = 5;
+  assert.strictEqual(Engine.tryVent(st, imp.id, vMed.id), true, 'Impostor enters medbay vent');
+  assert.strictEqual(imp.inVent, true);
+
+  // Hop underground to electrical WITHOUT exiting!
+  st.elapsedRoundSec = 7;
+  assert.strictEqual(Engine.tryVent(st, imp.id, vElec.id), true, 'Impostor hops to electrical vent');
+  assert.strictEqual(imp.inVent, true);
+
+  // Multiple observation ticks while imp stays hidden inside v_elec right next to obs
+  Deduction.recordTickObservations(st, 8, 1.0);
+  Deduction.recordTickObservations(st, 10, 1.0);
+  Deduction.recordTickObservations(st, 12, 1.0);
+
+  const obsSightingsBeforeExit = (obs.memory && obs.memory.sightings || []).filter((s) => s.targetId === imp.id);
+  assert.strictEqual(obsSightingsBeforeExit.length, 0, 'Observer must NOT see impostor while still hidden inside destination vent');
+  const impTruthRooms = (st.worldTruth.roomHistory[imp.id] || []).map((r) => r.roomId);
+  assert(!impTruthRooms.includes('electrical'), 'Hidden underground vent room must not leak into surface roomHistory');
+
+  // Now impostor actually EXITS electrical vent in front of obs -> obs witnesses the vent exit!
+  st.elapsedRoundSec = 13;
+  assert.strictEqual(Engine.tryVent(st, imp.id, null), true, 'Impostor exits electrical vent');
+  assert.strictEqual(imp.inVent, false);
+  const obsSightingsAfterExit = (obs.memory && obs.memory.sightings || []).filter((s) => s.targetId === imp.id && s.kind === 'vent');
+  assert(obsSightingsAfterExit.length >= 1, 'Observer witnesses impostor once they actually exit the vent');
+  console.log('✓ Underground vent movement stays unseen until actual vent exit');
+}
+
 testCrewHonestyAndVisualTaskWitness();
 testImpostorLiesContradictionAndLieLog();
 testHumanQuickQuestionsAndHumanImpostorLie();
 testCpuCallerSpeaksFirst();
 testNonSniperCleanRoundBalance();
+testVentStealthWhileInsideVent();
 console.log('ALL DEDUCTION TESTS PASSED!');

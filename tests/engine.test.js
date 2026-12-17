@@ -337,6 +337,80 @@ function testPostMeetingCpuResetAndNoCornerTrap() {
   console.log('✓ Post-meeting CPU AI reset & Cafeteria bottom-right corner escape');
 }
 
+function testCpuBodyReportDoesNotFreeze() {
+  // Test both close-range (30px, previously froze forever) and mid-range (210px) body spotting
+  for (const startOffset of [30, 210]) {
+    const st = Engine.createLobbyState('パパ', 'japan');
+    Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2 });
+    st.phase = 'playing';
+    st.roundGraceLeft = 60;
+
+    // Move all other players far away to upper_engine so only our test CPU spots the body
+    const crew = st.players.find((p) => p.isCpu && p.role === 'crewmate');
+    for (const p of st.players) {
+      if (p.id !== crew.id) {
+        p.x = MapMod.ROOM_MAP.upper_engine.center.x;
+        p.y = MapMod.ROOM_MAP.upper_engine.center.y;
+      }
+    }
+    const stor = MapMod.ROOM_MAP.storage.center;
+    st.bodies.push({
+      id: 'body_test',
+      playerId: 'p9',
+      countryId: 'usa',
+      x: stor.x,
+      y: stor.y,
+      roomId: 'storage',
+      killedAt: 1
+    });
+    crew.x = stor.x + startOffset;
+    crew.y = stor.y;
+    crew.ai = null;
+
+    for (let i = 0; i < 30 && st.phase === 'playing'; i++) {
+      Engine.step(st, 0.1);
+    }
+    assert.strictEqual(st.phase, 'meeting', `CPU reported body from ${startOffset}px instead of freezing`);
+    assert.strictEqual(st.meeting.reason, 'body');
+    assert.strictEqual(st.meeting.callerId, crew.id);
+  }
+  console.log('✓ CPU body detection reports reliably without freezing');
+}
+
+function testTaskFinishedCpuFollowsBuddy() {
+  const st = Engine.createLobbyState('パパ', 'japan');
+  Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2 });
+  st.phase = 'playing';
+  st.roundGraceLeft = 60;
+
+  const crew = st.players.find((p) => p.isCpu && p.role === 'crewmate');
+  // Complete all of this CPU's tasks while others still have tasks left
+  for (const tk of crew.tasks) tk.done = true;
+  crew.ai = null;
+
+  for (let i = 0; i < 5; i++) Engine.step(st, 0.1);
+  assert(crew.ai && crew.ai.mode === 'follow', `Task-finished CPU entered follow mode, got ${crew.ai && crew.ai.mode}`);
+  assert(crew.ai.followTargetId && crew.ai.followTargetId !== crew.id, 'CPU chose another alive player as buddy');
+
+  // Place buddy and follower in cafeteria 190px apart and verify follower closes in to pair up
+  const buddy = st.playersById[crew.ai.followTargetId];
+  const cafe = MapMod.ROOM_MAP.cafeteria.center;
+  buddy.x = cafe.x - 100;
+  buddy.y = cafe.y;
+  crew.x = cafe.x + 90;
+  crew.y = cafe.y;
+  crew.ai.repathTimer = 0;
+  for (let i = 0; i < 20; i++) {
+    // Keep buddy stationary inside cafeteria for test check
+    buddy.x = cafe.x - 100;
+    buddy.y = cafe.y;
+    Engine.step(st, 0.1);
+  }
+  const finalDist = Math.hypot(crew.x - buddy.x, crew.y - buddy.y);
+  assert(finalDist <= 105, `Follower stayed paired with buddy (dist=${Math.round(finalDist)})`);
+  console.log('✓ Task-finished CPU crewmate pairs up and follows a buddy');
+}
+
 testMapAndVents();
 testLobbyAndRoles();
 testGraceKillReportMeetingEjectionAndWin();
@@ -344,4 +418,6 @@ testTasksWinSabotageLossAndDisconnect();
 testVentAndDoors();
 testCallerFirstAndPacedMeeting();
 testPostMeetingCpuResetAndNoCornerTrap();
+testCpuBodyReportDoesNotFreeze();
+testTaskFinishedCpuFollowsBuddy();
 console.log('ALL ENGINE TESTS PASSED!');

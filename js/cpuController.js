@@ -6,13 +6,16 @@
   function ensureAiState(p) {
     if (!p.ai) {
       p.ai = {
-        mode: 'idle',        // 'task' | 'fake_task' | 'work' | 'sabotage_fix' | 'hunt' | 'flee' | 'report' | 'emergency'
+        mode: 'idle',        // 'task' | 'fake_task' | 'work' | 'sabotage_fix' | 'hunt' | 'flee' | 'report' | 'emergency' | 'follow' | 'wander'
         targetX: p.x,
         targetY: p.y,
         targetSpotId: null,
         targetSabId: null,
         targetBodyId: null,
         targetVentId: null,
+        followTargetId: null,
+        followTimer: 0,
+        repathTimer: 0,
         path: [],
         waitTimer: 0,
         workTimer: 0,
@@ -30,6 +33,36 @@
   function pick(arr) {
     if (!arr || !arr.length) return null;
     return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function pickFollowTarget(state, p) {
+    var followerCounts = {};
+    var i, o;
+    for (i = 0; i < state.players.length; i++) {
+      o = state.players[i];
+      if (o.alive && o.ai && o.ai.mode === 'follow' && o.ai.followTargetId) {
+        followerCounts[o.ai.followTargetId] = (followerCounts[o.ai.followTargetId] || 0) + 1;
+      }
+    }
+
+    var preferred = [];
+    var nonMutual = [];
+    var anyAlive = [];
+    for (i = 0; i < state.players.length; i++) {
+      o = state.players[i];
+      if (!o.alive || o.id === p.id || o.inVent) continue;
+      anyAlive.push(o);
+      var followsMe = !!(o.ai && o.ai.mode === 'follow' && o.ai.followTargetId === p.id);
+      if (!followsMe) {
+        nonMutual.push(o);
+        if ((followerCounts[o.id] || 0) < 2) {
+          preferred.push(o);
+        }
+      }
+    }
+    if (preferred.length) return pick(preferred);
+    if (nonMutual.length) return pick(nonMutual);
+    return pick(anyAlive);
   }
 
   function setDestination(p, x, y, closedDoors) {
@@ -82,12 +115,20 @@
       return;
     }
 
-    // Stuck detection
+    // Stuck detection (exempt working, waiting-to-report, and calmly standing beside follow buddy)
     ai.lastCheckAge += dt;
     if (ai.lastCheckAge >= 1.8) {
       var movedDist = Math.hypot(p.x - ai.lastCheckX, p.y - ai.lastCheckY);
-      if (ai.mode !== 'work' && ai.waitTimer <= 0 && movedDist < 10) {
+      var nearBuddy = false;
+      if (ai.mode === 'follow' && ai.followTargetId && state.playersById && state.playersById[ai.followTargetId]) {
+        var bCheck = state.playersById[ai.followTargetId];
+        if (bCheck.alive && !bCheck.inVent && Math.hypot(bCheck.x - p.x, bCheck.y - p.y) <= 105) {
+          nearBuddy = true;
+        }
+      }
+      if (ai.mode !== 'work' && !nearBuddy && ai.waitTimer <= 0 && movedDist < 10) {
         ai.mode = 'idle';
+        ai.followTargetId = null;
         ai.path = [];
       }
       ai.lastCheckX = p.x;
@@ -97,34 +138,65 @@
 
     // Check alive crewmate reactions (bodies, witnessed crimes, urgent sabotage)
     if (p.alive && p.role === 'crewmate') {
-      // 1. Report visible dead body
+      // 1. Report visible dead body (with line-of-sight check so CPUs don't spot through walls)
       if (state.bodies && state.bodies.length && ai.mode !== 'report') {
         for (var b = 0; b < state.bodies.length; b++) {
           var body = state.bodies[b];
           var bd = Math.hypot(p.x - body.x, p.y - body.y);
           var vis = (state.sabotage && state.sabotage.active === 'lights') ? 145 : 270;
-          if (bd <= vis) {
+          if (bd <= vis && MapMod.isSegmentWalkable(p.x, p.y, body.x, body.y, null)) {
             ai.mode = 'report';
             ai.targetBodyId = body.id;
-            ai.waitTimer = 0.8 + Math.random() * 0.5;
+            ai.followTargetId = null;
+            ai.waitTimer = 0.45 + Math.random() * 0.35;
             setDestination(p, body.x, body.y, closedDoors);
             p.activeVisualTask = false;
-            return;
+            break;
           }
         }
       }
 
       if (ai.mode === 'report') {
-        ai.waitTimer -= dt;
-        if (ai.waitTimer <= 0) {
-          actions.reportBody(p.id, ai.targetBodyId);
+        var tgtBody = null;
+        if (state.bodies) {
+          for (var tb = 0; tb < state.bodies.length; tb++) {
+            if (state.bodies[tb].id === ai.targetBodyId) {
+              tgtBody = state.bodies[tb];
+              break;
+            }
+          }
+        }
+        if (!tgtBody) {
           ai.mode = 'idle';
-          return;
+          ai.targetBodyId = null;
+          ai.path = [];
+        } else {
+          var distToBody = Math.hypot(p.x - tgtBody.x, p.y - tgtBody.y);
+          if (distToBody <= 125) {
+            ai.waitTimer -= dt;
+            p.vx = 0;
+            p.vy = 0;
+            p.moving = false;
+            if (ai.waitTimer <= 0) {
+              var reported = actions.reportBody(p.id, tgtBody.id);
+              if (reported) {
+                ai.mode = 'idle';
+                ai.targetBodyId = null;
+                return;
+              }
+              ai.waitTimer = 0.2;
+              setDestination(p, tgtBody.x, tgtBody.y, closedDoors);
+            } else {
+              return;
+            }
+          } else if (!ai.path || !ai.path.length) {
+            setDestination(p, tgtBody.x, tgtBody.y, closedDoors);
+          }
         }
       }
 
       // 2. If witnessed kill or vent, rush to Emergency button!
-      if (ai.mode !== 'emergency' && !p.emergencyUsed && state.emergencyCooldown <= 0) {
+      if (ai.mode !== 'emergency' && ai.mode !== 'report' && !p.emergencyUsed && state.emergencyCooldown <= 0) {
         var mem = p.memory;
         if (mem && mem.sightings) {
           var sawCrime = false;
@@ -137,6 +209,7 @@
           }
           if (sawCrime) {
             ai.mode = 'emergency';
+            ai.followTargetId = null;
             p.activeVisualTask = false;
             setDestination(p, MapMod.EMERGENCY_BUTTON.x, MapMod.EMERGENCY_BUTTON.y, closedDoors);
           }
@@ -166,6 +239,7 @@
           if (fixSpot) {
             ai.mode = 'sabotage_fix';
             ai.targetSabId = activeSab;
+            ai.followTargetId = null;
             p.activeVisualTask = false;
             setDestination(p, fixSpot.x, fixSpot.y, closedDoors);
           }
@@ -258,8 +332,34 @@
       return;
     }
 
+    // Active buddy / pair following for task-finished crewmates
+    if (p.alive && p.role === 'crewmate' && ai.mode === 'follow') {
+      var buddy = (state.playersById && ai.followTargetId) ? state.playersById[ai.followTargetId] : null;
+      ai.followTimer -= dt;
+      if (!buddy || !buddy.alive || buddy.inVent || ai.followTimer <= 0) {
+        ai.followTargetId = null;
+        ai.mode = 'idle';
+        ai.path = [];
+        ai.waitTimer = 0.4;
+      } else {
+        var distBuddy = Math.hypot(buddy.x - p.x, buddy.y - p.y);
+        if (distBuddy <= 82 && MapMod.isSegmentWalkable(p.x, p.y, buddy.x, buddy.y, closedDoors)) {
+          ai.path = [];
+          p.vx = 0;
+          p.vy = 0;
+          p.moving = false;
+          return;
+        }
+        ai.repathTimer -= dt;
+        if (!ai.path || !ai.path.length || ai.repathTimer <= 0) {
+          setDestination(p, buddy.x, buddy.y, closedDoors);
+          ai.repathTimer = 0.55;
+        }
+      }
+    }
+
     // Pick new destination if idle
-    if (ai.mode === 'idle' || !ai.path || !ai.path.length) {
+    if (ai.mode !== 'report' && ai.mode !== 'follow' && (ai.mode === 'idle' || !ai.path || !ai.path.length)) {
       if (p.role === 'crewmate') {
         // Pick an uncompleted assigned task
         var openTask = null;
@@ -279,10 +379,19 @@
             setDestination(p, spot.x, spot.y, closedDoors);
           }
         } else {
-          // Wander to a random room
-          var rm = pick(MapMod.ROOMS);
-          ai.mode = 'wander';
-          setDestination(p, rm.center.x + (Math.random() * 140 - 70), rm.center.y + (Math.random() * 140 - 70), closedDoors);
+          // All tasks finished! Alive crewmates pair up and follow another alive player; ghosts wander.
+          var buddyTarget = p.alive ? pickFollowTarget(state, p) : null;
+          if (buddyTarget) {
+            ai.mode = 'follow';
+            ai.followTargetId = buddyTarget.id;
+            ai.followTimer = 18 + Math.random() * 14;
+            ai.repathTimer = 0.55;
+            setDestination(p, buddyTarget.x, buddyTarget.y, closedDoors);
+          } else {
+            var rm = pick(MapMod.ROOMS);
+            ai.mode = 'wander';
+            setDestination(p, rm.center.x + (Math.random() * 140 - 70), rm.center.y + (Math.random() * 140 - 70), closedDoors);
+          }
         }
       } else {
         // Impostor: pretend to do a task spot
@@ -304,7 +413,12 @@
         ai.path.shift();
         if (!ai.path.length) {
           // Arrived at final destination!
-          if (ai.mode === 'sabotage_fix' && ai.targetSabId) {
+          if (ai.mode === 'report') {
+            // Stay in report mode so the report timer completes and triggers reportBody()
+          } else if (ai.mode === 'follow') {
+            // Stay paired with buddy and re-check position shortly
+            ai.repathTimer = 0.3;
+          } else if (ai.mode === 'sabotage_fix' && ai.targetSabId) {
             actions.fixSabotage(p.id, ai.targetSabId);
             ai.targetSabId = null;
             ai.mode = 'idle';

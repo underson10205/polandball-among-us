@@ -168,10 +168,10 @@
     var lightsOut = state.sabotage && state.sabotage.active === 'lights';
     var i, j;
 
-    // 1. Update each alive player's room trail & world truth
+    // 1. Update each alive surface player's room trail & world truth (skip players hidden inside vents)
     for (i = 0; i < state.players.length; i++) {
       var p = state.players[i];
-      if (!p.alive) continue;
+      if (!p.alive || p.inVent) continue;
       var mem = ensurePlayerMemory(p);
       var room = MapMod.getNearestRoomId(p.x, p.y);
       var lastTrail = mem.roomTrail.length ? mem.roomTrail[mem.roomTrail.length - 1] : null;
@@ -189,7 +189,7 @@
       trimMemory(mem, nowSec);
     }
 
-    // 2. Pairwise sight checks
+    // 2. Pairwise sight checks (impostors hidden underground in vents are completely unseen until they exit!)
     for (i = 0; i < state.players.length; i++) {
       var obs = state.players[i];
       if (!obs.alive || obs.inVent) continue;
@@ -200,15 +200,12 @@
       for (j = 0; j < state.players.length; j++) {
         if (i === j) continue;
         var tgt = state.players[j];
-        if (!tgt.alive) continue;
+        if (!tgt.alive || tgt.inVent) continue;
         var d = Math.hypot(obs.x - tgt.x, obs.y - tgt.y);
         if (d > vision) continue;
+        if (!MapMod.isSegmentWalkable(obs.x, obs.y, tgt.x, tgt.y, null)) continue;
 
         var tgtRoom = MapMod.getNearestRoomId(tgt.x, tgt.y);
-        if (tgt.inVent) {
-          upsertSighting(obsMem, tgt.id, 'vent', tgtRoom, nowSec, dtSec);
-          continue;
-        }
         if (tgt.activeVisualTask) {
           upsertSighting(obsMem, tgt.id, 'visual_task', tgtRoom, nowSec, dtSec);
         }
@@ -228,9 +225,10 @@
             for (j = 0; j < state.players.length; j++) {
               if (i === j) continue;
               var suspect = state.players[j];
-              if (!suspect.alive) continue;
+              if (!suspect.alive || suspect.inVent) continue;
               var sd = Math.hypot(obs.x - suspect.x, obs.y - suspect.y);
-              if (sd <= vision && Math.hypot(suspect.x - body.x, suspect.y - body.y) < 340) {
+              if (sd <= vision && Math.hypot(suspect.x - body.x, suspect.y - body.y) < 340 &&
+                  MapMod.isSegmentWalkable(obs.x, obs.y, suspect.x, suspect.y, null)) {
                 var bodyRoom = MapMod.getNearestRoomId(body.x, body.y);
                 if (suspect.id !== obs.id) {
                   upsertSighting(obsMem, suspect.id, 'flee_body', bodyRoom, nowSec, dtSec);
@@ -261,7 +259,7 @@
       if (!obs.alive || obs.id === actorId || obs.inVent) continue;
       var vision = (obs.role === 'impostor' || !lightsOut) ? VISION_NORMAL : VISION_LIGHTS_OUT;
       var d = Math.hypot(obs.x - actor.x, obs.y - actor.y);
-      if (d <= vision) {
+      if (d <= vision && MapMod.isSegmentWalkable(obs.x, obs.y, actor.x, actor.y, null)) {
         upsertSighting(ensurePlayerMemory(obs), actorId, kind, roomId, nowSec, 1.0);
       }
     }
