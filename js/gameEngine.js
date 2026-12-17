@@ -798,6 +798,7 @@
       p.inVent = false;
       p.ventId = null;
       p.votedFor = null;
+      p.ai = null;
       if (p.role === 'impostor') {
         p.killCooldown = state.settings.killCooldownSec;
       }

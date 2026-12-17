@@ -357,11 +357,66 @@
     return easyMode ? r.kana : r.name;
   }
 
-  function nearestWaypoint(x, y) {
-    var best = WAYPOINTS[0];
+  function isSegmentWalkable(x1, y1, x2, y2, closedDoors) {
+    var len = Math.hypot(x2 - x1, y2 - y1);
+    var steps = Math.max(1, Math.ceil(len / 14));
+    for (var s = 0; s <= steps; s++) {
+      var t = s / steps;
+      if (!isWalkable(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, closedDoors, false)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function nearestWaypoint(x, y, closedDoors) {
+    var best = null;
     var bestD = Infinity;
-    for (var i = 0; i < WAYPOINTS.length; i++) {
-      var d = Math.hypot(x - WAYPOINTS[i].x, y - WAYPOINTS[i].y);
+    var i, d;
+
+    // Pass 1: closest directly reachable waypoint (no wall in between)
+    for (i = 0; i < WAYPOINTS.length; i++) {
+      d = Math.hypot(x - WAYPOINTS[i].x, y - WAYPOINTS[i].y);
+      if (d < bestD && isSegmentWalkable(x, y, WAYPOINTS[i].x, WAYPOINTS[i].y, closedDoors)) {
+        bestD = d;
+        best = WAYPOINTS[i];
+      }
+    }
+    if (best) return best;
+
+    // Pass 2: retry ignoring closed doors if all nearby exits are sealed
+    if (closedDoors) {
+      bestD = Infinity;
+      for (i = 0; i < WAYPOINTS.length; i++) {
+        d = Math.hypot(x - WAYPOINTS[i].x, y - WAYPOINTS[i].y);
+        if (d < bestD && isSegmentWalkable(x, y, WAYPOINTS[i].x, WAYPOINTS[i].y, null)) {
+          bestD = d;
+          best = WAYPOINTS[i];
+        }
+      }
+      if (best) return best;
+    }
+
+    // Pass 3: prefer a waypoint belonging to the current room before Euclidean fallback
+    var curRoom = getRoomAt(x, y);
+    if (curRoom !== 'corridor') {
+      bestD = Infinity;
+      for (i = 0; i < WAYPOINTS.length; i++) {
+        if (WAYPOINTS[i].roomId === curRoom) {
+          d = Math.hypot(x - WAYPOINTS[i].x, y - WAYPOINTS[i].y);
+          if (d < bestD) {
+            bestD = d;
+            best = WAYPOINTS[i];
+          }
+        }
+      }
+      if (best) return best;
+    }
+
+    best = WAYPOINTS[0];
+    bestD = Infinity;
+    for (i = 0; i < WAYPOINTS.length; i++) {
+      d = Math.hypot(x - WAYPOINTS[i].x, y - WAYPOINTS[i].y);
       if (d < bestD) {
         bestD = d;
         best = WAYPOINTS[i];
@@ -371,10 +426,13 @@
   }
 
   function findPath(x1, y1, x2, y2, closedDoors) {
-    var startWp = nearestWaypoint(x1, y1);
-    var endWp = nearestWaypoint(x2, y2);
-    if (startWp.id === endWp.id) {
+    if (isSegmentWalkable(x1, y1, x2, y2, closedDoors)) {
       return [{ x: x2, y: y2 }];
+    }
+    var startWp = nearestWaypoint(x1, y1, closedDoors);
+    var endWp = nearestWaypoint(x2, y2, null);
+    if (startWp.id === endWp.id) {
+      return [{ x: startWp.x, y: startWp.y }, { x: x2, y: y2 }];
     }
 
     // Dijkstra across 22 waypoints
@@ -452,6 +510,7 @@
     WAYPOINTS: WAYPOINTS,
     WAYPOINT_EDGES: WAYPOINT_EDGES,
     WP_MAP: WP_MAP,
+    isSegmentWalkable: isSegmentWalkable,
     isWalkable: isWalkable,
     moveWithSlide: moveWithSlide,
     getRoomAt: getRoomAt,

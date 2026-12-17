@@ -42,6 +42,23 @@ function testMapAndVents() {
     const spw = MapMod.getCafeteriaSpawn(idx, 10);
     assert(MapMod.isWalkable(spw.x, spw.y), `Cafeteria spawn ${idx} walkable`);
   }
+
+  // Corner trap regression checks (Cafeteria bottom-right near w_o2 & Storage top-left near w_sw_elec)
+  const cafeCornerPath = MapMod.findPath(2580, 700, MapMod.ROOM_MAP.shields.center.x, MapMod.ROOM_MAP.shields.center.y);
+  assert(MapMod.isSegmentWalkable(2580, 700, cafeCornerPath[0].x, cafeCornerPath[0].y), 'Cafeteria bottom-right first hop must not clip outer wall');
+  assert(!(cafeCornerPath[0].x === 2770 && cafeCornerPath[0].y === 960), 'Cafeteria bottom-right must not jump to O2 across wall');
+
+  const storageCornerPath = MapMod.findPath(1740, 1820, MapMod.ROOM_MAP.cafeteria.center.x, MapMod.ROOM_MAP.cafeteria.center.y);
+  assert(MapMod.isSegmentWalkable(1740, 1820, storageCornerPath[0].x, storageCornerPath[0].y), 'Storage top-left first hop must not clip outer wall');
+
+  // Full 40px map walkability grid audit -> zero trapped cells anywhere on map
+  for (let gx = 35; gx < MapMod.WORLD_W - 35; gx += 40) {
+    for (let gy = 35; gy < MapMod.WORLD_H - 35; gy += 40) {
+      if (!MapMod.isWalkable(gx, gy)) continue;
+      const gp = MapMod.findPath(gx, gy, MapMod.EMERGENCY_BUTTON.x, MapMod.EMERGENCY_BUTTON.y);
+      assert(gp.length > 0 && MapMod.isSegmentWalkable(gx, gy, gp[0].x, gp[0].y), `Grid cell (${gx},${gy}) first leg must be walkable`);
+    }
+  }
   for (const v of MapMod.VENTS) {
     assert.strictEqual(v.targets.length, 2, `Vent ${v.id} connects to 2 siblings`);
     for (const tid of v.targets) {
@@ -52,7 +69,7 @@ function testMapAndVents() {
     assert(!/[（(]/.test(rm.name), `Room name must not contain parenthetical furigana: ${rm.name}`);
   }
   assert(!/[（(]/.test(MapMod.getRoomName('corridor', false)), 'Corridor name must not contain parenthetical furigana');
-  console.log('✓ Map 12x12 reachability, 4000x2700 walkability & vent symmetry');
+  console.log('✓ Map 12x12 reachability, 4000x2700 grid walkability & vent symmetry');
 }
 
 function testLobbyAndRoles() {
@@ -252,10 +269,79 @@ function testCallerFirstAndPacedMeeting() {
   console.log('✓ Defaults (120s/20s), caller-first wait, speechBusy gating & non-cut timer');
 }
 
+function testPostMeetingCpuResetAndNoCornerTrap() {
+  const st = Engine.createLobbyState('パパ', 'japan');
+  Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2 });
+  st.phase = 'playing';
+  st.roundGraceLeft = 60;
+  st.emergencyCooldown = 0;
+
+  // Put all CPUs in lower-right rooms and simulate so they acquire lower-right AI paths/targets
+  const lrRooms = ['admin', 'o2', 'shields', 'navigation', 'storage'];
+  let rIdx = 0;
+  for (const p of st.players) {
+    if (p.isCpu) {
+      const rm = MapMod.ROOM_MAP[lrRooms[rIdx % lrRooms.length]];
+      p.x = rm.center.x;
+      p.y = rm.center.y;
+      rIdx++;
+    }
+  }
+  for (let i = 0; i < 15; i++) Engine.step(st, 0.1);
+
+  // Trigger meeting via human caller and skip vote all alive players
+  const caller = st.players[0];
+  caller.x = MapMod.EMERGENCY_BUTTON.x;
+  caller.y = MapMod.EMERGENCY_BUTTON.y;
+  assert.strictEqual(Engine.tryEmergency(st, caller.id), true);
+  assert.strictEqual(Engine.startMeetingVotingNow(st), true);
+  for (const p of st.players) {
+    if (p.alive) Engine.castVote(st, p.id, 'skip');
+  }
+  assert.strictEqual(st.meeting.subPhase, 'vote_result');
+
+  // Step until meeting ends and gameplay resumes in Cafeteria
+  for (let i = 0; i < 40 && st.phase !== 'playing'; i++) {
+    Engine.step(st, 0.1);
+  }
+  assert.strictEqual(st.phase, 'playing', 'Returned to playing after vote_result');
+
+  // Every CPU's stale pre-meeting AI state must be cleared upon returning to Cafeteria
+  const trappedTrack = {};
+  for (const p of st.players) {
+    if (p.isCpu && p.alive) {
+      assert.strictEqual(p.ai, null, `CPU ${p.id} AI state reset after meeting`);
+      trappedTrack[p.id] = { x: p.x, y: p.y, moved: 0 };
+    }
+  }
+
+  // Step 4s (40 ticks) and confirm every CPU moves cleanly without jamming in Cafeteria bottom-right corner
+  for (let tick = 0; tick < 40; tick++) {
+    Engine.step(st, 0.1);
+    for (const p of st.players) {
+      if (p.isCpu && p.alive) {
+        const tr = trappedTrack[p.id];
+        tr.moved += Math.hypot(p.x - tr.x, p.y - tr.y);
+        tr.x = p.x;
+        tr.y = p.y;
+      }
+    }
+  }
+
+  for (const p of st.players) {
+    if (p.isCpu && p.alive) {
+      assert(!(p.x > 2500 && p.y > 600), `CPU ${p.id} jammed in Cafeteria bottom-right corner (${p.x},${p.y})`);
+      assert(trappedTrack[p.id].moved > 150, `CPU ${p.id} moved cleanly post-meeting (${Math.round(trappedTrack[p.id].moved)}px)`);
+    }
+  }
+  console.log('✓ Post-meeting CPU AI reset & Cafeteria bottom-right corner escape');
+}
+
 testMapAndVents();
 testLobbyAndRoles();
 testGraceKillReportMeetingEjectionAndWin();
 testTasksWinSabotageLossAndDisconnect();
 testVentAndDoors();
 testCallerFirstAndPacedMeeting();
+testPostMeetingCpuResetAndNoCornerTrap();
 console.log('ALL ENGINE TESTS PASSED!');
