@@ -357,6 +357,76 @@
     return easyMode ? r.kana : r.name;
   }
 
+  function describeLocation(x, y, easyMode) {
+    var direct = getRoomAt(x, y);
+    if (direct !== 'corridor') {
+      return getRoomName(direct, easyMode);
+    }
+    var cid = null;
+    for (var i = 0; i < CORRIDORS.length; i++) {
+      if (pointInRect(x, y, CORRIDORS[i], 0)) {
+        cid = CORRIDORS[i].id;
+        break;
+      }
+    }
+    if (cid === 'c_ue_cafe_w' || cid === 'c_cafe_w_door') {
+      return easyMode ? 'うえのエンジンと しょくどう の ろうか' : 'アッパーエンジンとカフェテリアの間の通路';
+    }
+    if (cid === 'c_medbay_ent') {
+      return easyMode ? 'いむしつ まえの ろうか' : '医務室まえの通路';
+    }
+    if (cid === 'c_cafe_weapons') {
+      return easyMode ? 'しょくどうと ぶきこ の ろうか' : 'カフェテリアと武器庫の間の通路';
+    }
+    if (cid === 'c_reactor_ent') {
+      return easyMode ? 'リアクター まえの ろうか' : 'リアクターまえの通路';
+    }
+    if (cid === 'c_sec_ent') {
+      return easyMode ? 'かんししつ まえの ろうか' : 'セキュリティまえの通路';
+    }
+    if (cid === 'c_west_spine') {
+      if (y < 1050) return easyMode ? 'うえのエンジンと リアクター の ろうか' : 'アッパーエンジンとリアクターの間の通路';
+      if (y <= 1550) return easyMode ? 'リアクターと かんししつ の ろうか' : 'リアクターとセキュリティの間の通路';
+      return easyMode ? 'リアクター した の ろうか' : 'リアクター南側の通路';
+    }
+    if (cid === 'c_south_west') {
+      if (x < 1250) return easyMode ? 'リアクターと でんきしつ の ろうか' : 'リアクターと電気室の間の南通路';
+      return easyMode ? 'でんきしつと そうこ の ろうか' : '電気室とストレージの間の通路';
+    }
+    if (cid === 'c_elec_ent') {
+      return easyMode ? 'でんきしつ まえの ろうか' : '電気室まえの通路';
+    }
+    if (cid === 'c_cafe_south') {
+      return easyMode ? 'しょくどう した の ろうか' : 'カフェテリア南の通路';
+    }
+    if (cid === 'c_center_mid') {
+      if (y < 1200) return easyMode ? 'しょくどうと かんりしつ の ろうか' : 'カフェテリアとアドミンの間の中央通路';
+      return easyMode ? 'かんりしつと そうこ の ろうか' : 'アドミンとストレージの間の中央通路';
+    }
+    if (cid === 'c_storage_north') {
+      return easyMode ? 'そうこ うえ の ろうか' : 'ストレージ北の通路';
+    }
+    if (cid === 'c_admin_ent') {
+      return easyMode ? 'かんりしつ まえの ろうか' : 'アドミンまえの通路';
+    }
+    if (cid === 'c_o2_ent') {
+      return easyMode ? 'さんそしつ まえの ろうか' : 'O2まえの通路';
+    }
+    if (cid === 'c_nav_ent') {
+      return easyMode ? 'そうじゅうしつ まえの ろうか' : 'ナビゲーションまえの通路';
+    }
+    if (cid === 'c_east_spine') {
+      if (y < 960) return easyMode ? 'ぶきこと さんそしつ の ろうか' : '武器庫とO2の間の東通路';
+      if (y <= 1450) return easyMode ? 'さんそしつと そうじゅうしつ の ろうか' : 'O2とナビゲーションの間の東通路';
+      return easyMode ? 'そうじゅうしつと シールド の ろうか' : 'ナビゲーションとシールドの間の東通路';
+    }
+    if (cid === 'c_storage_shields') {
+      return easyMode ? 'そうこと シールド の ろうか' : 'ストレージとシールドの間の通路';
+    }
+    var near = getRoomName(getNearestRoomId(x, y), easyMode);
+    return easyMode ? (near + ' ちかくの ろうか') : (near + '近くの通路');
+  }
+
   function isSegmentWalkable(x1, y1, x2, y2, closedDoors) {
     var len = Math.hypot(x2 - x1, y2 - y1);
     var steps = Math.max(1, Math.ceil(len / 14));
@@ -516,6 +586,7 @@
     getRoomAt: getRoomAt,
     getNearestRoomId: getNearestRoomId,
     getRoomName: getRoomName,
+    describeLocation: describeLocation,
     findPath: findPath,
     getCafeteriaSpawn: getCafeteriaSpawn
   };

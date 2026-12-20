@@ -513,10 +513,19 @@
       state.players[i].moving = false;
     }
 
+    var bodyInCorridor = body ? (MapMod.getRoomAt(body.x, body.y) === 'corridor') : false;
+    var bodyLocationLabel = body ? MapMod.describeLocation(body.x, body.y, false) : null;
+    var bodyLocationKana = body ? MapMod.describeLocation(body.x, body.y, true) : null;
+
     var info = {
       callerId: callerId,
       reason: reason, // 'body' | 'emergency'
       bodyRoomId: body ? body.roomId : null,
+      bodyX: body ? body.x : null,
+      bodyY: body ? body.y : null,
+      bodyInCorridor: bodyInCorridor,
+      bodyLocationLabel: bodyLocationLabel,
+      bodyLocationKana: bodyLocationKana,
       victimId: body ? body.playerId : null,
       victimCountryId: body ? body.countryId : null
     };
@@ -530,6 +539,11 @@
       callerId: callerId,
       reason: reason,
       bodyRoomId: info.bodyRoomId,
+      bodyX: info.bodyX,
+      bodyY: info.bodyY,
+      bodyInCorridor: info.bodyInCorridor,
+      bodyLocationLabel: info.bodyLocationLabel,
+      bodyLocationKana: info.bodyLocationKana,
       victimId: info.victimId,
       victimCountryId: info.victimCountryId,
       subPhase: 'discuss', // 'discuss' | 'voting' | 'vote_result'
@@ -545,10 +559,13 @@
 
     var easy = !!state.settings.easyJapanese;
     var callerName = Data.getCountryName((callerPlayer || {}).countryId || 'poland', easy);
+    var bodyLocText = easy
+      ? (info.bodyLocationKana || MapMod.getRoomName(info.bodyRoomId, true))
+      : (info.bodyLocationLabel || MapMod.getRoomName(info.bodyRoomId, false));
     var sysMsg = reason === 'body'
       ? (easy
-          ? callerName + ' が ' + MapMod.getRoomName(info.bodyRoomId, true) + ' で たおれた 仲間を みつけた！'
-          : callerName + ' が ' + MapMod.getRoomName(info.bodyRoomId, false) + ' で気絶した仲間を発見！')
+          ? callerName + ' が ' + bodyLocText + ' で たおれた 仲間を みつけた！'
+          : callerName + ' が ' + bodyLocText + ' で気絶した仲間を発見！')
       : (easy
           ? callerName + ' が きんきゅう かいぎ を よんだ！'
           : callerName + ' が緊急会議を招集した！');
@@ -1070,6 +1087,11 @@
         callerId: state.meeting.callerId,
         reason: state.meeting.reason,
         bodyRoomId: state.meeting.bodyRoomId,
+        bodyX: state.meeting.bodyX,
+        bodyY: state.meeting.bodyY,
+        bodyInCorridor: !!state.meeting.bodyInCorridor,
+        bodyLocationLabel: state.meeting.bodyLocationLabel || null,
+        bodyLocationKana: state.meeting.bodyLocationKana || null,
         victimId: state.meeting.victimId,
         victimCountryId: state.meeting.victimCountryId,
         subPhase: state.meeting.subPhase,

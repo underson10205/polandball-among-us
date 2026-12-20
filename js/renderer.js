@@ -670,6 +670,87 @@ window.PBAmongRenderer = (function () {
     }
   }
 
+  function drawBodyPin(ctx, m, sx, sy, w, h, compact) {
+    if (!m || m.reason !== 'body') return;
+    var hasExact = typeof m.bodyX === 'number' && typeof m.bodyY === 'number';
+    var bx, by;
+    if (hasExact) {
+      bx = m.bodyX * sx;
+      by = m.bodyY * sy;
+      // Subtle room border ONLY when actually inside a room (never highlight a nearby room for corridor bodies!)
+      if (!m.bodyInCorridor && m.bodyRoomId && MapMod.ROOM_MAP[m.bodyRoomId]) {
+        var brRoom = MapMod.ROOM_MAP[m.bodyRoomId];
+        ctx.save();
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)';
+        ctx.lineWidth = compact ? 2 : 2.5;
+        ctx.setLineDash([5, 3]);
+        ctx.strokeRect(brRoom.rect.x * sx, brRoom.rect.y * sy, brRoom.rect.w * sx, brRoom.rect.h * sy);
+        ctx.restore();
+      }
+    } else if (m.bodyRoomId && MapMod.ROOM_MAP[m.bodyRoomId]) {
+      var br = MapMod.ROOM_MAP[m.bodyRoomId];
+      bx = br.center.x * sx;
+      by = br.center.y * sy;
+    } else {
+      return;
+    }
+
+    // Concentric red target pin at exact coordinates
+    var ringR = compact ? 13 : 17;
+    ctx.save();
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.30)';
+    ctx.beginPath();
+    ctx.arc(bx, by, ringR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = compact ? 2.5 : 3;
+    ctx.beginPath();
+    ctx.arc(bx, by, ringR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (m.victimCountryId && window.PBRenderer) {
+      window.PBRenderer.drawBall(ctx, bx, by, compact ? 8 : 10, m.victimCountryId, {
+        mood: 'dead',
+        cached: true
+      });
+    } else {
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(bx, by, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Clamped label pill right above pin
+    var pillW = compact ? 62 : 76;
+    var pillH = compact ? 17 : 20;
+    var lx = Math.max(pillW / 2 + 4, Math.min(w - pillW / 2 - 4, bx));
+    var ly = by - ringR - pillH / 2 - 4;
+    if (ly < pillH / 2 + 4) ly = by + ringR + pillH / 2 + 4;
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(lx - pillW / 2, ly - pillH / 2, pillW, pillH);
+    ctx.strokeStyle = '#fecaca';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(lx - pillW / 2, ly - pillH / 2, pillW, pillH);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = compact ? '900 10px sans-serif' : '900 11.5px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('💫 げんば', lx, ly);
+    ctx.restore();
+  }
+
+  function renderBodySpotMap(canvas, snapshot, easyMode) {
+    if (!canvas || !snapshot || !snapshot.meeting) return;
+    var w = canvas.width;
+    var h = canvas.height;
+    var ctx = canvas.getContext('2d');
+    var sx = w / MapMod.WORLD_W;
+    var sy = h / MapMod.WORLD_H;
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(buildStaticMap(easyMode), 0, 0, w, h);
+    drawBodyPin(ctx, snapshot.meeting, sx, sy, w, h, true);
+  }
+
   function renderAlibiMap(canvas, snapshot, easyMode) {
     if (!canvas || !snapshot) return;
     var w = canvas.width;
@@ -701,16 +782,8 @@ window.PBAmongRenderer = (function () {
       byRoom[cl.roomId].push(pid);
     }
 
-    // Highlight body location if body report
-    if (m.bodyRoomId && MapMod.ROOM_MAP[m.bodyRoomId]) {
-      var br = MapMod.ROOM_MAP[m.bodyRoomId];
-      ctx.strokeStyle = '#ef4444';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(br.rect.x * sx, br.rect.y * sy, br.rect.w * sx, br.rect.h * sy);
-      ctx.font = '700 14px sans-serif';
-      ctx.fillStyle = '#fecaca';
-      ctx.fillText('💫げんば', br.center.x * sx - 24, (br.rect.y + 48) * sy);
-    }
+    // Draw exact body discovery pin (works accurately in both corridors and rooms!)
+    drawBodyPin(ctx, m, sx, sy, w, h, false);
 
     // Draw claimed faces inside claimed rooms
     for (var rid in byRoom) {
@@ -772,6 +845,7 @@ window.PBAmongRenderer = (function () {
     renderWorld: renderWorld,
     renderAdminMap: renderAdminMap,
     renderSecurityCameras: renderSecurityCameras,
+    renderBodySpotMap: renderBodySpotMap,
     renderAlibiMap: renderAlibiMap
   };
 })();

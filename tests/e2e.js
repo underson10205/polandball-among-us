@@ -238,7 +238,99 @@ async function saveShot(page, name) {
     await sleep(1500);
     const msgCountAfter = await desk.ev("document.querySelectorAll('#meeting-chat-log .chat-item').length");
     if (msgCountAfter <= msgCountBefore) throw new Error('One-tap question + CPU reply did not appear');
+
+    // Verify Suspect tab does NOT auto-select any country before user explicitly chooses one
+    await desk.ev("document.querySelector('.qtab[data-qtab=\"suspect\"]').click()");
+    await sleep(200);
+    const preSelectState = await desk.ev(`(() => {
+      const sus = document.getElementById('btn-q-suspect');
+      const vent = document.getElementById('btn-q-saw-vent');
+      const chips = document.querySelectorAll('#quick-chat-content .suspect-chip');
+      const activeChips = document.querySelectorAll('#quick-chat-content .suspect-chip.active');
+      return {
+        susDisabled: !!(sus && sus.disabled),
+        ventDisabled: !!(vent && vent.disabled),
+        chipCount: chips.length,
+        activeCount: activeChips.length
+      };
+    })()`);
+    if (!preSelectState.susDisabled || !preSelectState.ventDisabled || preSelectState.activeCount !== 0 || preSelectState.chipCount < 2) {
+      throw new Error('Suspect tab should require explicit country choice before enabling buttons: ' + JSON.stringify(preSelectState));
+    }
+    // Now explicitly pick the 2nd country chip and click vent/kill witness button
+    const chosenCountry = await desk.ev(`(() => {
+      const chips = document.querySelectorAll('#quick-chat-content .suspect-chip');
+      const targetChip = chips[1];
+      const name = targetChip.textContent.trim();
+      targetChip.click();
+      return name;
+    })()`);
+    await sleep(150);
+    const postSelectState = await desk.ev(`(() => {
+      const sus = document.getElementById('btn-q-suspect');
+      const vent = document.getElementById('btn-q-saw-vent');
+      return {
+        susDisabled: !!(sus && sus.disabled),
+        ventDisabled: !!(vent && vent.disabled),
+        ventText: vent ? vent.textContent : ''
+      };
+    })()`);
+    if (postSelectState.susDisabled || postSelectState.ventDisabled || postSelectState.ventText.indexOf(chosenCountry) === -1) {
+      throw new Error('Suspect/vent button did not reflect chosen country ' + chosenCountry + ': ' + JSON.stringify(postSelectState));
+    }
+    await desk.ev("document.getElementById('btn-q-saw-vent').click()");
+    await sleep(300);
+    const witnessLogMatched = await desk.ev(`(() => {
+      const items = Array.from(document.querySelectorAll('#meeting-chat-log .chat-item'));
+      return items.some(el => el.classList.contains('tag-witness') && el.textContent.indexOf(${JSON.stringify(chosenCountry)}) !== -1);
+    })()`);
+    if (!witnessLogMatched) throw new Error('Witness message did not mention chosen country: ' + chosenCountry);
     await saveShot(desk, '03_meeting_desktop.png');
+
+    // Trigger a corridor body report and verify exact corridor label + mini-map pin + alibi map pin
+    await desk.ev(`(() => {
+      const st = PBAmongApp.getHostState();
+      st.phase = 'playing';
+      st.meeting = null;
+      st.roundGraceLeft = 0;
+      const imp = st.players.find(p => p.role === 'impostor' && p.alive);
+      const vic = st.players.find(p => p.role === 'crewmate' && p.id !== 'p0' && p.alive);
+      const rep = st.players.find(p => p.id === 'p0');
+      imp.killCooldown = 0;
+      imp.x = 2680; imp.y = 400;
+      vic.x = 2700; vic.y = 400;
+      PBAmongEngine.tryKill(st, imp.id, vic.id);
+      rep.x = 2730; rep.y = 400;
+      PBAmongEngine.tryReport(st, rep.id);
+    })()`);
+    await sleep(350);
+    const bodyCheck = await desk.ev(`(() => {
+      const title = document.getElementById('meeting-reason-title').textContent;
+      const cardTitle = document.querySelector('.summary-body-title');
+      const miniCanvas = document.querySelector('.body-spot-mini-canvas');
+      const ventBtnAfterNewMeeting = document.getElementById('btn-q-saw-vent');
+      return {
+        title,
+        cardText: cardTitle ? cardTitle.textContent : '',
+        hasMiniCanvas: !!miniCanvas,
+        miniW: miniCanvas ? miniCanvas.width : 0,
+        suspectResetOnNewMeeting: !!(ventBtnAfterNewMeeting && ventBtnAfterNewMeeting.disabled)
+      };
+    })()`);
+    if (
+      bodyCheck.title.indexOf('カフェテリアと武器庫の間の通路') === -1 ||
+      bodyCheck.cardText.indexOf('カフェテリアと武器庫の間の通路') === -1 ||
+      !bodyCheck.hasMiniCanvas ||
+      !bodyCheck.suspectResetOnNewMeeting
+    ) {
+      throw new Error('Corridor body report UI or suspect reset failed: ' + JSON.stringify(bodyCheck));
+    }
+    await saveShot(desk, '11_meeting_corridor_body_summary.png');
+    await desk.ev("document.getElementById('btn-toggle-alibi-view').click()");
+    await sleep(250);
+    await saveShot(desk, '12_meeting_corridor_body_map.png');
+    await desk.ev("document.getElementById('btn-toggle-alibi-view').click()");
+    await sleep(200);
 
     // Jump straight to voting via UI button, cast skip vote, verify gameover lie reveal
     await desk.ev("document.getElementById('btn-meet-vote-now').click()");

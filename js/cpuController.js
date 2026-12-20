@@ -16,6 +16,10 @@
         followTargetId: null,
         followTimer: 0,
         repathTimer: 0,
+        killIntentCooldown: 3.0 + Math.random() * 5.0,
+        huntTargetId: null,
+        huntTimer: 0,
+        huntRepathTimer: 0,
         path: [],
         waitTimer: 0,
         workTimer: 0,
@@ -78,11 +82,17 @@
 
   function countNearbyWitnesses(state, actor, target, radius) {
     var count = 0;
+    var proxRad = radius * 0.72;
     for (var i = 0; i < state.players.length; i++) {
       var o = state.players[i];
       if (!o.alive || o.id === actor.id || (target && o.id === target.id) || o.inVent) continue;
       if (o.role === 'impostor') continue;
-      if (Math.hypot(o.x - actor.x, o.y - actor.y) <= radius) count++;
+      var dActor = Math.hypot(o.x - actor.x, o.y - actor.y);
+      var dTarget = target ? Math.hypot(o.x - target.x, o.y - target.y) : Infinity;
+      var closeEnough = dActor <= proxRad || dTarget <= proxRad;
+      var inSight = (dActor <= radius && MapMod.isSegmentWalkable(o.x, o.y, actor.x, actor.y, null)) ||
+                    (target && dTarget <= radius && MapMod.isSegmentWalkable(o.x, o.y, target.x, target.y, null));
+      if (closeEnough || inSight) count++;
     }
     return count;
   }
@@ -247,20 +257,54 @@
       }
     }
 
-    // Impostor CPU combat & sabotage brain
+    // Impostor CPU combat & sabotage brain (patient, witness-aware, human-like stealth)
     if (p.alive && p.role === 'impostor') {
+      var lightsOut = !!(state.sabotage && state.sabotage.active === 'lights');
+      var diff = (state.settings && state.settings.difficulty) || 'normal';
+      var killSafeRad = lightsOut ? 210 : (diff === 'easy' ? 340 : 460);
+      var stalkSafeRad = lightsOut ? 260 : (diff === 'easy' ? 420 : 540);
+
       ai.sabotageCooldown -= dt;
       if (ai.sabotageCooldown <= 0 && (!state.sabotage || !state.sabotage.active) && state.sabotageCooldown <= 0) {
         ai.sabotageCooldown = 22 + Math.random() * 14;
-        var sChoices = ['lights', 'reactor', 'o2', 'doors'];
+        var sChoices = ['lights', 'lights', 'reactor', 'o2', 'doors'];
         actions.triggerSabotage(p.id, pick(sChoices), pick(MapMod.ROOMS).id);
       }
 
-      // Look for kill opportunity
+      // Manage active cautious stalk: immediately abort if a third player approaches, target escapes, or timer expires
+      if (ai.mode === 'hunt') {
+        ai.huntTimer -= dt;
+        var ht = (state.playersById && ai.huntTargetId) ? state.playersById[ai.huntTargetId] : null;
+        var huntBroken = !ht || !ht.alive || ht.role === 'impostor' ||
+          p.killCooldown > 0 || state.roundGraceLeft > 0 ||
+          ai.huntTimer <= 0 ||
+          Math.hypot(ht.x - p.x, ht.y - p.y) > 270 ||
+          countNearbyWitnesses(state, p, ht, stalkSafeRad) > 0 ||
+          !MapMod.isSegmentWalkable(p.x, p.y, ht.x, ht.y, closedDoors);
+
+        if (huntBroken) {
+          ai.mode = 'idle';
+          ai.huntTargetId = null;
+          ai.path = [];
+          ai.killIntentCooldown = 4.0 + Math.random() * 5.0;
+        } else {
+          ai.huntRepathTimer -= dt;
+          if (!ai.path || !ai.path.length || ai.huntRepathTimer <= 0) {
+            setDestination(p, ht.x, ht.y, closedDoors);
+            ai.huntRepathTimer = 0.35;
+          }
+        }
+      }
+
+      // Look for patient, genuinely isolated kill opportunity
       if (state.roundGraceLeft <= 0 && p.killCooldown <= 0) {
+        if (ai.killIntentCooldown > 0) {
+          ai.killIntentCooldown = Math.max(0, ai.killIntentCooldown - dt);
+        }
+        ai.thinkTimer -= dt;
+
         var bestTarget = null;
         var bestDist = Infinity;
-        var diff = (state.settings && state.settings.difficulty) || 'normal';
         var protectHumansEarly = (diff === 'easy' && state.elapsedRoundSec < 45);
 
         for (var j = 0; j < state.players.length; j++) {
@@ -268,40 +312,69 @@
           if (!cand.alive || cand.role === 'impostor') continue;
           if (protectHumansEarly && !cand.isCpu) continue;
           var dist = Math.hypot(cand.x - p.x, cand.y - p.y);
-          if (dist < bestDist) {
+          if (dist < bestDist && dist <= 230 && MapMod.isSegmentWalkable(p.x, p.y, cand.x, cand.y, closedDoors)) {
             bestDist = dist;
             bestTarget = cand;
           }
         }
 
-        if (bestTarget && bestDist <= 78) {
-          var witCount = countNearbyWitnesses(state, p, bestTarget, 280);
-          var maxWit = diff === 'easy' ? 1 : 0;
-          if (witCount <= maxWit) {
-            actions.killPlayer(p.id, bestTarget.id);
-            // Escape via nearest vent or flee to another room
-            var nearVent = null;
-            for (var v = 0; v < MapMod.VENTS.length; v++) {
-              if (Math.hypot(MapMod.VENTS[v].x - p.x, MapMod.VENTS[v].y - p.y) <= 240) {
-                nearVent = MapMod.VENTS[v];
-                break;
+        if (bestTarget) {
+          var inOpenCafe = !lightsOut &&
+            MapMod.getRoomAt(bestTarget.x, bestTarget.y) === 'cafeteria' &&
+            countNearbyWitnesses(state, p, bestTarget, 640) > 0;
+
+          if (bestDist <= 82 && (ai.killIntentCooldown <= 0 || ai.mode === 'hunt')) {
+            var witCount = countNearbyWitnesses(state, p, bestTarget, killSafeRad);
+            if (witCount === 0 && !inOpenCafe) {
+              actions.killPlayer(p.id, bestTarget.id);
+              ai.huntTargetId = null;
+              ai.huntTimer = 0;
+              ai.killIntentCooldown = 3.5 + Math.random() * 5.5;
+
+              // Escape via nearby vent ONLY if nobody is watching the vent; otherwise calmly leave the room
+              var nearVent = null;
+              for (var v = 0; v < MapMod.VENTS.length; v++) {
+                if (Math.hypot(MapMod.VENTS[v].x - p.x, MapMod.VENTS[v].y - p.y) <= 220 &&
+                    MapMod.isSegmentWalkable(p.x, p.y, MapMod.VENTS[v].x, MapMod.VENTS[v].y, closedDoors)) {
+                  nearVent = MapMod.VENTS[v];
+                  break;
+                }
+              }
+              var ventSafe = nearVent && countNearbyWitnesses(state, p, null, lightsOut ? 200 : 380) === 0;
+              if (ventSafe && Math.random() < 0.65) {
+                ai.ventJumped = false;
+                actions.useVent(p.id, nearVent.id);
+                ai.waitTimer = 0.55;
+              } else {
+                var fleeRoom = pick(MapMod.ROOMS);
+                ai.mode = 'flee';
+                setDestination(p, fleeRoom.center.x, fleeRoom.center.y, closedDoors);
+              }
+              return;
+            }
+          } else if (
+            bestDist <= 195 &&
+            ai.killIntentCooldown <= 0 &&
+            ai.thinkTimer <= 0 &&
+            ai.mode !== 'flee' &&
+            ai.mode !== 'hunt' &&
+            ai.mode !== 'work'
+          ) {
+            ai.thinkTimer = 1.0 + Math.random() * 0.8;
+            if (!inOpenCafe && countNearbyWitnesses(state, p, bestTarget, stalkSafeRad) === 0) {
+              var engageChance = lightsOut ? 0.82 : 0.52;
+              if (Math.random() < engageChance) {
+                ai.mode = 'hunt';
+                ai.huntTargetId = bestTarget.id;
+                ai.huntTimer = 2.2 + Math.random() * 1.2;
+                ai.huntRepathTimer = 0.35;
+                setDestination(p, bestTarget.x, bestTarget.y, closedDoors);
+              } else {
+                // Deliberately hold back and keep blending in like a real human impostor
+                ai.killIntentCooldown = 2.5 + Math.random() * 3.5;
               }
             }
-            if (nearVent && Math.random() < 0.7) {
-              ai.ventJumped = false;
-              actions.useVent(p.id, nearVent.id);
-              ai.waitTimer = 0.55;
-            } else {
-              var fleeRoom = pick(MapMod.ROOMS);
-              ai.mode = 'flee';
-              setDestination(p, fleeRoom.center.x, fleeRoom.center.y, closedDoors);
-            }
-            return;
           }
-        } else if (bestTarget && bestDist <= 230 && countNearbyWitnesses(state, p, bestTarget, 310) === 0 && ai.mode !== 'flee') {
-          // Subtle stalk toward isolated victim
-          ai.mode = 'hunt';
-          setDestination(p, bestTarget.x, bestTarget.y, closedDoors);
         }
       }
     }
@@ -359,7 +432,7 @@
     }
 
     // Pick new destination if idle
-    if (ai.mode !== 'report' && ai.mode !== 'follow' && (ai.mode === 'idle' || !ai.path || !ai.path.length)) {
+    if (ai.mode !== 'report' && ai.mode !== 'follow' && ai.mode !== 'hunt' && (ai.mode === 'idle' || !ai.path || !ai.path.length)) {
       if (p.role === 'crewmate') {
         // Pick an uncompleted assigned task
         var openTask = null;
@@ -427,6 +500,8 @@
           } else if (ai.mode === 'follow') {
             // Stay paired with buddy and re-check position shortly
             ai.repathTimer = 0.3;
+          } else if (ai.mode === 'hunt') {
+            ai.huntRepathTimer = 0.2;
           } else if (ai.mode === 'sabotage_fix' && ai.targetSabId) {
             actions.fixSabotage(p.id, ai.targetSabId);
             ai.targetSabId = null;

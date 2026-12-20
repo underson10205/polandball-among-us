@@ -468,6 +468,29 @@ window.PBAmongUI = (function () {
     var contradictions = m.contradictions || [];
     var suspectFlags = {};
 
+    // Section 0: Exact Body Discovery Spot (Room or Corridor + exact map pin)
+    if (m.reason === 'body' && ((m.bodyX !== null && m.bodyX !== undefined) || m.bodyRoomId)) {
+      var bodyCard = document.createElement('div');
+      bodyCard.className = 'summary-body-card';
+
+      var bodyLocText = (easy ? m.bodyLocationKana : m.bodyLocationLabel) ||
+        (m.bodyRoomId ? MapMod.getRoomName(m.bodyRoomId, easy) : '');
+      var victimText = m.victimCountryId ? ('（' + Data.getCountryName(m.victimCountryId, easy) + '）') : '';
+      var bodyTitle = document.createElement('div');
+      bodyTitle.className = 'summary-body-title';
+      bodyTitle.textContent = (easy ? '📍 げんば：' : '📍 発見現場：') + bodyLocText + victimText;
+      bodyCard.appendChild(bodyTitle);
+
+      var spotCv = document.createElement('canvas');
+      spotCv.className = 'body-spot-mini-canvas';
+      spotCv.width = 480;
+      spotCv.height = 295;
+      bodyCard.appendChild(spotCv);
+      Renderer.renderBodySpotMap(spotCv, snapshot, easy);
+
+      board.appendChild(bodyCard);
+    }
+
     // Section 1: Clear Contradictions (Lies detected!)
     var sec1Title = document.createElement('div');
     sec1Title.className = 'summary-section-title';
@@ -595,7 +618,8 @@ window.PBAmongUI = (function () {
       else badge.textContent = easy ? '📊 けっか はっぴょう' : '📊 投票結果';
     }
     if (title) {
-      title.textContent = '第' + m.number + '回 会議' + (m.bodyRoomId ? ('（' + MapMod.getRoomName(m.bodyRoomId, easy) + '）') : '');
+      var bodyLocTitle = (easy ? m.bodyLocationKana : m.bodyLocationLabel) || (m.bodyRoomId ? MapMod.getRoomName(m.bodyRoomId, easy) : '');
+      title.textContent = '第' + m.number + '回 会議' + (bodyLocTitle ? ('（' + bodyLocTitle + '）') : '');
     }
     if (timerEl) timerEl.textContent = String(m.timer);
 
@@ -620,6 +644,7 @@ window.PBAmongUI = (function () {
       stampVer,
       localUiState.quickTab || 'ask',
       localUiState.quickTargetId || '',
+      localUiState.suspectTargetId || '',
       localUiState.showAlibiMap ? 1 : 0,
       easy ? 1 : 0
     ].join('|');
@@ -723,6 +748,7 @@ window.PBAmongUI = (function () {
         chatLog.innerHTML = '';
         localUiState.renderedMsgIds = {};
         localUiState.spokenMsgIds = {};
+        localUiState.suspectTargetId = null;
         localUiState.lastRenderedMeetingNo = m.number;
         if (window.PBAmongSpeech) window.PBAmongSpeech.stop();
       }
@@ -836,8 +862,18 @@ window.PBAmongUI = (function () {
     }
 
     if (tab === 'ask') {
-      if (!localUiState.quickTargetId && aliveOthers.length) {
-        localUiState.quickTargetId = aliveOthers[0].id;
+      var askTarget = null;
+      for (i = 0; i < aliveOthers.length; i++) {
+        if (aliveOthers[i].id === localUiState.quickTargetId) {
+          askTarget = aliveOthers[i];
+          break;
+        }
+      }
+      if (!askTarget && aliveOthers.length) {
+        askTarget = aliveOthers[0];
+        localUiState.quickTargetId = askTarget.id;
+      } else if (!askTarget) {
+        localUiState.quickTargetId = null;
       }
       for (i = 0; i < aliveOthers.length; i++) {
         (function (p) {
@@ -852,7 +888,8 @@ window.PBAmongUI = (function () {
           box.appendChild(ch);
         })(aliveOthers[i]);
       }
-      if (localUiState.quickTargetId) {
+      if (askTarget) {
+        var askTargetName = Data.getCountryName(askTarget.countryId, easy);
         var askRow = document.createElement('div');
         askRow.className = 'quick-action-row';
 
@@ -860,18 +897,18 @@ window.PBAmongUI = (function () {
         askWhere.type = 'button';
         askWhere.className = 'btn sm primary';
         askWhere.id = 'btn-q-ask-where';
-        askWhere.textContent = '❓ どこにいたの？';
+        askWhere.textContent = '❓ ' + askTargetName + ' はどこにいたの？';
         askWhere.onclick = function () {
-          onQuickAction({ kind: 'ask_where', targetId: localUiState.quickTargetId });
+          onQuickAction({ kind: 'ask_where', targetId: askTarget.id });
         };
 
         var askWith = document.createElement('button');
         askWith.type = 'button';
         askWith.className = 'btn sm accent';
         askWith.id = 'btn-q-ask-with';
-        askWith.textContent = '👥 だれといたの？';
+        askWith.textContent = '👥 ' + askTargetName + ' はだれといたの？';
         askWith.onclick = function () {
-          onQuickAction({ kind: 'ask_with', targetId: localUiState.quickTargetId });
+          onQuickAction({ kind: 'ask_with', targetId: askTarget.id });
         };
 
         askRow.appendChild(askWhere);
@@ -905,33 +942,77 @@ window.PBAmongUI = (function () {
         })(aliveOthers[i]);
       }
     } else if (tab === 'suspect') {
+      var suspectTarget = null;
+      for (i = 0; i < aliveOthers.length; i++) {
+        if (aliveOthers[i].id === localUiState.suspectTargetId) {
+          suspectTarget = aliveOthers[i];
+          break;
+        }
+      }
+      if (!suspectTarget) {
+        localUiState.suspectTargetId = null;
+      }
+      var suspectTargetName = suspectTarget ? Data.getCountryName(suspectTarget.countryId, easy) : '';
+
+      var pickHint = document.createElement('div');
+      pickHint.className = 'qpick-hint';
+      pickHint.textContent = suspectTarget
+        ? (easy
+          ? ('🎯 ' + suspectTargetName + ' を えらんでいるよ！ 下のボタンで はつげんしよう')
+          : ('🎯 ' + suspectTargetName + ' を選択中 — 下のボタンで発言しよう'))
+        : (easy
+          ? '👇 まず だれのことか 国をえらんでね！'
+          : '👇 まず対象の国を選んでからボタンを押してね');
+      box.appendChild(pickHint);
+
       for (i = 0; i < aliveOthers.length; i++) {
         (function (p) {
           var sb = document.createElement('button');
           sb.type = 'button';
-          sb.className = 'qchip';
-          sb.style.borderColor = '#ef4444';
-          sb.textContent = '🚨 ' + Data.getCountryName(p.countryId, easy) + 'があやしい！';
+          sb.className = 'qchip suspect-chip' + (localUiState.suspectTargetId === p.id ? ' active' : '');
+          sb.setAttribute('data-player-id', p.id);
+          sb.textContent = Data.getCountryName(p.countryId, easy);
           sb.onclick = function () {
-            onQuickAction({ kind: 'claim_suspect', targetId: p.id });
+            localUiState.suspectTargetId = (localUiState.suspectTargetId === p.id) ? null : p.id;
+            renderQuickChatControls(snapshot, myId, localUiState, onQuickAction);
           };
           box.appendChild(sb);
         })(aliveOthers[i]);
       }
       var susRow = document.createElement('div');
       susRow.className = 'quick-action-row';
-      if (localUiState.quickTargetId) {
-        var ventBtn = document.createElement('button');
-        ventBtn.type = 'button';
-        ventBtn.className = 'btn sm danger';
-        ventBtn.textContent = '🕳️ 選んだ人がベント/キルを見た！';
-        ventBtn.onclick = function () {
-          onQuickAction({ kind: 'claim_saw_vent', targetId: localUiState.quickTargetId });
-        };
-        susRow.appendChild(ventBtn);
-      }
+
+      var susBtn = document.createElement('button');
+      susBtn.type = 'button';
+      susBtn.id = 'btn-q-suspect';
+      susBtn.className = 'btn sm danger';
+      susBtn.disabled = !suspectTarget;
+      susBtn.textContent = suspectTarget
+        ? ('🚨 ' + suspectTargetName + ' があやしい！')
+        : '🚨 国をえらんでね（あやしい）';
+      susBtn.onclick = function () {
+        if (!suspectTarget) return;
+        onQuickAction({ kind: 'claim_suspect', targetId: suspectTarget.id });
+      };
+      susRow.appendChild(susBtn);
+
+      var ventBtn = document.createElement('button');
+      ventBtn.type = 'button';
+      ventBtn.id = 'btn-q-saw-vent';
+      ventBtn.className = 'btn sm danger';
+      ventBtn.disabled = !suspectTarget;
+      ventBtn.textContent = suspectTarget
+        ? ('🕳️ ' + suspectTargetName + ' がベント/キルを見た！')
+        : '🕳️ 国をえらんでね（ベント/キル目撃）';
+      ventBtn.onclick = function () {
+        if (!suspectTarget) return;
+        onQuickAction({ kind: 'claim_saw_vent', targetId: suspectTarget.id });
+      };
+      susRow.appendChild(ventBtn);
+
       var skipSug = document.createElement('button');
       skipSug.type = 'button';
+      skipSug.id = 'btn-q-skip';
       skipSug.className = 'btn sm warning';
       skipSug.textContent = '⏭️ スキップしよう';
       skipSug.onclick = function () {

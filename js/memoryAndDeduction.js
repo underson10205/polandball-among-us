@@ -283,6 +283,8 @@
       callerMustSpeakFirst: !!(callerPlayer && callerPlayer.alive && callerPlayer.isCpu),
       reason: meetingInfo ? meetingInfo.reason : 'emergency',
       bodyRoomId: meetingInfo ? meetingInfo.bodyRoomId : null,
+      bodyLocationLabel: meetingInfo ? meetingInfo.bodyLocationLabel : null,
+      bodyLocationKana: meetingInfo ? meetingInfo.bodyLocationKana : null,
       victimId: meetingInfo ? meetingInfo.victimId : null,
       alibiClaims: {},      // playerId -> { roomId, partnerId, claimedAt, witnessesFor:[], witnessesAgainst:[], isLie:boolean }
       contradictions: [],   // [{ suspectId, claimedRoom, seenRoom, witnessId }]
@@ -816,9 +818,11 @@
         var easy = isEasy(state);
         var callerOut = buildCpuResponseText(state, brain, callerCpu, null);
         var prefix = '';
-        if (brain.reason === 'body' && brain.bodyRoomId) {
+        if (brain.reason === 'body' && (brain.bodyLocationLabel || brain.bodyRoomId)) {
           var vName = brain.victimId ? pName(state, brain.victimId) : (easy ? 'なかま' : '仲間');
-          var bRoom = rName(state, brain.bodyRoomId);
+          var bRoom = easy
+            ? (brain.bodyLocationKana || rName(state, brain.bodyRoomId))
+            : (brain.bodyLocationLabel || rName(state, brain.bodyRoomId));
           prefix = easy
             ? 'ぼくが ' + bRoom + ' で ' + vName + ' を みつけたんだ！ '
             : 'ぼくが ' + bRoom + ' で倒れた ' + vName + ' を見つけたんだ！ ';

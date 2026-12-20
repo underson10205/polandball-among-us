@@ -31,6 +31,7 @@ window.PBAmongApp = (function () {
     stamps: {},
     quickTab: 'ask',
     quickTargetId: null,
+    suspectTargetId: null,
     lastRenderedMeetingNo: 0,
     renderedMsgIds: {},
     spokenMsgIds: {},
@@ -222,6 +223,7 @@ window.PBAmongApp = (function () {
         refreshLobbyView();
       } else if (snap.phase === 'role_reveal') {
         localUiState.stamps = {};
+        localUiState.suspectTargetId = null;
         localUiState.lastRenderedMeetingNo = 0;
         localUiState.renderedMsgIds = {};
         localUiState.spokenMsgIds = {};

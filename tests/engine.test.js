@@ -415,6 +415,156 @@ function testTaskFinishedCpuFollowsBuddy() {
   console.log('✓ Task-finished CPU crewmate pairs up and follows a buddy');
 }
 
+function testCorridorBodyLocationAndExactCoords() {
+  const cafe = MapMod.ROOM_MAP.cafeteria.center;
+  assert.strictEqual(MapMod.describeLocation(cafe.x, cafe.y, false), 'カフェテリア', 'Room coordinate describes room name');
+
+  // Point strictly inside c_cafe_weapons corridor (x=2450..2950, y=310..490)
+  const corrX = 2700;
+  const corrY = 400;
+  assert.strictEqual(MapMod.getRoomAt(corrX, corrY), 'corridor', 'Test coordinate is inside a corridor');
+  assert.strictEqual(
+    MapMod.describeLocation(corrX, corrY, false),
+    'カフェテリアと武器庫の間の通路',
+    'Corridor coordinate describes exact corridor instead of snapping to room'
+  );
+  assert(
+    MapMod.describeLocation(corrX, corrY, true).indexOf('ろうか') !== -1,
+    'Easy Japanese corridor label uses kana corridor wording'
+  );
+
+  const st = Engine.createLobbyState('パパ', 'japan');
+  Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2 });
+  st.phase = 'playing';
+  st.roundGraceLeft = 0;
+
+  const imp = st.players.find((p) => p.role === 'impostor');
+  const victim = st.players.find((p) => p.role === 'crewmate' && p.id !== 'p0');
+  const reporter = st.players.find((p) => p.role === 'crewmate' && p.id !== victim.id);
+  imp.killCooldown = 0;
+  imp.x = corrX - 20;
+  imp.y = corrY;
+  victim.x = corrX;
+  victim.y = corrY;
+
+  const killed = Engine.tryKill(st, imp.id, victim.id);
+  assert.strictEqual(killed, true, 'Kill in corridor succeeds');
+
+  reporter.x = corrX + 35;
+  reporter.y = corrY;
+  const reported = Engine.tryReport(st, reporter.id);
+  assert.strictEqual(reported, true, 'Reporting corridor body succeeds');
+  assert.strictEqual(st.phase, 'meeting');
+  assert.strictEqual(st.meeting.bodyInCorridor, true, 'Meeting marks body as found in corridor');
+  assert.strictEqual(st.meeting.bodyX, corrX, 'Meeting stores exact bodyX');
+  assert.strictEqual(st.meeting.bodyY, corrY, 'Meeting stores exact bodyY');
+  assert.strictEqual(st.meeting.bodyLocationLabel, 'カフェテリアと武器庫の間の通路');
+  assert(
+    st.meeting.messages[0].text.indexOf('カフェテリアと武器庫の間の通路') !== -1,
+    'Opening announcement includes exact corridor description'
+  );
+
+  const pubSnap = Engine.buildPublicSnapshot(st, 'p0');
+  assert.strictEqual(pubSnap.meeting.bodyX, corrX, 'Public snapshot exposes bodyX');
+  assert.strictEqual(pubSnap.meeting.bodyY, corrY, 'Public snapshot exposes bodyY');
+  assert.strictEqual(pubSnap.meeting.bodyInCorridor, true, 'Public snapshot exposes bodyInCorridor');
+  assert.strictEqual(pubSnap.meeting.bodyLocationLabel, 'カフェテリアと武器庫の間の通路');
+  console.log('✓ Exact corridor body location & coordinate pin metadata verified');
+}
+
+function testImpostorCpuPatienceAndWitnessAbort() {
+  const st = Engine.createLobbyState('パパ', 'japan');
+  Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2 });
+  st.phase = 'playing';
+  st.roundGraceLeft = 0;
+
+  const imp = st.players.find((p) => p.isCpu && p.role === 'impostor');
+  const crews = st.players.filter((p) => p.role === 'crewmate');
+  const victim = crews[0];
+  const witness = crews[1];
+  const stor = MapMod.ROOM_MAP.storage.center;
+  const react = MapMod.ROOM_MAP.reactor.center;
+
+  // Move everyone else far away to reactor so test is isolated
+  for (const p of st.players) {
+    if (p.id !== imp.id && p.id !== victim.id && p.id !== witness.id) {
+      p.x = react.x;
+      p.y = react.y;
+    }
+  }
+
+  // A: Witness nearby -> impostor must NOT kill or hunt even with killCooldown=0 & killIntentCooldown=0
+  imp.killCooldown = 0;
+  imp.x = stor.x;
+  imp.y = stor.y;
+  victim.x = stor.x + 65;
+  victim.y = stor.y;
+  witness.x = stor.x + 220;
+  witness.y = stor.y;
+  imp.ai = {
+    mode: 'fake_task',
+    targetRoom: 'storage',
+    targetX: stor.x,
+    targetY: stor.y,
+    waypoints: [],
+    waitTimer: 2,
+    stuckTimer: 0,
+    lastX: imp.x,
+    lastY: imp.y,
+    decisionTimer: 2,
+    ventCooldown: 10,
+    sabotageCooldown: 30,
+    repathTimer: 1,
+    followTargetId: null,
+    followTimer: 0,
+    killIntentCooldown: 0,
+    huntTargetId: null,
+    huntTimer: 0,
+    huntRepathTimer: 0
+  };
+
+  for (let i = 0; i < 8; i++) {
+    victim.x = stor.x + 65;
+    victim.y = stor.y;
+    witness.x = stor.x + 220;
+    witness.y = stor.y;
+    Engine.step(st, 0.1);
+  }
+  assert.strictEqual(victim.alive, true, 'Impostor CPU did not kill in front of a witness');
+  assert.notStrictEqual(imp.ai.mode, 'hunt', 'Impostor CPU did not enter hunt while witness is nearby');
+
+  // B: Even when alone, fresh killIntentCooldown prevents instant snap-kill the moment cooldown hits 0
+  witness.x = react.x;
+  witness.y = react.y;
+  imp.killCooldown = 0;
+  imp.ai.killIntentCooldown = 3.0;
+  imp.x = stor.x;
+  imp.y = stor.y;
+  for (let i = 0; i < 5; i++) {
+    victim.x = stor.x + 65;
+    victim.y = stor.y;
+    Engine.step(st, 0.1);
+  }
+  assert.strictEqual(victim.alive, true, 'Impostor CPU waited patiently instead of instant-killing on frame 1');
+
+  // C: Active hunt immediately aborts when a third player walks into view
+  imp.x = stor.x;
+  imp.y = stor.y;
+  victim.x = stor.x + 170;
+  victim.y = stor.y;
+  witness.x = stor.x + 240;
+  witness.y = stor.y - 40;
+  imp.ai.mode = 'hunt';
+  imp.ai.huntTargetId = victim.id;
+  imp.ai.huntTimer = 5.0;
+  imp.ai.killIntentCooldown = 0;
+  Engine.step(st, 0.1);
+  assert.notStrictEqual(imp.ai.mode, 'hunt', 'Active impostor hunt aborted immediately when witness appeared');
+  assert.strictEqual(imp.ai.huntTargetId, null, 'Hunt target cleared upon witness abort');
+  assert.strictEqual(victim.alive, true, 'Victim remained safe after hunt abort');
+  console.log('✓ Impostor CPU patience, witness check, and hunt abort verified');
+}
+
 testMapAndVents();
 testLobbyAndRoles();
 testGraceKillReportMeetingEjectionAndWin();
@@ -424,4 +574,6 @@ testCallerFirstAndPacedMeeting();
 testPostMeetingCpuResetAndNoCornerTrap();
 testCpuBodyReportDoesNotFreeze();
 testTaskFinishedCpuFollowsBuddy();
+testCorridorBodyLocationAndExactCoords();
+testImpostorCpuPatienceAndWitnessAbort();
 console.log('ALL ENGINE TESTS PASSED!');
