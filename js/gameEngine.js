@@ -862,21 +862,26 @@
           if (brain.cpuSpeakCooldown > 0.55) {
             brain.cpuSpeakCooldown = 0.55;
           }
+          if (brain.pendingReplies.length && brain.pendingReplies[0].delayRemaining > 0.55) {
+            brain.pendingReplies[0].delayRemaining = 0.55;
+          }
         }
       }
 
-      // Update pending direct human question replies (wait until current speech finishes!)
-      if (brain && brain.pendingReplies.length && !speechBusy) {
-        for (var pr = brain.pendingReplies.length - 1; pr >= 0; pr--) {
-          brain.pendingReplies[pr].delayRemaining -= dt;
-        }
-        if (brain.pendingReplies[0] && brain.pendingReplies[0].delayRemaining <= 0) {
+      // Update pending direct human question / logical reaction replies sequentially (wait until current speech finishes!)
+      if (brain && brain.pendingReplies.length && !speechBusy && m.subPhase !== 'vote_result') {
+        brain.pendingReplies[0].delayRemaining -= dt;
+        if (brain.pendingReplies[0].delayRemaining <= 0) {
           var replyMsg = Deduction.generateNextCpuMessage(state, brain);
           if (replyMsg) {
             replyMsg.id = 'm_' + m.messages.length + '_' + Math.floor(state.totalElapsedSec * 100);
             m.messages.push(replyMsg);
             brain.sawSpeechStart = false;
-            brain.cpuSpeakCooldown = Math.max(brain.cpuSpeakCooldown, estimateSpeechDurationSec(replyMsg.text));
+            var estSec = estimateSpeechDurationSec(replyMsg.text);
+            brain.cpuSpeakCooldown = Math.max(brain.cpuSpeakCooldown, estSec);
+            if (brain.pendingReplies.length > 0) {
+              brain.pendingReplies[0].delayRemaining = Math.max(brain.pendingReplies[0].delayRemaining, Math.min(estSec, 2.8));
+            }
             state.events.push({ type: 'chat_msg', senderId: replyMsg.senderId });
           }
         }

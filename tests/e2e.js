@@ -478,36 +478,83 @@ async function saveShot(page, name) {
     await sleep(250);
     const ipadCheck = await hostTab.ev(`(() => {
       const results = {};
-      const tabs = ['ask', 'claim', 'suspect'];
+      const tabs = ['ask', 'sighting', 'claim', 'suspect'];
       for (const t of tabs) {
         document.querySelector('.qtab[data-qtab="' + t + '"]').click();
         const box = document.getElementById('quick-chat-content');
+        const dock = document.getElementById('quick-chat-actions');
         const form = document.getElementById('custom-chat-form');
         const rBox = box.getBoundingClientRect();
+        const rDock = dock.getBoundingClientRect();
         const rForm = form.getBoundingClientRect();
         results[t] = {
           boxH: Math.round(rBox.height),
+          dockH: Math.round(rDock.height),
+          totalH: Math.round(rBox.height + rDock.height),
           formBottom: Math.round(rForm.bottom),
-          btnCount: box.querySelectorAll('button').length
+          btnCount: box.querySelectorAll('button').length + dock.querySelectorAll('button').length
         };
       }
-      document.querySelector('.qtab[data-qtab="ask"]').click();
+      // Exercise Sighting tab: pick country + room -> verify flee-to & heading-to buttons are immediately visible in dock, then send once -> becomes disabled
+      document.querySelector('.qtab[data-qtab="sighting"]').click();
+      results.sightPreDisabled = !!document.getElementById('btn-q-saw-at').disabled;
+      document.querySelectorAll('#quick-chat-content .sighting-chip')[0].click();
+      document.querySelector('#quick-chat-content .room-chip[data-room-id="weapons"]').click();
+      const fleeBtn = document.getElementById('btn-q-saw-flee-to');
+      const rFlee = fleeBtn ? fleeBtn.getBoundingClientRect() : null;
+      results.sightReady = !!(fleeBtn && !fleeBtn.disabled && document.getElementById('btn-q-saw-heading-to'));
+      results.sightBtnVisible = !!(rFlee && rFlee.height >= 24 && rFlee.bottom <= 660);
+      fleeBtn.click();
+      results.sightDisabledAfterSend = !!document.getElementById('btn-q-saw-flee-to').disabled;
+
+      // Exercise Claim Route Builder: pick cafeteria -> electrical -> verify route button visible without scrolling
+      document.querySelector('.qtab[data-qtab="claim"]').click();
+      document.querySelector('#quick-chat-content .route-chip[data-route-room="cafeteria"]').click();
+      document.querySelector('#quick-chat-content .route-chip[data-route-room="electrical"]').click();
+      const routeBtn = document.getElementById('btn-q-claim-route');
+      const rRoute = routeBtn ? routeBtn.getBoundingClientRect() : null;
+      results.routeText = routeBtn ? routeBtn.textContent : '';
+      results.routeBtnVisible = !!(rRoute && rRoute.height >= 24 && rRoute.bottom <= 660);
+
+      // Exercise Suspect anti-spam: pick country -> click suspect -> becomes disabled immediately
+      document.querySelector('.qtab[data-qtab="suspect"]').click();
+      document.querySelectorAll('#quick-chat-content .suspect-chip')[0].click();
+      document.getElementById('btn-q-suspect').click();
+      results.suspectDisabledAfterSend = !!document.getElementById('btn-q-suspect').disabled;
+
+      document.querySelector('.qtab[data-qtab="sighting"]').click();
+      return results;
+    })()`);
+    await saveShot(hostTab, '13_meeting_sighting_ipad.png');
+    await hostTab.ev("document.querySelector('.qtab[data-qtab=\"claim\"]').click()");
+    await sleep(150);
+    await saveShot(hostTab, '14_meeting_claim_route_ipad.png');
+    await hostTab.ev("document.querySelector('.qtab[data-qtab=\"ask\"]').click()");
+    await sleep(150);
+    const askBtnVisible = await hostTab.ev(`(() => {
       const askBtn = document.getElementById('btn-q-ask-where');
       const rAsk = askBtn ? askBtn.getBoundingClientRect() : null;
-      results.askBtnVisible = !!(rAsk && rAsk.height >= 24 && rAsk.bottom <= 660);
-      return results;
+      return !!(rAsk && rAsk.height >= 24 && rAsk.bottom <= 660);
     })()`);
     await saveShot(hostTab, '10_meeting_ipad_landscape.png');
     if (
-      ipadCheck.ask.boxH < 105 ||
-      ipadCheck.claim.boxH < 105 ||
-      ipadCheck.suspect.boxH < 105 ||
+      ipadCheck.ask.totalH < 100 ||
+      ipadCheck.sighting.totalH < 100 ||
+      ipadCheck.claim.totalH < 100 ||
+      ipadCheck.suspect.totalH < 100 ||
       ipadCheck.ask.formBottom > 660 ||
-      !ipadCheck.askBtnVisible
+      !askBtnVisible ||
+      !ipadCheck.sightPreDisabled ||
+      !ipadCheck.sightReady ||
+      !ipadCheck.sightBtnVisible ||
+      !ipadCheck.sightDisabledAfterSend ||
+      ipadCheck.routeText.indexOf('カフェテリア を通って 電気室') === -1 ||
+      !ipadCheck.routeBtnVisible ||
+      !ipadCheck.suspectDisabledAfterSend
     ) {
-      throw new Error('iPad landscape quick-chat panel cramped or clipped: ' + JSON.stringify(ipadCheck));
+      throw new Error('Tap-only quick-chat or iPad layout check failed: ' + JSON.stringify(ipadCheck));
     }
-    console.log('✓ 2-Tab Multiplayer BroadcastChannel sync, role secrecy & iPad 1024x660 meeting layout passed');
+    console.log('✓ 2-Tab Multiplayer BroadcastChannel sync, role secrecy, 4-tab tap chat, anti-spam & iPad 1024x660 layout passed');
 
     // Verify zero console/runtime errors across all sessions
     const allErrors = [...desk.errors, ...mob.errors, ...hostTab.errors, ...guestTab.errors];

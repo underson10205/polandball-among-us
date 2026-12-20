@@ -645,6 +645,14 @@ window.PBAmongUI = (function () {
       localUiState.quickTab || 'ask',
       localUiState.quickTargetId || '',
       localUiState.suspectTargetId || '',
+      localUiState.sightingTargetId || '',
+      localUiState.sightingPlaceKind || '',
+      localUiState.sightingRoomId || '',
+      localUiState.sightingDir || '',
+      localUiState.claimSubMode || 'route',
+      localUiState.claimFromRoomId || '',
+      localUiState.claimToRoomId || '',
+      localUiState.claimPartnerId || '',
       localUiState.showAlibiMap ? 1 : 0,
       easy ? 1 : 0
     ].join('|');
@@ -749,6 +757,15 @@ window.PBAmongUI = (function () {
         localUiState.renderedMsgIds = {};
         localUiState.spokenMsgIds = {};
         localUiState.suspectTargetId = null;
+        localUiState.sightingTargetId = null;
+        localUiState.sightingPlaceKind = null;
+        localUiState.sightingRoomId = null;
+        localUiState.sightingDir = null;
+        localUiState.claimSubMode = 'route';
+        localUiState.claimFromRoomId = null;
+        localUiState.claimToRoomId = null;
+        localUiState.claimPartnerId = null;
+        localUiState.sentActionKeys = {};
         localUiState.lastRenderedMeetingNo = m.number;
         if (window.PBAmongSpeech) window.PBAmongSpeech.stop();
       }
@@ -839,9 +856,11 @@ window.PBAmongUI = (function () {
 
   function renderQuickChatControls(snapshot, myId, localUiState, onQuickAction) {
     var box = document.getElementById('quick-chat-content');
+    var actionDock = document.getElementById('quick-chat-actions') || box;
     if (!box) return;
     var easy = !!(snapshot.settings && snapshot.settings.easyJapanese);
     var tab = localUiState.quickTab || 'ask';
+    var m = snapshot.meeting || {};
     var aliveOthers = [];
     var me = null;
     var i;
@@ -851,7 +870,50 @@ window.PBAmongUI = (function () {
       else if (p.alive) aliveOthers.push(p);
     }
 
+    function findAliveById(pid) {
+      if (!pid) return null;
+      for (var k = 0; k < aliveOthers.length; k++) {
+        if (aliveOthers[k].id === pid) return aliveOthers[k];
+      }
+      return null;
+    }
+
+    function actionKey(qAct) {
+      return [
+        qAct.kind || '',
+        qAct.targetId || '',
+        qAct.roomId || '',
+        qAct.fromRoomId || '',
+        qAct.toRoomId || '',
+        qAct.direction || '',
+        qAct.fleeing ? '1' : '0'
+      ].join('|');
+    }
+
+    function isSent(qAct) {
+      return !!(localUiState.sentActionKeys && localUiState.sentActionKeys[actionKey(qAct)]);
+    }
+
+    function sendOnce(qAct) {
+      if (!localUiState.sentActionKeys) localUiState.sentActionKeys = {};
+      var k = actionKey(qAct);
+      if (localUiState.sentActionKeys[k]) return;
+      localUiState.sentActionKeys[k] = true;
+      onQuickAction(qAct);
+      renderQuickChatControls(snapshot, myId, localUiState, onQuickAction);
+    }
+
+    function bindOnceBtn(btn, qAct, label) {
+      var sent = isSent(qAct);
+      btn.disabled = sent;
+      btn.textContent = label + (sent ? '（発言済み）' : '');
+      btn.onclick = function () {
+        sendOnce(qAct);
+      };
+    }
+
     box.innerHTML = '';
+    if (actionDock && actionDock !== box) actionDock.innerHTML = '';
     if (!me || !me.alive) {
       var ghostNote = document.createElement('span');
       ghostNote.style.fontSize = '12px';
@@ -862,13 +924,7 @@ window.PBAmongUI = (function () {
     }
 
     if (tab === 'ask') {
-      var askTarget = null;
-      for (i = 0; i < aliveOthers.length; i++) {
-        if (aliveOthers[i].id === localUiState.quickTargetId) {
-          askTarget = aliveOthers[i];
-          break;
-        }
-      }
+      var askTarget = findAliveById(localUiState.quickTargetId);
       if (!askTarget && aliveOthers.length) {
         askTarget = aliveOthers[0];
         localUiState.quickTargetId = askTarget.id;
@@ -876,13 +932,13 @@ window.PBAmongUI = (function () {
         localUiState.quickTargetId = null;
       }
       for (i = 0; i < aliveOthers.length; i++) {
-        (function (p) {
+        (function (pl) {
           var ch = document.createElement('button');
           ch.type = 'button';
-          ch.className = 'qchip' + (localUiState.quickTargetId === p.id ? ' active' : '');
-          ch.textContent = Data.getCountryName(p.countryId, easy);
+          ch.className = 'qchip' + (localUiState.quickTargetId === pl.id ? ' active' : '');
+          ch.textContent = Data.getCountryName(pl.countryId, easy);
           ch.onclick = function () {
-            localUiState.quickTargetId = p.id;
+            localUiState.quickTargetId = pl.id;
             renderQuickChatControls(snapshot, myId, localUiState, onQuickAction);
           };
           box.appendChild(ch);
@@ -911,44 +967,459 @@ window.PBAmongUI = (function () {
           onQuickAction({ kind: 'ask_with', targetId: askTarget.id });
         };
 
+        var askSaw = document.createElement('button');
+        askSaw.type = 'button';
+        askSaw.className = 'btn sm secondary';
+        askSaw.id = 'btn-q-ask-saw';
+        askSaw.textContent = '👀 ' + askTargetName + ' はだれかを見た？';
+        askSaw.onclick = function () {
+          onQuickAction({ kind: 'ask_saw', targetId: askTarget.id });
+        };
+
         askRow.appendChild(askWhere);
         askRow.appendChild(askWith);
-        box.appendChild(askRow);
+        askRow.appendChild(askSaw);
+        actionDock.appendChild(askRow);
       }
-    } else if (tab === 'claim') {
-      for (i = 0; i < MapMod.ROOMS.length; i++) {
-        (function (rm) {
-          var ch = document.createElement('button');
-          ch.type = 'button';
-          ch.className = 'qchip';
-          ch.textContent = '📍 ' + (easy ? rm.kana : rm.name) + 'にいた！';
-          ch.onclick = function () {
-            onQuickAction({ kind: 'claim_location', roomId: rm.id });
-          };
-          box.appendChild(ch);
-        })(MapMod.ROOMS[i]);
+    } else if (tab === 'sighting') {
+      var sightTarget = findAliveById(localUiState.sightingTargetId);
+      if (!sightTarget) localUiState.sightingTargetId = null;
+      var sightTargetName = sightTarget ? Data.getCountryName(sightTarget.countryId, easy) : '';
+
+      var placeKind = localUiState.sightingPlaceKind || null;
+      var placeRoomId = localUiState.sightingRoomId || null;
+      var placeDir = localUiState.sightingDir || null;
+      if (placeKind === 'body' && m.reason !== 'body') {
+        placeKind = null;
+        localUiState.sightingPlaceKind = null;
       }
-      for (i = 0; i < aliveOthers.length; i++) {
-        (function (p) {
-          var vc = document.createElement('button');
-          vc.type = 'button';
-          vc.className = 'qchip';
-          vc.style.borderColor = '#22c55e';
-          vc.textContent = '〇 ' + Data.getCountryName(p.countryId, easy) + 'と一緒(シロ)';
-          vc.onclick = function () {
-            onQuickAction({ kind: 'claim_vouch', targetId: p.id });
-          };
-          box.appendChild(vc);
-        })(aliveOthers[i]);
-      }
-    } else if (tab === 'suspect') {
-      var suspectTarget = null;
-      for (i = 0; i < aliveOthers.length; i++) {
-        if (aliveOthers[i].id === localUiState.suspectTargetId) {
-          suspectTarget = aliveOthers[i];
-          break;
+
+      var DIR_ITEMS = [
+        { id: 'up', label: easy ? '⬆️ うえ（北）' : '⬆️ 上（北）方向', short: easy ? 'うえ方向' : '上（北）方向' },
+        { id: 'down', label: easy ? '⬇️ した（南）' : '⬇️ 下（南）方向', short: easy ? 'した方向' : '下（南）方向' },
+        { id: 'left', label: easy ? '⬅️ ひだり（西）' : '⬅️ 左（西）方向', short: easy ? 'ひだり方向' : '左（西）方向' },
+        { id: 'right', label: easy ? '➡️ みぎ（東）' : '➡️ 右（東）方向', short: easy ? 'みぎ方向' : '右（東）方向' }
+      ];
+      var placeLabel = '';
+      if (placeKind === 'body') {
+        placeLabel = easy ? (m.bodyLocationKana || 'はっけんげんば') : (m.bodyLocationLabel || '発見現場');
+      } else if (placeKind === 'room' && placeRoomId) {
+        placeLabel = MapMod.getRoomName(placeRoomId, easy);
+      } else if (placeKind === 'dir' && placeDir) {
+        for (i = 0; i < DIR_ITEMS.length; i++) {
+          if (DIR_ITEMS[i].id === placeDir) { placeLabel = DIR_ITEMS[i].short; break; }
         }
       }
+
+      var sHint = document.createElement('div');
+      sHint.className = 'qpick-hint';
+      if (sightTarget && placeLabel) {
+        sHint.textContent = '✅ 「' + sightTargetName + ' × ' + placeLabel + '」準備OK！ 下のボタンで発言しよう';
+      } else if (sightTarget) {
+        sHint.textContent = '🎯 ' + sightTargetName + ' をどこで見た？ ②場所か方向をえらんでね';
+      } else if (placeLabel) {
+        sHint.textContent = '📍 「' + placeLabel + '」を選択中 — ①だれを見たか国をえらんでね';
+      } else {
+        sHint.textContent = easy
+          ? '👇 ①みた国をえらぶ → ②ばしょ・ほうこうをえらぶ → ③ボタンではつげん！'
+          : '👇 ①見た国をえらぶ → ②場所または方向をえらぶ → ③ボタンで発言！';
+      }
+      box.appendChild(sHint);
+
+      // Step 1: Country chips (explicit selection, never auto-selected)
+      var lbl1 = document.createElement('div');
+      lbl1.className = 'qgroup-label';
+      lbl1.textContent = '① だれを見た？';
+      box.appendChild(lbl1);
+
+      for (i = 0; i < aliveOthers.length; i++) {
+        (function (pl) {
+          var ch = document.createElement('button');
+          ch.type = 'button';
+          ch.className = 'qchip sighting-chip' + (localUiState.sightingTargetId === pl.id ? ' active' : '');
+          ch.setAttribute('data-player-id', pl.id);
+          ch.textContent = Data.getCountryName(pl.countryId, easy);
+          ch.onclick = function () {
+            localUiState.sightingTargetId = (localUiState.sightingTargetId === pl.id) ? null : pl.id;
+            renderQuickChatControls(snapshot, myId, localUiState, onQuickAction);
+          };
+          box.appendChild(ch);
+        })(aliveOthers[i]);
+      }
+
+      // Step 2: Body spot + Direction + Room chips
+      var lbl2 = document.createElement('div');
+      lbl2.className = 'qgroup-label';
+      lbl2.textContent = '② どこで・どっちの方向？';
+      box.appendChild(lbl2);
+
+      if (m.reason === 'body' && (m.bodyRoomId || m.bodyLocationLabel)) {
+        var bChip = document.createElement('button');
+        bChip.type = 'button';
+        bChip.className = 'qchip body-chip' + (placeKind === 'body' ? ' active' : '');
+        bChip.setAttribute('data-place', 'body');
+        bChip.textContent = easy ? '📍 はっけんげんば' : '📍 発見現場';
+        bChip.onclick = function () {
+          if (localUiState.sightingPlaceKind === 'body') {
+            localUiState.sightingPlaceKind = null;
+            localUiState.sightingRoomId = null;
+          } else {
+            localUiState.sightingPlaceKind = 'body';
+            localUiState.sightingRoomId = m.bodyRoomId || 'cafeteria';
+            localUiState.sightingDir = null;
+          }
+          renderQuickChatControls(snapshot, myId, localUiState, onQuickAction);
+        };
+        box.appendChild(bChip);
+      }
+
+      for (i = 0; i < DIR_ITEMS.length; i++) {
+        (function (di) {
+          var dc = document.createElement('button');
+          dc.type = 'button';
+          dc.className = 'qchip dir-chip' + (placeKind === 'dir' && placeDir === di.id ? ' active' : '');
+          dc.setAttribute('data-dir', di.id);
+          dc.textContent = di.label;
+          dc.onclick = function () {
+            if (localUiState.sightingPlaceKind === 'dir' && localUiState.sightingDir === di.id) {
+              localUiState.sightingPlaceKind = null;
+              localUiState.sightingDir = null;
+            } else {
+              localUiState.sightingPlaceKind = 'dir';
+              localUiState.sightingDir = di.id;
+              localUiState.sightingRoomId = null;
+            }
+            renderQuickChatControls(snapshot, myId, localUiState, onQuickAction);
+          };
+          box.appendChild(dc);
+        })(DIR_ITEMS[i]);
+      }
+
+      for (i = 0; i < MapMod.ROOMS.length; i++) {
+        (function (rm) {
+          var rc = document.createElement('button');
+          rc.type = 'button';
+          rc.className = 'qchip room-chip' + (placeKind === 'room' && placeRoomId === rm.id ? ' active' : '');
+          rc.setAttribute('data-room-id', rm.id);
+          rc.textContent = (easy ? rm.kana : rm.name);
+          rc.onclick = function () {
+            if (localUiState.sightingPlaceKind === 'room' && localUiState.sightingRoomId === rm.id) {
+              localUiState.sightingPlaceKind = null;
+              localUiState.sightingRoomId = null;
+            } else {
+              localUiState.sightingPlaceKind = 'room';
+              localUiState.sightingRoomId = rm.id;
+              localUiState.sightingDir = null;
+            }
+            renderQuickChatControls(snapshot, myId, localUiState, onQuickAction);
+          };
+          box.appendChild(rc);
+        })(MapMod.ROOMS[i]);
+      }
+
+      // Step 3: Action buttons reflecting exact selection
+      var sightRow = document.createElement('div');
+      sightRow.className = 'quick-action-row';
+      var isBodyMeet = (m.reason === 'body');
+
+      if (sightTarget && placeKind === 'dir' && placeDir) {
+        var dirFleeBtn = document.createElement('button');
+        dirFleeBtn.type = 'button';
+        dirFleeBtn.id = 'btn-q-saw-dir-flee';
+        dirFleeBtn.className = 'btn sm danger';
+        bindOnceBtn(
+          dirFleeBtn,
+          { kind: 'claim_saw_direction', targetId: sightTarget.id, direction: placeDir, fleeing: true },
+          '🏃 ' + sightTargetName + ' が' + (isBodyMeet ? '現場から ' : ' ') + placeLabel + ' へ走り去った！'
+        );
+        sightRow.appendChild(dirFleeBtn);
+
+        var dirGoBtn = document.createElement('button');
+        dirGoBtn.type = 'button';
+        dirGoBtn.id = 'btn-q-saw-dir-go';
+        dirGoBtn.className = 'btn sm primary';
+        bindOnceBtn(
+          dirGoBtn,
+          { kind: 'claim_saw_direction', targetId: sightTarget.id, direction: placeDir, fleeing: false },
+          '🚶 ' + sightTargetName + ' が ' + placeLabel + ' へ向かって行くのを見た！'
+        );
+        sightRow.appendChild(dirGoBtn);
+      } else if (sightTarget && placeKind === 'body' && placeRoomId) {
+        var bAtBtn = document.createElement('button');
+        bAtBtn.type = 'button';
+        bAtBtn.id = 'btn-q-saw-at';
+        bAtBtn.className = 'btn sm primary';
+        bindOnceBtn(
+          bAtBtn,
+          { kind: 'claim_saw_at', targetId: sightTarget.id, roomId: placeRoomId, isBodySpot: true },
+          '👀 ' + sightTargetName + ' を現場で見たよ！'
+        );
+        sightRow.appendChild(bAtBtn);
+
+        var bFleeBtn = document.createElement('button');
+        bFleeBtn.type = 'button';
+        bFleeBtn.id = 'btn-q-saw-flee';
+        bFleeBtn.className = 'btn sm danger';
+        bindOnceBtn(
+          bFleeBtn,
+          { kind: 'claim_saw_flee', targetId: sightTarget.id, roomId: placeRoomId, isBodySpot: true },
+          '🏃 ' + sightTargetName + ' が現場から走り去るのを見た！'
+        );
+        sightRow.appendChild(bFleeBtn);
+      } else if (sightTarget && placeKind === 'room' && placeRoomId) {
+        var atBtn = document.createElement('button');
+        atBtn.type = 'button';
+        atBtn.id = 'btn-q-saw-at';
+        atBtn.className = 'btn sm primary';
+        bindOnceBtn(
+          atBtn,
+          { kind: 'claim_saw_at', targetId: sightTarget.id, roomId: placeRoomId },
+          '👀 ' + sightTargetName + ' を ' + placeLabel + ' で見たよ！'
+        );
+        sightRow.appendChild(atBtn);
+
+        var fleeToBtn = document.createElement('button');
+        fleeToBtn.type = 'button';
+        fleeToBtn.id = 'btn-q-saw-flee-to';
+        fleeToBtn.className = 'btn sm danger';
+        bindOnceBtn(
+          fleeToBtn,
+          { kind: 'claim_saw_flee_to', targetId: sightTarget.id, roomId: placeRoomId },
+          isBodyMeet
+            ? ('🏃 現場近くで ' + sightTargetName + ' が ' + placeLabel + ' へ走り去るのとすれ違った！')
+            : ('🏃 ' + sightTargetName + ' が ' + placeLabel + ' へ走り去るのを見た！')
+        );
+        sightRow.appendChild(fleeToBtn);
+
+        var headToBtn = document.createElement('button');
+        headToBtn.type = 'button';
+        headToBtn.id = 'btn-q-saw-heading-to';
+        headToBtn.className = 'btn sm secondary';
+        bindOnceBtn(
+          headToBtn,
+          { kind: 'claim_saw_heading_to', targetId: sightTarget.id, roomId: placeRoomId },
+          '🚶 ' + sightTargetName + ' が ' + placeLabel + ' へ向かって行くのを見た！'
+        );
+        sightRow.appendChild(headToBtn);
+
+        var fleeFromBtn = document.createElement('button');
+        fleeFromBtn.type = 'button';
+        fleeFromBtn.id = 'btn-q-saw-flee';
+        fleeFromBtn.className = 'btn sm warning';
+        bindOnceBtn(
+          fleeFromBtn,
+          { kind: 'claim_saw_flee', targetId: sightTarget.id, roomId: placeRoomId },
+          '💨 ' + sightTargetName + ' が ' + placeLabel + ' から走り去るのを見た！'
+        );
+        sightRow.appendChild(fleeFromBtn);
+
+        if (placeRoomId === 'medbay' || placeRoomId === 'weapons') {
+          var visBtn = document.createElement('button');
+          visBtn.type = 'button';
+          visBtn.id = 'btn-q-saw-visual';
+          visBtn.className = 'btn sm accent';
+          bindOnceBtn(
+            visBtn,
+            { kind: 'claim_saw_visual', targetId: sightTarget.id, roomId: placeRoomId },
+            '✨ ' + sightTargetName + ' が ' + placeLabel + ' で白確定タスクしてた！(シロ)'
+          );
+          sightRow.appendChild(visBtn);
+        }
+      } else {
+        var disAt = document.createElement('button');
+        disAt.type = 'button';
+        disAt.id = 'btn-q-saw-at';
+        disAt.className = 'btn sm primary';
+        disAt.disabled = true;
+        disAt.textContent = '👀 国と場所をえらんでね（見たよ）';
+        sightRow.appendChild(disAt);
+
+        var disFlee = document.createElement('button');
+        disFlee.type = 'button';
+        disFlee.id = 'btn-q-saw-flee-to';
+        disFlee.className = 'btn sm danger';
+        disFlee.disabled = true;
+        disFlee.textContent = '🏃 国と場所/方向をえらんでね（走り去った）';
+        sightRow.appendChild(disFlee);
+      }
+      actionDock.appendChild(sightRow);
+    } else if (tab === 'claim') {
+      var subMode = localUiState.claimSubMode || 'route';
+      var subBar = document.createElement('div');
+      subBar.className = 'qsub-tabs';
+
+      var subRoute = document.createElement('button');
+      subRoute.type = 'button';
+      subRoute.className = 'qsub-btn' + (subMode === 'route' ? ' active' : '');
+      subRoute.setAttribute('data-claim-sub', 'route');
+      subRoute.textContent = '🚶 場所・移動ルート';
+      subRoute.onclick = function () {
+        localUiState.claimSubMode = 'route';
+        renderQuickChatControls(snapshot, myId, localUiState, onQuickAction);
+      };
+
+      var subPartner = document.createElement('button');
+      subPartner.type = 'button';
+      subPartner.className = 'qsub-btn' + (subMode === 'partner' ? ' active' : '');
+      subPartner.setAttribute('data-claim-sub', 'partner');
+      subPartner.textContent = '🤝 一緒だった人';
+      subPartner.onclick = function () {
+        localUiState.claimSubMode = 'partner';
+        renderQuickChatControls(snapshot, myId, localUiState, onQuickAction);
+      };
+
+      subBar.appendChild(subRoute);
+      subBar.appendChild(subPartner);
+      box.appendChild(subBar);
+
+      if (subMode === 'route') {
+        var fromId = localUiState.claimFromRoomId || null;
+        var toId = localUiState.claimToRoomId || null;
+        var fromName = fromId ? MapMod.getRoomName(fromId, easy) : '';
+        var toName = toId ? MapMod.getRoomName(toId, easy) : '';
+
+        var rHint = document.createElement('div');
+        rHint.className = 'qpick-hint';
+        if (fromId && toId) {
+          rHint.textContent = '🚶 ルート準備OK：「' + fromName + ' を通って ' + toName + ' へ」';
+        } else if (fromId) {
+          rHint.textContent = '📍 「' + fromName + '」を選択中 — そのまま発言するか、2つ目の場所をえらんでルートにしよう';
+        } else {
+          rHint.textContent = easy
+            ? '👇 いたばしょを1こ（または とおったばしょ→いったばしょの 2こ）えらんでね！'
+            : '👇 いた場所を1つ、または「通った場所 → 行った場所」の2つを選んでね！';
+        }
+        box.appendChild(rHint);
+
+        for (i = 0; i < MapMod.ROOMS.length; i++) {
+          (function (rm) {
+            var ch = document.createElement('button');
+            ch.type = 'button';
+            var isFrom = (fromId === rm.id);
+            var isTo = (toId === rm.id);
+            ch.className = 'qchip route-chip' + (isFrom ? ' active route-from' : '') + (isTo ? ' active route-to' : '');
+            ch.setAttribute('data-route-room', rm.id);
+            var prefix = isFrom ? '① ' : (isTo ? '② ' : '');
+            ch.textContent = prefix + (easy ? rm.kana : rm.name);
+            ch.onclick = function () {
+              if (!localUiState.claimFromRoomId) {
+                localUiState.claimFromRoomId = rm.id;
+              } else if (localUiState.claimFromRoomId === rm.id) {
+                localUiState.claimFromRoomId = localUiState.claimToRoomId;
+                localUiState.claimToRoomId = null;
+              } else if (localUiState.claimToRoomId === rm.id) {
+                localUiState.claimToRoomId = null;
+              } else {
+                localUiState.claimToRoomId = rm.id;
+              }
+              renderQuickChatControls(snapshot, myId, localUiState, onQuickAction);
+            };
+            box.appendChild(ch);
+          })(MapMod.ROOMS[i]);
+        }
+
+        var cRow = document.createElement('div');
+        cRow.className = 'quick-action-row';
+
+        if (fromId && toId) {
+          var routeBtn = document.createElement('button');
+          routeBtn.type = 'button';
+          routeBtn.id = 'btn-q-claim-route';
+          routeBtn.className = 'btn sm primary';
+          bindOnceBtn(routeBtn, { kind: 'claim_route', fromRoomId: fromId, toRoomId: toId }, '🚶 ' + fromName + ' を通って ' + toName + ' に行ったよ！');
+          cRow.appendChild(routeBtn);
+        } else {
+          var locBtn = document.createElement('button');
+          locBtn.type = 'button';
+          locBtn.id = 'btn-q-claim-loc';
+          locBtn.className = 'btn sm primary';
+          if (fromId) {
+            bindOnceBtn(locBtn, { kind: 'claim_location', roomId: fromId }, '📍 ' + fromName + ' にいたよ！');
+          } else {
+            locBtn.disabled = true;
+            locBtn.textContent = '📍 場所を1〜2個えらんでね';
+          }
+          cRow.appendChild(locBtn);
+        }
+
+        if (fromId || toId) {
+          var clrBtn = document.createElement('button');
+          clrBtn.type = 'button';
+          clrBtn.id = 'btn-q-claim-clear';
+          clrBtn.className = 'btn sm secondary';
+          clrBtn.textContent = '✕ クリア';
+          clrBtn.onclick = function () {
+            localUiState.claimFromRoomId = null;
+            localUiState.claimToRoomId = null;
+            renderQuickChatControls(snapshot, myId, localUiState, onQuickAction);
+          };
+          cRow.appendChild(clrBtn);
+        }
+
+        var innoBtn = document.createElement('button');
+        innoBtn.type = 'button';
+        innoBtn.id = 'btn-q-claim-innocent';
+        innoBtn.className = 'btn sm accent';
+        bindOnceBtn(innoBtn, { kind: 'claim_innocent' }, '🙋 ぼくはクルーだよ');
+        cRow.appendChild(innoBtn);
+        actionDock.appendChild(cRow);
+      } else {
+        var partnerTarget = findAliveById(localUiState.claimPartnerId);
+        if (!partnerTarget) localUiState.claimPartnerId = null;
+        var partnerName = partnerTarget ? Data.getCountryName(partnerTarget.countryId, easy) : '';
+
+        var pHint = document.createElement('div');
+        pHint.className = 'qpick-hint';
+        pHint.textContent = partnerTarget
+          ? ('🤝 ' + partnerName + ' を選択中 — 下のボタンで発言しよう')
+          : '👇 一緒だった（または一緒じゃなかった）国をえらんでね';
+        box.appendChild(pHint);
+
+        for (i = 0; i < aliveOthers.length; i++) {
+          (function (pl) {
+            var pc = document.createElement('button');
+            pc.type = 'button';
+            pc.className = 'qchip partner-chip' + (localUiState.claimPartnerId === pl.id ? ' active' : '');
+            pc.setAttribute('data-player-id', pl.id);
+            pc.textContent = Data.getCountryName(pl.countryId, easy);
+            pc.onclick = function () {
+              localUiState.claimPartnerId = (localUiState.claimPartnerId === pl.id) ? null : pl.id;
+              renderQuickChatControls(snapshot, myId, localUiState, onQuickAction);
+            };
+            box.appendChild(pc);
+          })(aliveOthers[i]);
+        }
+
+        var pRow = document.createElement('div');
+        pRow.className = 'quick-action-row';
+
+        var vouchBtn = document.createElement('button');
+        vouchBtn.type = 'button';
+        vouchBtn.id = 'btn-q-claim-vouch';
+        vouchBtn.className = 'btn sm accent';
+        if (partnerTarget) {
+          bindOnceBtn(vouchBtn, { kind: 'claim_vouch', targetId: partnerTarget.id }, '〇 ' + partnerName + ' と一緒だった（シロ）');
+        } else {
+          vouchBtn.disabled = true;
+          vouchBtn.textContent = '〇 国をえらんでね（一緒だった）';
+        }
+        pRow.appendChild(vouchBtn);
+
+        var notWithBtn = document.createElement('button');
+        notWithBtn.type = 'button';
+        notWithBtn.id = 'btn-q-claim-not-with';
+        notWithBtn.className = 'btn sm danger';
+        if (partnerTarget) {
+          bindOnceBtn(notWithBtn, { kind: 'claim_not_with', targetId: partnerTarget.id }, '🙅 ' + partnerName + ' とは一緒じゃなかった！');
+        } else {
+          notWithBtn.disabled = true;
+          notWithBtn.textContent = '🙅 国をえらんでね（別行動だった）';
+        }
+        pRow.appendChild(notWithBtn);
+        actionDock.appendChild(pRow);
+      }
+    } else if (tab === 'suspect') {
+      var suspectTarget = findAliveById(localUiState.suspectTargetId);
       if (!suspectTarget) {
         localUiState.suspectTargetId = null;
       }
@@ -966,14 +1437,14 @@ window.PBAmongUI = (function () {
       box.appendChild(pickHint);
 
       for (i = 0; i < aliveOthers.length; i++) {
-        (function (p) {
+        (function (pl) {
           var sb = document.createElement('button');
           sb.type = 'button';
-          sb.className = 'qchip suspect-chip' + (localUiState.suspectTargetId === p.id ? ' active' : '');
-          sb.setAttribute('data-player-id', p.id);
-          sb.textContent = Data.getCountryName(p.countryId, easy);
+          sb.className = 'qchip suspect-chip' + (localUiState.suspectTargetId === pl.id ? ' active' : '');
+          sb.setAttribute('data-player-id', pl.id);
+          sb.textContent = Data.getCountryName(pl.countryId, easy);
           sb.onclick = function () {
-            localUiState.suspectTargetId = (localUiState.suspectTargetId === p.id) ? null : p.id;
+            localUiState.suspectTargetId = (localUiState.suspectTargetId === pl.id) ? null : pl.id;
             renderQuickChatControls(snapshot, myId, localUiState, onQuickAction);
           };
           box.appendChild(sb);
@@ -982,44 +1453,83 @@ window.PBAmongUI = (function () {
       var susRow = document.createElement('div');
       susRow.className = 'quick-action-row';
 
+      var susAct = suspectTarget ? { kind: 'claim_suspect', targetId: suspectTarget.id } : null;
+      var susSent = susAct ? isSent(susAct) : false;
       var susBtn = document.createElement('button');
       susBtn.type = 'button';
       susBtn.id = 'btn-q-suspect';
       susBtn.className = 'btn sm danger';
-      susBtn.disabled = !suspectTarget;
+      susBtn.disabled = !suspectTarget || susSent;
       susBtn.textContent = suspectTarget
-        ? ('🚨 ' + suspectTargetName + ' があやしい！')
+        ? ('🚨 ' + suspectTargetName + ' があやしい！' + (susSent ? '（発言済み）' : ''))
         : '🚨 国をえらんでね（あやしい）';
       susBtn.onclick = function () {
-        if (!suspectTarget) return;
-        onQuickAction({ kind: 'claim_suspect', targetId: suspectTarget.id });
+        if (!susAct) return;
+        sendOnce(susAct);
       };
       susRow.appendChild(susBtn);
 
+      var ventAct = suspectTarget ? { kind: 'claim_saw_vent', targetId: suspectTarget.id } : null;
+      var ventSent = ventAct ? isSent(ventAct) : false;
       var ventBtn = document.createElement('button');
       ventBtn.type = 'button';
       ventBtn.id = 'btn-q-saw-vent';
       ventBtn.className = 'btn sm danger';
-      ventBtn.disabled = !suspectTarget;
+      ventBtn.disabled = !suspectTarget || ventSent;
       ventBtn.textContent = suspectTarget
-        ? ('🕳️ ' + suspectTargetName + ' がベント/キルを見た！')
+        ? ('🕳️ ' + suspectTargetName + ' がベント/キルを見た！' + (ventSent ? '（発言済み）' : ''))
         : '🕳️ 国をえらんでね（ベント/キル目撃）';
       ventBtn.onclick = function () {
-        if (!suspectTarget) return;
-        onQuickAction({ kind: 'claim_saw_vent', targetId: suspectTarget.id });
+        if (!ventAct) return;
+        sendOnce(ventAct);
       };
       susRow.appendChild(ventBtn);
 
+      var lieAct = suspectTarget ? { kind: 'claim_lying', targetId: suspectTarget.id } : null;
+      var lieSent = lieAct ? isSent(lieAct) : false;
+      var lieBtn = document.createElement('button');
+      lieBtn.type = 'button';
+      lieBtn.id = 'btn-q-lying';
+      lieBtn.className = 'btn sm danger';
+      lieBtn.disabled = !suspectTarget || lieSent;
+      lieBtn.textContent = suspectTarget
+        ? ('⚡ ' + suspectTargetName + ' の話はおかしい！' + (lieSent ? '（発言済み）' : ''))
+        : '⚡ 国をえらんでね（話が矛盾）';
+      lieBtn.onclick = function () {
+        if (!lieAct) return;
+        sendOnce(lieAct);
+      };
+      susRow.appendChild(lieBtn);
+
+      var defAct = suspectTarget ? { kind: 'claim_defend', targetId: suspectTarget.id } : null;
+      var defSent = defAct ? isSent(defAct) : false;
+      var defBtn = document.createElement('button');
+      defBtn.type = 'button';
+      defBtn.id = 'btn-q-defend';
+      defBtn.className = 'btn sm accent';
+      defBtn.disabled = !suspectTarget || defSent;
+      defBtn.textContent = suspectTarget
+        ? ('🛡️ ' + suspectTargetName + ' はシロだと思う（かばう）' + (defSent ? '（発言済み）' : ''))
+        : '🛡️ 国をえらんでね（かばう）';
+      defBtn.onclick = function () {
+        if (!defAct) return;
+        sendOnce(defAct);
+      };
+      susRow.appendChild(defBtn);
+
+      var skipAct = { kind: 'skip_suggest' };
+      var skipSent = isSent(skipAct);
       var skipSug = document.createElement('button');
       skipSug.type = 'button';
       skipSug.id = 'btn-q-skip';
       skipSug.className = 'btn sm warning';
-      skipSug.textContent = '⏭️ スキップしよう';
+      skipSug.disabled = skipSent;
+      skipSug.textContent = '⏭️ スキップしよう' + (skipSent ? '（発言済み）' : '');
       skipSug.onclick = function () {
-        onQuickAction({ kind: 'skip_suggest' });
+        sendOnce(skipAct);
       };
       susRow.appendChild(skipSug);
-      box.appendChild(susRow);
+      actionDock.appendChild(susRow);
     }
   }
 

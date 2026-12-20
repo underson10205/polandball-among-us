@@ -867,20 +867,30 @@ button, input, select {
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
-  gap: 6px;
-  min-height: 104px;
-  max-height: 185px;
+  gap: 5px;
+  min-height: 74px;
+  max-height: 145px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 2px 2px 6px;
+  padding: 2px 2px 4px;
+  margin-bottom: 5px;
+}
+.quick-chat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 5px;
   margin-bottom: 6px;
+  border-top: 1px solid #263455;
+}
+.quick-chat-actions:empty {
+  display: none;
 }
 .quick-action-row {
   flex-basis: 100%;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 5px;
 }
 .qchip {
   padding: 6px 10px;
@@ -895,12 +905,50 @@ button, input, select {
 }
 .qchip.active { background: #059669; border-color: #34d399; }
 .qchip.suspect-chip.active { background: #dc2626; border-color: #fca5a5; }
+.qchip.sighting-chip.active { background: #2563eb; border-color: #93c5fd; }
+.qchip.body-chip { border-color: #f87171; background: #3b131d; color: #fecaca; }
+.qchip.body-chip.active { background: #dc2626; border-color: #ffffff; color: #ffffff; }
+.qchip.dir-chip { border-color: #38bdf8; background: #0c2a42; color: #bae6fd; }
+.qchip.dir-chip.active { background: #0284c7; border-color: #ffffff; color: #ffffff; }
+.qchip.room-chip.active { background: #0d9488; border-color: #99f6e4; }
+.qchip.route-from { background: #2563eb; border-color: #93c5fd; }
+.qchip.route-to { background: #059669; border-color: #6ee7b7; }
+.qchip.partner-chip.active { background: #059669; border-color: #6ee7b7; }
 .qpick-hint {
   flex-basis: 100%;
   font-size: 11.5px;
   font-weight: 800;
   color: #fde047;
   margin-bottom: 1px;
+}
+.qgroup-label {
+  flex-basis: 100%;
+  font-size: 11px;
+  font-weight: 900;
+  color: #93c5fd;
+  margin-top: 2px;
+}
+.qsub-tabs {
+  flex-basis: 100%;
+  display: flex;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+.qsub-btn {
+  flex: 1;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.qsub-btn.active {
+  background: #1d4ed8;
+  border-color: #60a5fa;
+  color: #ffffff;
 }
 
 .custom-chat-row { display: flex; gap: 6px; }
@@ -1197,7 +1245,9 @@ button, input, select {
   .meeting-chat-log { min-height: 44px; padding: 6px 8px; }
   .quick-chat-box { padding: 6px 8px; }
   .quick-tabs { margin-bottom: 5px; }
-  .quick-chat-content { min-height: 112px; max-height: 175px; }
+  .quick-chat-content { min-height: 64px; max-height: 106px; }
+  .quick-chat-actions { padding-top: 4px; margin-bottom: 4px; max-height: 76px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .quick-chat-actions .btn.sm { padding: 4px 8px; font-size: 11.5px; }
 }
 
 @media (max-width: 860px) {

@@ -32,6 +32,14 @@ window.PBAmongApp = (function () {
     quickTab: 'ask',
     quickTargetId: null,
     suspectTargetId: null,
+    sightingTargetId: null,
+    sightingPlaceKind: null,
+    sightingRoomId: null,
+    sightingDir: null,
+    claimSubMode: 'route',
+    claimFromRoomId: null,
+    claimToRoomId: null,
+    claimPartnerId: null,
     lastRenderedMeetingNo: 0,
     renderedMsgIds: {},
     spokenMsgIds: {},
@@ -224,6 +232,15 @@ window.PBAmongApp = (function () {
       } else if (snap.phase === 'role_reveal') {
         localUiState.stamps = {};
         localUiState.suspectTargetId = null;
+        localUiState.sightingTargetId = null;
+        localUiState.sightingPlaceKind = null;
+        localUiState.sightingRoomId = null;
+        localUiState.sightingDir = null;
+        localUiState.claimSubMode = 'route';
+        localUiState.claimFromRoomId = null;
+        localUiState.claimToRoomId = null;
+        localUiState.claimPartnerId = null;
+        localUiState.sentActionKeys = {};
         localUiState.lastRenderedMeetingNo = 0;
         localUiState.renderedMsgIds = {};
         localUiState.spokenMsgIds = {};

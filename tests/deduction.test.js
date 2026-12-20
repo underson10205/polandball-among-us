@@ -264,10 +264,102 @@ function testVentStealthWhileInsideVent() {
   console.log('✓ Underground vent movement stays unseen until actual vent exit');
 }
 
+function testTapQuickChatLogicalReactionsAndAntiSpam() {
+  const st = Engine.createLobbyState('パパ', 'japan');
+  Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2, humanRoleMode: 'crew_only', difficulty: 'normal' });
+  st.phase = 'playing';
+
+  const human = st.players[0];
+  const crews = st.players.filter((p) => p.isCpu && p.role === 'crewmate');
+  const imp = st.players.find((p) => p.isCpu && p.role === 'impostor');
+  const target = crews[0];
+  const obsEast = crews[1];
+  const obsCafe = crews[2];
+  obsEast.personality = 'detective';
+  obsCafe.personality = 'cautious';
+
+  // Place obsCafe with human in cafeteria, and obsEast with imp in weapons (East of cafeteria!)
+  placeInRoom(human, 'cafeteria', 0, 0);
+  placeInRoom(obsCafe, 'cafeteria', 25, 0);
+  placeInRoom(imp, 'weapons', 0, 0);
+  placeInRoom(obsEast, 'weapons', 25, 0);
+  placeInRoom(target, 'storage', 0, 0);
+  st.elapsedRoundSec = 10;
+  Deduction.recordTickObservations(st, 10, 1.0);
+
+  const cafe = MapMod.ROOM_MAP.cafeteria.center;
+  const brain = Deduction.createMeetingBrain(st, {
+    callerId: human.id,
+    reason: 'body',
+    bodyRoomId: 'cafeteria',
+    bodyX: cafe.x,
+    bodyY: cafe.y,
+    victimId: crews[3].id
+  });
+
+  // 1. Bare unsupported 'claim_suspect' -> asks for evidence, low suspicion, CANNOT spam!
+  const s1 = Deduction.processHumanStatement(st, brain, human.id, { kind: 'claim_suspect', targetId: target.id });
+  assert(s1 && s1.tag === 'suspect', 'First bare suspect claim posts');
+  assert(!brain.publicAccused[target.id], 'Bare unsupported suspect claim must NOT set publicAccused');
+  assert(brain.suspicion[obsEast.id][target.id] <= 0.5, 'Bare suspect gives only tiny suspicion without evidence');
+
+  // Repeating identical claim_suspect MUST be blocked (returns null) and NOT stack suspicion!
+  const sDup = Deduction.processHumanStatement(st, brain, human.id, { kind: 'claim_suspect', targetId: target.id });
+  assert.strictEqual(sDup, null, 'Duplicate suspect spam in same meeting is blocked');
+  assert(brain.suspicion[obsEast.id][target.id] <= 0.5, 'Blocked spam does not increase suspicion');
+
+  // First pending reply should be a logical CPU asking for concrete evidence!
+  const askEvReply = Deduction.generateNextCpuMessage(st, brain);
+  assert(askEvReply && askEvReply.text.indexOf('根拠') !== -1, 'CPU asks for concrete reasoning on unsupported accusation: ' + (askEvReply && askEvReply.text));
+  // Drain target's defense reply
+  Deduction.generateNextCpuMessage(st, brain);
+
+  // Crewmates do NOT dogpile votes onto target without logical evidence
+  let votesOnTarget = 0;
+  for (const c of crews) {
+    if (c.id === target.id) continue;
+    if (Deduction.decideCpuVote(st, brain, c.id) === target.id) votesOnTarget++;
+  }
+  assert(votesOnTarget <= 1, `Crew must not dogpile unsupported suspect (got ${votesOnTarget} votes)`);
+
+  // 2. Human route claim ('cafeteria' -> 'electrical') gets corroborated by obsCafe who saw human in cafeteria!
+  const rt = Deduction.processHumanStatement(st, brain, human.id, { kind: 'claim_route', fromRoomId: 'cafeteria', toRoomId: 'electrical' });
+  assert(rt && rt.text.indexOf('カフェテリア を通って 電気室') !== -1, 'Route claim formats from -> to clearly');
+  const rtReply = Deduction.generateNextCpuMessage(st, brain);
+  assert(rtReply && rtReply.senderId === obsCafe.id && rtReply.tag === 'vouch', 'Observer in route room corroborates human route');
+
+  // 3. Geometric direction sighting: imp fled RIGHT (East) from cafeteria -> obsEast saw imp in weapons (East)!
+  const dirMsg = Deduction.processHumanStatement(st, brain, human.id, { kind: 'claim_saw_direction', targetId: imp.id, direction: 'right', fleeing: true });
+  assert(dirMsg && dirMsg.text.indexOf('右（東）方向') !== -1, 'Direction sighting message mentions direction');
+  const dirReply = Deduction.generateNextCpuMessage(st, brain);
+  assert(dirReply && dirReply.senderId === obsEast.id && dirReply.text.indexOf('武器庫') !== -1, 'CPU in East room correlates fleeing direction with sighting');
+  Deduction.generateNextCpuMessage(st, brain); // drain imp defense
+
+  // 4. Fleeing-toward-room near reported body ('weapons') -> obsEast corroborates exact destination!
+  delete brain.alibiClaims[imp.id];
+  const fleeTo = Deduction.processHumanStatement(st, brain, human.id, { kind: 'claim_saw_flee_to', targetId: imp.id, roomId: 'weapons' });
+  assert(fleeTo && fleeTo.text.indexOf('武器庫 に向かって走り去るのとすれ違った') !== -1, 'Flee-to-room message matches body-nearby phrasing');
+  const fleeToReply = Deduction.generateNextCpuMessage(st, brain);
+  assert(fleeToReply && fleeToReply.senderId === obsEast.id && fleeToReply.tag === 'suspect', 'CPU in destination room corroborates flee-to sighting');
+  Deduction.generateNextCpuMessage(st, brain); // drain imp defense
+
+  // 5. Sighting contradicting existing alibi claim -> records contradiction & detective calls it out!
+  Deduction.registerAlibiClaim(st, brain, imp.id, 'storage', null, true, 'fake_alibi', 'ストレージにいたよ', '武器庫');
+  const sawMsg = Deduction.processHumanStatement(st, brain, human.id, { kind: 'claim_saw_at', targetId: imp.id, roomId: 'weapons' });
+  assert(sawMsg && sawMsg.text.indexOf('武器庫') !== -1, 'Sighting-at-room message formats cleanly');
+  assert(brain.contradictions.some((c) => c.suspectId === imp.id && c.claimedRoom === 'storage' && c.seenRoom === 'weapons'), 'Human sighting flags alibi contradiction');
+  const contrReply = Deduction.generateNextCpuMessage(st, brain);
+  assert(contrReply && contrReply.tag === 'contradiction', 'Logical crewmate calls out contradiction from human sighting');
+  Deduction.generateNextCpuMessage(st, brain); // drain imp defense
+
+  console.log('✓ Anti-spam, evidence-gated voting, route/direction/sighting logical CPU reactions verified');
+}
+
 testCrewHonestyAndVisualTaskWitness();
 testImpostorLiesContradictionAndLieLog();
 testHumanQuickQuestionsAndHumanImpostorLie();
 testCpuCallerSpeaksFirst();
 testNonSniperCleanRoundBalance();
 testVentStealthWhileInsideVent();
+testTapQuickChatLogicalReactionsAndAntiSpam();
 console.log('ALL DEDUCTION TESTS PASSED!');
