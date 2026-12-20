@@ -201,7 +201,7 @@
     tasksPerCrew: 7,
     easyJapanese: false,
     humanRoleMode: 'random', // 'random' | 'crew_only'
-    confirmEjects: true,
+    confirmEjects: false,
     moveSpeed: 215
   };
 

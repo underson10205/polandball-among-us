@@ -229,6 +229,7 @@ function testCallerFirstAndPacedMeeting() {
   assert.strictEqual(Data.DEFAULT_SETTINGS.killCooldownSec, 19, 'Default kill cooldown is 19s');
   assert.strictEqual(Data.DEFAULT_SETTINGS.meetingDiscussSec, 120, 'Default discuss is 120s');
   assert.strictEqual(Data.DEFAULT_SETTINGS.meetingVoteSec, 20, 'Default vote is 20s');
+  assert.strictEqual(Data.DEFAULT_SETTINGS.confirmEjects, false, 'Default confirmEjects is off');
 
   const st = Engine.createLobbyState('パパ', 'japan');
   Engine.startMatch(st, { totalPlayers: 10, impostorCount: 2 });
