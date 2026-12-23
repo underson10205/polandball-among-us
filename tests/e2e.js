@@ -170,7 +170,7 @@ async function saveShot(page, name) {
 
       return {
         ok: bodyTa === 'manipulation' &&
-          useTa === 'manipulation' &&
+          useTa === 'none' &&
           canvasTa === 'none' &&
           resetHiddenInitially &&
           !firstPrev &&

@@ -552,7 +552,7 @@ body.vp-zoomed #world-canvas {
   gap: 10px;
   max-width: 260px;
   z-index: 5;
-  touch-action: manipulation;
+  touch-action: none;
 }
 .act-btn {
   width: 72px;
@@ -568,7 +568,7 @@ body.vp-zoomed #world-canvas {
   gap: 2px;
   cursor: pointer;
   background: #334155;
-  touch-action: manipulation;
+  touch-action: none;
 }
 .act-btn span { font-size: 22px; line-height: 1; }
 .act-btn small { font-size: 11px; }

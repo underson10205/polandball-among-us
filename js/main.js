@@ -780,14 +780,16 @@ window.PBAmongApp = (function () {
       var dt = now - lastTapTime;
       var dist = Math.hypot(cx - lastTapX, cy - lastTapY);
 
-      if (dt > 0 && dt < 350 && dist < 80) {
+      if (lastTapTime > 0 && dt >= 0 && dt < 350 && dist < 80) {
         // Rapid second+ tap: prevent iOS/iPadOS Safari double-tap zoom
         lastTapTime = now;
         lastTapX = cx;
         lastTapY = cy;
         if (e.cancelable) {
           e.preventDefault();
-          var clickable = target && target.closest ? target.closest('button, a, label') : null;
+          var clickable = target && target.closest
+            ? target.closest('button, a, label, .country-tile, .wire-node, .num-cell, .leaf-dot, .asteroid-btn')
+            : null;
           if (clickable && !clickable.disabled) {
             clickable.click();
           }
