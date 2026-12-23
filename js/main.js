@@ -257,6 +257,7 @@ window.PBAmongApp = (function () {
         UI.showScreen('screen-gameover');
         UI.renderGameOver(snap);
       }
+      if (isViewportZoomed()) resetViewportZoom();
       lastRenderedPhase = snap.phase;
     }
 
@@ -624,11 +625,241 @@ window.PBAmongApp = (function () {
     requestAnimationFrame(mainLoop);
   }
 
+  var VIEWPORT_BASE_CONTENT = 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+  var zoomResetTimer = null;
+
+  function isViewportZoomed() {
+    return !!(window.visualViewport && window.visualViewport.scale > 1.03);
+  }
+
+  function syncZoomResetUi() {
+    var btn = document.getElementById('btn-zoom-reset');
+    var zoomed = isViewportZoomed();
+    if (document.body) {
+      document.body.classList.toggle('vp-zoomed', zoomed);
+    }
+    if (!btn) return;
+    if (zoomed && window.visualViewport) {
+      var vv = window.visualViewport;
+      var invScale = 1 / Math.max(1, vv.scale);
+      btn.classList.remove('hidden');
+      btn.style.left = Math.round(vv.offsetLeft + vv.width / 2) + 'px';
+      btn.style.top = Math.round(vv.offsetTop + 12 * invScale) + 'px';
+      btn.style.transform = 'translateX(-50%) scale(' + invScale.toFixed(4) + ')';
+    } else {
+      btn.classList.add('hidden');
+      btn.style.left = '';
+      btn.style.top = '';
+      btn.style.transform = '';
+    }
+  }
+
+  function resetViewportZoom() {
+    try {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        var tag = document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+          document.activeElement.blur();
+        }
+      }
+    } catch (e) {}
+
+    var meta = document.querySelector('meta[name="viewport"]');
+    if (meta) {
+      // Slightly toggling maximum-scale forces iOS/iPadOS Safari to re-evaluate and snap scale back to 1.0
+      meta.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0001, user-scalable=no, viewport-fit=cover');
+      if (zoomResetTimer) clearTimeout(zoomResetTimer);
+      zoomResetTimer = setTimeout(function () {
+        zoomResetTimer = null;
+        meta.setAttribute('content', VIEWPORT_BASE_CONTENT);
+        try { window.scrollTo(0, 0); } catch (e) {}
+        syncZoomResetUi();
+      }, 40);
+    }
+    try { window.scrollTo(0, 0); } catch (e) {}
+    syncZoomResetUi();
+  }
+
+  function setupTouchZoomGuard() {
+    var lastTapTime = 0;
+    var lastTapX = 0;
+    var lastTapY = 0;
+    var tapId = null;
+    var tapStartX = 0;
+    var tapStartY = 0;
+    var tapMoved = false;
+
+    function isInputLike(el) {
+      if (!el || !el.tagName) return false;
+      var tag = el.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'OPTION';
+    }
+
+    function isInJoystick(el) {
+      return !!(el && el.closest && el.closest('.joystick-zone'));
+    }
+
+    function isPlayScreenActive() {
+      var sp = document.getElementById('screen-play');
+      return !!(sp && sp.classList.contains('active'));
+    }
+
+    function findTouch(list, id) {
+      if (!list) return null;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].identifier === id) return list[i];
+      }
+      return null;
+    }
+
+    document.addEventListener('touchstart', function (e) {
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      var t = e.changedTouches[0];
+      if (isInJoystick(t.target) || isInputLike(t.target)) return;
+      // Ignore if two non-joystick fingers touch at once (pinch start)
+      var nonJoyCount = 0;
+      if (e.touches) {
+        for (var i = 0; i < e.touches.length; i++) {
+          if (!isInJoystick(e.touches[i].target)) nonJoyCount++;
+        }
+      }
+      if (nonJoyCount === 1) {
+        tapId = t.identifier;
+        tapStartX = t.clientX;
+        tapStartY = t.clientY;
+        tapMoved = false;
+      } else {
+        tapId = null;
+        tapMoved = true;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchmove', function (e) {
+      if (!e.touches) return;
+      if (tapId !== null) {
+        var tracked = findTouch(e.touches, tapId);
+        if (tracked) {
+          var dx = tracked.clientX - tapStartX;
+          var dy = tracked.clientY - tapStartY;
+          if (Math.abs(dx) > 12 || Math.abs(dy) > 12) {
+            tapMoved = true;
+          }
+        }
+      }
+      if (e.touches.length > 1 && !isViewportZoomed() && isPlayScreenActive()) {
+        // Prevent accidental two-finger pinch zoom during gameplay unless already zoomed
+        var nonJoyTouches = 0;
+        for (var i = 0; i < e.touches.length; i++) {
+          if (!isInJoystick(e.touches[i].target)) nonJoyTouches++;
+        }
+        if (nonJoyTouches >= 2 && e.cancelable) {
+          e.preventDefault();
+        }
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchend', function (e) {
+      if (tapId === null || !e.changedTouches) return;
+      var ended = findTouch(e.changedTouches, tapId);
+      if (!ended) return;
+      tapId = null;
+
+      var target = e.target;
+      if (isInJoystick(target) || isInputLike(target)) {
+        lastTapTime = 0;
+        return;
+      }
+      if (tapMoved) {
+        lastTapTime = 0;
+        return;
+      }
+
+      var now = Date.now();
+      var cx = ended.clientX;
+      var cy = ended.clientY;
+      var dt = now - lastTapTime;
+      var dist = Math.hypot(cx - lastTapX, cy - lastTapY);
+
+      if (dt > 0 && dt < 350 && dist < 80) {
+        // Rapid second+ tap: prevent iOS/iPadOS Safari double-tap zoom
+        lastTapTime = now;
+        lastTapX = cx;
+        lastTapY = cy;
+        if (e.cancelable) {
+          e.preventDefault();
+          var clickable = target && target.closest ? target.closest('button, a, label') : null;
+          if (clickable && !clickable.disabled) {
+            clickable.click();
+          }
+        }
+      } else {
+        lastTapTime = now;
+        lastTapX = cx;
+        lastTapY = cy;
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchcancel', function (e) {
+      if (tapId !== null && findTouch(e.changedTouches, tapId)) {
+        tapId = null;
+        tapMoved = false;
+      }
+    });
+
+    document.addEventListener('dblclick', function (e) {
+      if (isInputLike(e.target)) return;
+      if (isPlayScreenActive() && e.cancelable) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    // Safari / iPadOS pinch gesture guard: block zoom-in, but allow pinch-out if already zoomed
+    document.addEventListener('gesturestart', function (e) {
+      if (!isViewportZoomed() && e.cancelable) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+    document.addEventListener('gesturechange', function (e) {
+      var zoomingIn = typeof e.scale !== 'number' || e.scale >= 1.0;
+      if ((!isViewportZoomed() || zoomingIn) && e.cancelable) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncZoomResetUi);
+      window.visualViewport.addEventListener('scroll', syncZoomResetUi);
+    }
+    window.addEventListener('orientationchange', function () {
+      setTimeout(function () {
+        if (isViewportZoomed()) resetViewportZoom();
+        else syncZoomResetUi();
+      }, 250);
+    });
+
+    var resetBtn = document.getElementById('btn-zoom-reset');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        resetViewportZoom();
+      });
+    }
+    syncZoomResetUi();
+  }
+
   function setupJoystick() {
     var zone = document.getElementById('touch-joystick');
     var knob = document.getElementById('joystick-knob');
     if (!zone || !knob) return;
     var active = false;
+    var activeTouchId = null;
+
+    function findTouchById(touchList, id) {
+      if (!touchList) return null;
+      for (var i = 0; i < touchList.length; i++) {
+        if (touchList[i].identifier === id) return touchList[i];
+      }
+      return null;
+    }
 
     function updateStick(clientX, clientY) {
       var rect = zone.getBoundingClientRect();
@@ -648,26 +879,42 @@ window.PBAmongApp = (function () {
 
     function resetStick() {
       active = false;
+      activeTouchId = null;
       joyVec = { dx: 0, dy: 0 };
       knob.style.transform = 'translate(-50%, -50%)';
     }
 
     zone.addEventListener('touchstart', function (e) {
-      if (e.touches && e.touches[0]) {
+      if (activeTouchId !== null) return;
+      var t = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
+      if (t) {
         active = true;
+        activeTouchId = t.identifier;
         Audio.unlock();
-        updateStick(e.touches[0].clientX, e.touches[0].clientY);
-        e.preventDefault();
+        updateStick(t.clientX, t.clientY);
+        if (e.cancelable) e.preventDefault();
       }
     }, { passive: false });
     zone.addEventListener('touchmove', function (e) {
-      if (active && e.touches && e.touches[0]) {
-        updateStick(e.touches[0].clientX, e.touches[0].clientY);
-        e.preventDefault();
+      if (!active || activeTouchId === null) return;
+      var t = findTouchById(e.touches, activeTouchId);
+      if (t) {
+        updateStick(t.clientX, t.clientY);
+        if (e.cancelable) e.preventDefault();
       }
     }, { passive: false });
-    zone.addEventListener('touchend', resetStick);
-    zone.addEventListener('touchcancel', resetStick);
+    zone.addEventListener('touchend', function (e) {
+      if (activeTouchId === null) return;
+      if (findTouchById(e.changedTouches, activeTouchId)) {
+        resetStick();
+      }
+    });
+    zone.addEventListener('touchcancel', function (e) {
+      if (activeTouchId === null) return;
+      if (findTouchById(e.changedTouches, activeTouchId)) {
+        resetStick();
+      }
+    });
 
     zone.addEventListener('mousedown', function (e) {
       active = true;
@@ -675,10 +922,10 @@ window.PBAmongApp = (function () {
       updateStick(e.clientX, e.clientY);
     });
     window.addEventListener('mousemove', function (e) {
-      if (active) updateStick(e.clientX, e.clientY);
+      if (active && activeTouchId === null) updateStick(e.clientX, e.clientY);
     });
     window.addEventListener('mouseup', function () {
-      if (active) resetStick();
+      if (active && activeTouchId === null) resetStick();
     });
   }
 
@@ -984,6 +1231,7 @@ window.PBAmongApp = (function () {
 
   function init() {
     UI.initHeroBalls();
+    setupTouchZoomGuard();
     setupJoystick();
     setupNetworkingCallbacks();
     bindEvents();
@@ -1013,6 +1261,7 @@ window.PBAmongApp = (function () {
     getSnapshot: function () { return viewSnapshot; },
     getMyPlayerId: function () { return myPlayerId; },
     getMyRole: function () { return myRole; },
-    sendAction: sendAction
+    sendAction: sendAction,
+    resetViewportZoom: resetViewportZoom
   };
 })();

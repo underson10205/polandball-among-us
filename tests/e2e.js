@@ -123,6 +123,71 @@ async function saveShot(page, name) {
     if (!zoomVisionOk) throw new Error('Expected reverted vision radius (335/175/540) and ~2x camera zoom scale');
     await saveShot(desk, '02_play_desktop.png');
 
+    // Verify iPad touch-action rules, double-tap zoom prevention, rapid button tap, and zoom reset
+    const touchGuardOk = await desk.ev(`(async () => {
+      const bodyTa = getComputedStyle(document.body).touchAction;
+      const useTa = getComputedStyle(document.getElementById('btn-act-use')).touchAction;
+      const canvasEl = document.getElementById('world-canvas');
+      const canvasTa = getComputedStyle(canvasEl).touchAction;
+      const resetBtn = document.getElementById('btn-zoom-reset');
+      const resetHiddenInitially = !!(resetBtn && resetBtn.classList.contains('hidden'));
+
+      function fireTouchTap(el, id, x, y) {
+        const touchObj = new Touch({ identifier: id, target: el, clientX: x, clientY: y, pageX: x, pageY: y });
+        const ts = new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [touchObj], targetTouches: [touchObj], changedTouches: [touchObj] });
+        el.dispatchEvent(ts);
+        const te = new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [touchObj] });
+        el.dispatchEvent(te);
+        return te.defaultPrevented;
+      }
+
+      // Double-tap on canvas: 1st tap not prevented, 2nd rapid tap prevented to block Safari zoom
+      const firstPrev = fireTouchTap(canvasEl, 10, 300, 300);
+      await new Promise(r => setTimeout(r, 60));
+      const secondPrev = fireTouchTap(canvasEl, 11, 302, 301);
+
+      // dblclick on canvas is prevented
+      const dblEv = new MouseEvent('dblclick', { bubbles: true, cancelable: true, clientX: 300, clientY: 300 });
+      canvasEl.dispatchEvent(dblEv);
+
+      // Rapid double-tap on enabled HUD button prevents zoom while still triggering click on 2nd tap
+      await new Promise(r => setTimeout(r, 400));
+      const taskBtn = document.getElementById('btn-hud-tasks');
+      let clickCount = 0;
+      const onClickCounter = () => { clickCount++; };
+      taskBtn.addEventListener('click', onClickCounter);
+      const btnFirstPrev = fireTouchTap(taskBtn, 12, 600, 30);
+      await new Promise(r => setTimeout(r, 60));
+      const btnSecondPrev = fireTouchTap(taskBtn, 13, 600, 30);
+      taskBtn.removeEventListener('click', onClickCounter);
+      // Restore drawer hidden state if toggled
+      document.getElementById('hud-task-drawer').classList.add('hidden');
+
+      // Verify resetViewportZoom completes cleanly and restores base viewport meta
+      PBAmongApp.resetViewportZoom();
+      await new Promise(r => setTimeout(r, 80));
+      const vpContent = document.querySelector('meta[name="viewport"]').getAttribute('content');
+
+      return {
+        ok: bodyTa === 'manipulation' &&
+          useTa === 'manipulation' &&
+          canvasTa === 'none' &&
+          resetHiddenInitially &&
+          !firstPrev &&
+          secondPrev &&
+          dblEv.defaultPrevented &&
+          !btnFirstPrev &&
+          btnSecondPrev &&
+          clickCount === 1 &&
+          vpContent.includes('maximum-scale=1.0') &&
+          vpContent.includes('user-scalable=no'),
+        detail: { bodyTa, useTa, canvasTa, resetHiddenInitially, firstPrev, secondPrev, dblPrev: dblEv.defaultPrevented, btnFirstPrev, btnSecondPrev, clickCount, vpContent }
+      };
+    })()`);
+    if (!touchGuardOk || !touchGuardOk.ok) {
+      throw new Error('iPad touch zoom guard check failed: ' + JSON.stringify(touchGuardOk));
+    }
+
     // Open HUD task drawer and map modal
     await desk.ev("document.getElementById('btn-hud-tasks').click()");
     const taskCount = await desk.ev("document.querySelectorAll('#hud-task-list li').length");
