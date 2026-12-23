@@ -165,7 +165,7 @@ window.PBAmongUI = (function () {
     }
   }
 
-  function computeContextActions(snapshot, myId, myRole) {
+  function computeContextActions(snapshot, myId, myRole, impostorIds) {
     var me = null;
     var i;
     for (i = 0; i < snapshot.players.length; i++) {
@@ -229,7 +229,8 @@ window.PBAmongUI = (function () {
       var bestD = 92;
       for (i = 0; i < snapshot.players.length; i++) {
         var tgt = snapshot.players[i];
-        if (!tgt.alive || tgt.role === 'impostor' || tgt.id === myId) continue;
+        var isFellowImp = (tgt.role === 'impostor') || (impostorIds && impostorIds.indexOf(tgt.id) !== -1);
+        if (!tgt.alive || isFellowImp || tgt.id === myId) continue;
         var d = Math.hypot(me.x - tgt.x, me.y - tgt.y);
         if (d <= bestD) {
           bestD = d;
@@ -262,7 +263,7 @@ window.PBAmongUI = (function () {
     };
   }
 
-  function updateGameplayHud(snapshot, myId, myRole) {
+  function updateGameplayHud(snapshot, myId, myRole, impostorIds) {
     var easy = !!(snapshot.settings && snapshot.settings.easyJapanese);
     var tp = snapshot.taskProgress || { done: 0, total: 1, ratio: 0 };
     var pct = Math.round(tp.ratio * 100);
@@ -271,7 +272,7 @@ window.PBAmongUI = (function () {
     if (lbl) lbl.textContent = (easy ? 'みんなの タスク: ' : '全体タスク: ') + pct + '%';
     if (fill) fill.style.width = pct + '%';
 
-    var ctxAct = computeContextActions(snapshot, myId, myRole);
+    var ctxAct = computeContextActions(snapshot, myId, myRole, impostorIds);
     var me = ctxAct.me;
     if (!me) return ctxAct;
 
@@ -653,6 +654,8 @@ window.PBAmongUI = (function () {
       localUiState.claimFromRoomId || '',
       localUiState.claimToRoomId || '',
       localUiState.claimPartnerId || '',
+      localUiState.myRole || '',
+      (localUiState.myImpostorIds || []).join(','),
       localUiState.showAlibiMap ? 1 : 0,
       easy ? 1 : 0
     ].join('|');
@@ -668,6 +671,8 @@ window.PBAmongUI = (function () {
       if (snapshot.players[i].id === myId) { me = snapshot.players[i]; break; }
     }
     var iAmAlive = !!(me && me.alive);
+    var myRoleLocal = localUiState.myRole || (me && me.role) || 'crewmate';
+    var myImpIds = localUiState.myImpostorIds || [];
     var alreadyVoted = !!(m.votes && m.votes[myId]);
     var canVoteNow = iAmAlive && m.subPhase === 'voting' && !alreadyVoted;
 
@@ -685,7 +690,9 @@ window.PBAmongUI = (function () {
         (function (p) {
           var card = document.createElement('div');
           var hasVoted = !!(m.votes && m.votes[p.id]);
-          card.className = 'm-player-card' + (!p.alive ? ' dead' : '') + (hasVoted ? ' voted-mark' : '');
+          var isKnownImp = (p.role === 'impostor') || (myRoleLocal === 'impostor' && myImpIds.indexOf(p.id) !== -1);
+          var showImpMark = (myRoleLocal === 'impostor' || !iAmAlive) && isKnownImp;
+          card.className = 'm-player-card' + (!p.alive ? ' dead' : '') + (hasVoted ? ' voted-mark' : '') + (showImpMark ? ' impostor-card' : '');
 
           var cv = document.createElement('canvas');
           cv.width = 34;
@@ -696,9 +703,9 @@ window.PBAmongUI = (function () {
           var info = document.createElement('div');
           info.className = 'm-player-info';
           var nm = document.createElement('div');
-          nm.className = 'm-player-name';
+          nm.className = 'm-player-name' + (showImpMark ? ' impostor-name' : '');
           var sweat = (m.sweatingIds && m.sweatingIds[p.id]) ? ' 💦' : '';
-          nm.textContent = Data.getCountryName(p.countryId, easy) + (p.id === myId ? '(自分)' : '') + sweat;
+          nm.textContent = (showImpMark ? '😈 ' : '') + Data.getCountryName(p.countryId, easy) + (p.id === myId ? '(自分)' : '') + sweat;
           info.appendChild(nm);
 
           var sub = document.createElement('div');
@@ -711,6 +718,8 @@ window.PBAmongUI = (function () {
             sub.textContent = '✅ とうひょう済';
           } else if (m.alibiClaims && m.alibiClaims[p.id]) {
             sub.textContent = '📍 ' + MapMod.getRoomName(m.alibiClaims[p.id].roomId, easy);
+          } else if (showImpMark && p.id !== myId && myRoleLocal === 'impostor') {
+            sub.textContent = easy ? '😈 インポスターなかま' : '😈 インポスター仲間';
           } else {
             sub.textContent = p.isCpu ? 'CPU' : 'プレイヤー';
           }

@@ -331,7 +331,7 @@ window.PBAmongRenderer = (function () {
     return (!me || !me.alive || myRole === 'impostor') ? 540 : (lightsOut ? 175 : 335);
   }
 
-  function renderWorld(canvas, snapshot, myId, myRole, timeSec) {
+  function renderWorld(canvas, snapshot, myId, myRole, timeSec, impostorIds) {
     if (!canvas || !snapshot) return;
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     var rect = canvas.getBoundingClientRect();
@@ -477,8 +477,9 @@ window.PBAmongRenderer = (function () {
         ctx.stroke();
       }
 
-      var isImpShown = (!me.alive || myRole === 'impostor' || snapshot.phase === 'gameover') && (p.role === 'impostor');
-      var dispName = Data.getCountryName(p.countryId, easy) + (p.isCpu ? '' : '★');
+      var isKnownImp = (p.role === 'impostor') || (myRole === 'impostor' && impostorIds && impostorIds.indexOf(p.id) !== -1);
+      var isImpShown = (!me.alive || myRole === 'impostor' || snapshot.phase === 'gameover') && isKnownImp;
+      var dispName = (isImpShown ? '😈 ' : '') + Data.getCountryName(p.countryId, easy) + (p.isCpu ? '' : '★');
       var lblColor = isImpShown ? '#f87171' : (p.id === myId ? '#fde047' : '#ffffff');
 
       if (p.inVent) {

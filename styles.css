@@ -810,8 +810,10 @@ body.vp-zoomed #world-canvas {
 }
 .m-player-card.dead { opacity: 0.48; }
 .m-player-card.voted-mark { border-color: #22c55e; }
+.m-player-card.impostor-card { border-color: #ef4444; background: #2c141c; }
 .m-player-info { flex: 1; min-width: 0; }
 .m-player-name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-player-name.impostor-name { color: #f87171; }
 .m-player-sub { font-size: 10px; color: #94a3b8; }
 .stamp-btn {
   border: 1px solid #475569;

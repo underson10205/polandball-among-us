@@ -533,6 +533,42 @@ async function saveShot(page, name) {
     }
     if (!hostGotQuestion) throw new Error('Guest question did not sync to host meeting log');
 
+    // Verify fellow impostor red name visibility on guest (even with p.role omitted) & zero leak for crewmates
+    const impVisCheck = await guestTab.ev(`(() => {
+      const role = PBAmongApp.getMyRole();
+      const impIds = PBAmongApp.getMyImpostorIds() || [];
+      const liveRedCount = document.querySelectorAll('#meeting-player-grid .impostor-name').length;
+      const liveOk = (role === 'impostor') ? (liveRedCount >= impIds.length && impIds.length >= 2) : (liveRedCount === 0);
+
+      // Deterministic guest-impostor check with role-stripped snapshot (as guests receive!)
+      const snap = JSON.parse(JSON.stringify(PBAmongApp.getSnapshot()));
+      snap.players.forEach(p => { delete p.role; });
+      const meP = snap.players[0];
+      const partnerP = snap.players[1];
+      meP.alive = true; meP.inVent = false; meP.killCooldown = 0; meP.x = 1000; meP.y = 1000;
+      partnerP.alive = true; partnerP.x = 1020; partnerP.y = 1000;
+      snap.roundGraceLeft = 0;
+      for (let i = 2; i < snap.players.length; i++) { snap.players[i].x = 3000; snap.players[i].y = 2000; }
+      const ctxAct = PBAmongUI.computeContextActions(snap, meP.id, 'impostor', [meP.id, partnerP.id]);
+      const killSkippedPartner = !ctxAct.nearVictim;
+
+      const tmpUi = {
+        myRole: 'impostor',
+        myImpostorIds: [meP.id, partnerP.id],
+        stamps: {},
+        quickTab: 'ask',
+        lastMeetingRenderKey: ''
+      };
+      PBAmongUI.renderMeetingScreen(snap, meP.id, tmpUi, {
+        onVote: () => {}, onNextSpeaker: () => {}, onStartVoting: () => {}, onQuickAction: () => {}
+      });
+      const simRedNames = Array.from(document.querySelectorAll('#meeting-player-grid .impostor-name')).map(el => el.textContent);
+      return { liveOk, role, liveRedCount, killSkippedPartner, simRedCount: simRedNames.length, hasDevil: simRedNames.every(t => t.indexOf('😈') !== -1) };
+    })()`);
+    if (!impVisCheck.liveOk || !impVisCheck.killSkippedPartner || impVisCheck.simRedCount !== 2 || !impVisCheck.hasDevil) {
+      throw new Error('Guest fellow-impostor visibility check failed: ' + JSON.stringify(impVisCheck));
+    }
+
     // Verify iPad Landscape (1024x660 Safari usable height) meeting quick-chat usability
     await hostTab.send('Emulation.setDeviceMetricsOverride', {
       width: 1024,

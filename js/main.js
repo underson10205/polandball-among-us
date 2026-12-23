@@ -219,6 +219,8 @@ window.PBAmongApp = (function () {
         myRole = snap.players[i].role;
       }
     }
+    localUiState.myRole = myRole;
+    localUiState.myImpostorIds = myImpostorIds;
 
     if (snap.phase !== lastRenderedPhase) {
       closeModal();
@@ -477,7 +479,7 @@ window.PBAmongApp = (function () {
 
   function triggerUseAction() {
     if (!viewSnapshot || viewSnapshot.phase !== 'playing') return;
-    var ctxAct = UI.computeContextActions(viewSnapshot, myPlayerId, myRole);
+    var ctxAct = UI.computeContextActions(viewSnapshot, myPlayerId, myRole, myImpostorIds);
     var act = ctxAct.useAction;
     if (!act) return;
     Audio.unlock();
@@ -615,8 +617,8 @@ window.PBAmongApp = (function () {
     if (viewSnapshot) {
       var tSec = nowMs / 1000;
       if (viewSnapshot.phase === 'playing') {
-        Renderer.renderWorld(document.getElementById('world-canvas'), viewSnapshot, myPlayerId, myRole, tSec);
-        UI.updateGameplayHud(viewSnapshot, myPlayerId, myRole);
+        Renderer.renderWorld(document.getElementById('world-canvas'), viewSnapshot, myPlayerId, myRole, tSec, myImpostorIds);
+        UI.updateGameplayHud(viewSnapshot, myPlayerId, myRole, myImpostorIds);
       } else if (viewSnapshot.phase === 'ejection') {
         UI.renderEjectionFrame(viewSnapshot, tSec);
       }
@@ -978,6 +980,11 @@ window.PBAmongApp = (function () {
           myPlayerId = data.myPlayerId;
           myRole = data.role;
           myImpostorIds = data.impostorIds || [];
+          localUiState.myRole = myRole;
+          localUiState.myImpostorIds = myImpostorIds;
+          if (viewSnapshot && viewSnapshot.phase === 'role_reveal') {
+            UI.renderRoleReveal(viewSnapshot, myPlayerId, myRole, myImpostorIds);
+          }
         } else if (data.type === 'snapshot') {
           if (data.events) playEvents(data.events);
           applySnapshotAndScreen(data.snapshot);
@@ -1113,17 +1120,17 @@ window.PBAmongApp = (function () {
     document.getElementById('btn-act-use').onclick = triggerUseAction;
     document.getElementById('btn-act-report').onclick = function () {
       if (!viewSnapshot) return;
-      var ctxAct = UI.computeContextActions(viewSnapshot, myPlayerId, myRole);
+      var ctxAct = UI.computeContextActions(viewSnapshot, myPlayerId, myRole, myImpostorIds);
       if (ctxAct.nearBody) sendAction({ action: 'report', bodyId: ctxAct.nearBody.id });
     };
     document.getElementById('btn-act-kill').onclick = function () {
       if (!viewSnapshot) return;
-      var ctxAct = UI.computeContextActions(viewSnapshot, myPlayerId, myRole);
+      var ctxAct = UI.computeContextActions(viewSnapshot, myPlayerId, myRole, myImpostorIds);
       if (ctxAct.nearVictim) sendAction({ action: 'kill', targetId: ctxAct.nearVictim.id });
     };
     document.getElementById('btn-act-vent').onclick = function () {
       if (!viewSnapshot) return;
-      var ctxAct = UI.computeContextActions(viewSnapshot, myPlayerId, myRole);
+      var ctxAct = UI.computeContextActions(viewSnapshot, myPlayerId, myRole, myImpostorIds);
       if (!ctxAct.nearVent) return;
       if (ctxAct.me.inVent) {
         openVentModal(ctxAct.me);
@@ -1263,6 +1270,7 @@ window.PBAmongApp = (function () {
     getSnapshot: function () { return viewSnapshot; },
     getMyPlayerId: function () { return myPlayerId; },
     getMyRole: function () { return myRole; },
+    getMyImpostorIds: function () { return myImpostorIds; },
     sendAction: sendAction,
     resetViewportZoom: resetViewportZoom
   };
