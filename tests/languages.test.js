@@ -235,7 +235,96 @@ function testBoundaryDrawsAndMonteCarlo() {
   console.log('✓ Boundary draws (0, 0.99999) and Monte Carlo (10,000 samples) verified');
 }
 
+function testNoEnglishFallbackForNonEnglishPacks() {
+  const en = Lang.LANG_PACKS.en;
+  const tplKeys = Object.keys(en.tpl);
+  const roomIds = Object.keys(en.rooms);
+  const countryIds = Object.keys(en.countries);
+  const dirIds = Object.keys(en.dirs);
+  const enPhrases = /\b(I was in|I saw|I found|I went|Wait!|Hold on!|Not enough proof|hallway near|someone|Agreed, no solid)\b/i;
+
+  const resolveNonEn = (startCode, field, subKey) => {
+    let cur = startCode;
+    const seen = new Set();
+    while (cur && !seen.has(cur)) {
+      seen.add(cur);
+      assert(cur !== 'en' && cur !== 'en_gb', `${startCode} must not inherit from ${cur}`);
+      const pk = Lang.LANG_PACKS[cur];
+      if (!pk) break;
+      if (field) {
+        if (pk[field] && pk[field][subKey] !== undefined && pk[field][subKey] !== null) return cur;
+      } else {
+        if (pk[subKey] !== undefined && pk[subKey] !== null) return cur;
+      }
+      cur = pk.inherits;
+    }
+    return null;
+  };
+
+  const dummyState = {
+    players: [
+      { id: 'p0', countryId: 'germany' },
+      { id: 'p1', countryId: 'poland' }
+    ],
+    playersById: {
+      p0: { id: 'p0', countryId: 'germany' },
+      p1: { id: 'p1', countryId: 'poland' }
+    }
+  };
+
+  let checked = 0;
+  for (const code of Object.keys(Lang.LANG_PACKS)) {
+    if (code === 'en' || code === 'en_gb') continue;
+    checked++;
+
+    // Ensure inheritance chain never reaches en/en_gb
+    let cur = Lang.LANG_PACKS[code].inherits;
+    const seen = new Set([code]);
+    while (cur && !seen.has(cur)) {
+      seen.add(cur);
+      assert(cur !== 'en' && cur !== 'en_gb', `${code} inherits from ${cur}`);
+      cur = Lang.LANG_PACKS[cur] ? Lang.LANG_PACKS[cur].inherits : null;
+    }
+
+    for (const k of tplKeys) {
+      assert(resolveNonEn(code, 'tpl', k), `${code} missing non-English tpl.${k}`);
+    }
+    for (const r of roomIds) {
+      assert(resolveNonEn(code, 'rooms', r), `${code} missing non-English rooms.${r}`);
+    }
+    for (const cn of countryIds) {
+      assert(resolveNonEn(code, 'countries', cn), `${code} missing non-English countries.${cn}`);
+    }
+    for (const d of dirIds) {
+      assert(resolveNonEn(code, 'dirs', d), `${code} missing non-English dirs.${d}`);
+    }
+    assert(resolveNonEn(code, null, 'corridorFmt'), `${code} missing non-English corridorFmt`);
+
+    assert.notStrictEqual(Lang.getCountryName(code, 'germany'), 'Germany', `${code} must not reuse English BASE_COUNTRIES`);
+    assert.notStrictEqual(Lang.getRoomName(code, 'weapons'), 'Weapons', `${code} must not reuse English BASE_ROOMS`);
+
+    for (const k of tplKeys) {
+      const spec = {
+        key: k,
+        targetId: 'p0',
+        witnessId: 'p1',
+        roomId: 'weapons',
+        roomId2: 'electrical',
+        dir: 'right',
+        bodyInCorridor: k === 'caller_body',
+        sweating: false
+      };
+      const out = Lang.formatUtterance(code, spec, dummyState);
+      const enOut = Lang.formatUtterance('en', spec, dummyState);
+      assert.notStrictEqual(out, enOut, `${code}.${k} matched English output: ${out}`);
+      assert(!enPhrases.test(out), `${code}.${k} contains English fallback phrase: ${out}`);
+    }
+  }
+  console.log(`✓ Zero English fallback verified across all ${checked} non-English packs`);
+}
+
 testExactTablesAndSums();
 testAllPacksAndTemplates();
 testBoundaryDrawsAndMonteCarlo();
+testNoEnglishFallbackForNonEnglishPacks();
 console.log('ALL LANGUAGE TESTS PASSED!');
