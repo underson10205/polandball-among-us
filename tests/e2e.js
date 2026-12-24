@@ -672,48 +672,37 @@ async function saveShot(page, name) {
     await sleep(300);
     const revealLangText = await langTab.ev(`(() => {
       const st = PBAmongApp.getHostState();
-      const picks = [
-        ['poland', 'pl'],
-        ['swiss_ball', 'rm'],
-        ['germany', 'tr'],
-        ['usa', 'es'],
-        ['turkey_ball', 'ar']
-      ];
-      picks.forEach(([cid, code], idx) => {
-        const p = st.players[idx];
-        p.countryId = cid;
-        const entry = PBAmongLang.getCountryTable(cid).find(e => e.code === code);
-        const pk = PBAmongLang.getLanguagePack(code);
-        p.spokenLang = {
-          code: entry.code,
-          label: entry.label,
-          shortLabel: entry.shortLabel,
-          pct: entry.pct,
-          speechLang: pk.speechLang,
-          fallbackSpeechLang: pk.fallbackSpeechLang,
-          rtl: !!pk.rtl
-        };
-      });
       PBAmongUI.renderRoleReveal(PBAmongEngine.buildPublicSnapshot(st, false), 'p0', st.players[0].role, []);
       return document.getElementById('reveal-desc').textContent;
     })()`);
-    if (revealLangText.indexOf('今回の言語：ポーランド語（96.03%）') === -1) {
-      throw new Error('Role reveal missing assigned country language: ' + revealLangText);
+    if (revealLangText.indexOf('話すたびに各国の割合で言語が変わる') === -1) {
+      throw new Error('Role reveal missing per-utterance country language text: ' + revealLangText);
     }
 
     await sleep(4100);
     await langTab.ev(`(() => {
       const st = PBAmongApp.getHostState();
+      const picks = ['poland', 'swiss_ball', 'germany', 'usa', 'turkey_ball'];
+      const rest = PBAmongData.COUNTRIES.map(c => c.id).filter(id => picks.indexOf(id) === -1);
+      st.players.forEach((p, idx) => {
+        p.countryId = idx < picks.length ? picks[idx] : rest[idx - picks.length];
+      });
       st.emergencyCooldown = 0;
       st.players[0].x = PBAmongMap.EMERGENCY_BUTTON.x;
       st.players[0].y = PBAmongMap.EMERGENCY_BUTTON.y + 15;
       PBAmongEngine.tryEmergency(st, 'p0');
-      // Emit statements from Poland (pl), Swiss (rm rare), Germany (tr rare), USA (es), Turkey (ar RTL rare)
-      PBAmongEngine.submitMeetingAction(st, 'p0', { kind: 'claim_route', fromRoomId: 'cafeteria', toRoomId: 'weapons' });
-      PBAmongEngine.submitMeetingAction(st, 'p1', { kind: 'claim_location', roomId: 'admin' });
-      PBAmongEngine.submitMeetingAction(st, 'p2', { kind: 'claim_location', roomId: 'reactor' });
-      PBAmongEngine.submitMeetingAction(st, 'p3', { kind: 'claim_suspect', targetId: 'p0' });
-      PBAmongEngine.submitMeetingAction(st, 'p4', { kind: 'skip_suggest' });
+
+      const origRandom = Math.random;
+      const runWith = (val, fn) => {
+        Math.random = () => val;
+        try { return fn(); } finally { Math.random = origRandom; }
+      };
+      // Deterministic per-utterance rolls: pl (0.0), rm (0.998), tr (0.90), es (0.80), ar (0.975)
+      runWith(0.0, () => PBAmongEngine.submitMeetingAction(st, 'p0', { kind: 'claim_route', fromRoomId: 'cafeteria', toRoomId: 'weapons' }));
+      runWith(0.998, () => PBAmongEngine.submitMeetingAction(st, 'p1', { kind: 'claim_location', roomId: 'admin' }));
+      runWith(0.90, () => PBAmongEngine.submitMeetingAction(st, 'p2', { kind: 'claim_location', roomId: 'reactor' }));
+      runWith(0.80, () => PBAmongEngine.submitMeetingAction(st, 'p3', { kind: 'claim_suspect', targetId: 'p0' }));
+      runWith(0.975, () => PBAmongEngine.submitMeetingAction(st, 'p4', { kind: 'skip_suggest' }));
     })()`);
     await sleep(500);
     const langUi = await langTab.ev(`(() => {
@@ -756,6 +745,35 @@ async function saveShot(page, name) {
         spotHidden: !!(spotSub && spotSub.classList.contains('hidden'))
       };
     })()`);
+
+    // Verify per-utterance language switching live in the SAME meeting: p1 (swiss_ball) switches from rm -> fr
+    await langTab.ev(`(() => {
+      const st = PBAmongApp.getHostState();
+      const origRandom = Math.random;
+      Math.random = () => 0.60;
+      try {
+        PBAmongEngine.submitMeetingAction(st, 'p1', { kind: 'ask_where', targetId: 'p0' });
+      } finally {
+        Math.random = origRandom;
+      }
+    })()`);
+    await sleep(300);
+    const switchCheck = await langTab.ev(`(() => {
+      const st = PBAmongApp.getHostState();
+      const p1Msgs = st.meeting.messages.filter(m => m.senderId === 'p1');
+      const badges = Array.from(document.querySelectorAll('#meeting-chat-log .chat-lang-badge')).map(el => el.textContent);
+      const cards = document.querySelectorAll('#meeting-player-grid .m-player-card');
+      const p1CardTag = cards[1] ? (cards[1].querySelector('.lang-tag') || {}).textContent : '';
+      return {
+        p1MsgCount: p1Msgs.length,
+        firstCode: p1Msgs[0] ? p1Msgs[0].langCode : '',
+        lastCode: p1Msgs[p1Msgs.length - 1] ? p1Msgs[p1Msgs.length - 1].langCode : '',
+        hasRmBadge: badges.some(t => t.indexOf('ロマンシュ語 0.4%') !== -1),
+        hasFrBadge: badges.some(t => t.indexOf('フランス語 22.6%') !== -1),
+        p1CardTag,
+        cardUpdatedToFr: !!(p1CardTag && p1CardTag.indexOf('フランス語 22.6%') !== -1)
+      };
+    })()`);
     if (
       !langUi.trBtnVisible ||
       !langUi.jaVisibleOn ||
@@ -767,11 +785,16 @@ async function saveShot(page, name) {
       langUi.hasHideClassBefore ||
       !langToggleOff.hasHideClassAfter ||
       !langToggleOff.allHidden ||
-      !langToggleOff.spotHidden
+      !langToggleOff.spotHidden ||
+      switchCheck.firstCode !== 'rm' ||
+      switchCheck.lastCode !== 'fr' ||
+      !switchCheck.hasRmBadge ||
+      !switchCheck.hasFrBadge ||
+      !switchCheck.cardUpdatedToFr
     ) {
-      throw new Error('Country language UI check failed: ' + JSON.stringify({ langUi, langToggleOff }));
+      throw new Error('Country language UI or per-utterance switch check failed: ' + JSON.stringify({ langUi, langToggleOff, switchCheck }));
     }
-    console.log('✓ Country language mode E2E, badges, rare highlights, RTL dir=auto & subtitle toggle passed');
+    console.log('✓ Country language mode E2E, per-utterance switching (rm->fr), badges, rare highlights, RTL dir=auto & subtitle toggle passed');
 
     // Verify zero console/runtime errors across all sessions
     const allErrors = [...desk.errors, ...mob.errors, ...hostTab.errors, ...guestTab.errors, ...langTab.errors];

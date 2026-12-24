@@ -528,10 +528,20 @@
       delete msg.rawClaimJa;
       return msg;
     }
+    if (!msg.prefixL10n && !msg.l10n && !msg.extraL10n) {
+      delete msg.l10n;
+      delete msg.extraL10n;
+      delete msg.prefixL10n;
+      delete msg.rawClaimJa;
+      return msg;
+    }
     var sender = getPlayerById(state, senderId);
-    var sl = (sender && sender.spokenLang) ? sender.spokenLang : null;
-    if (!sl && LangMod && sender) {
+    var sl = null;
+    if (LangMod && sender) {
       sl = LangMod.pickCountryLanguage(sender.countryId);
+      sender.spokenLang = sl;
+    } else if (sender && sender.spokenLang) {
+      sl = sender.spokenLang;
     }
     if (!sl) {
       sl = { code: 'ja', label: '日本語', shortLabel: '日本語', pct: 100, speechLang: 'ja-JP', fallbackSpeechLang: 'ja-JP', rtl: false };

@@ -160,9 +160,8 @@ window.PBAmongUI = (function () {
           ? 'みんなで タスクを ぜんぶ おわらせるか、うそつき インポスターを かいぎで 見つけだそう！'
           : '船内のタスクをすべて完了するか、会議の推理でインポスター全員を追放しよう！';
       }
-      if (snapshot.settings && snapshot.settings.languageMode === 'country' && me.spokenLang) {
-        var rareMark = me.spokenLang.pct < 5 ? ' ✨レア！' : '';
-        baseDesc += ' / 🗣️ 今回の言語：' + me.spokenLang.label + '（' + me.spokenLang.pct + '%）' + rareMark;
+      if (snapshot.settings && snapshot.settings.languageMode === 'country') {
+        baseDesc += ' / 🌐 国ごとの言語モード（話すたびに各国の割合で言語が変わるよ！）';
       }
       desc.textContent = baseDesc;
     }
@@ -694,6 +693,7 @@ window.PBAmongUI = (function () {
       localUiState.showAlibiMap ? 1 : 0,
       showJa ? 1 : 0,
       isCountryMode ? 1 : 0,
+      isCountryMode ? snapshot.players.map(function (pl) { return pl.spokenLang ? pl.spokenLang.code : ''; }).join(',') : '',
       easy ? 1 : 0
     ].join('|');
 
@@ -1755,7 +1755,7 @@ window.PBAmongUI = (function () {
 
         var pers = Data.PERSONALITIES[p.personality || 'cautious'];
         var langSuffix = (isCountryMode && p.spokenLang)
-          ? (' / 🌐 ' + p.spokenLang.label + ' (' + p.spokenLang.pct + '%)')
+          ? (' / 🌐 最後: ' + p.spokenLang.label + ' (' + p.spokenLang.pct + '%)')
           : '';
         var txt = document.createElement('span');
         txt.textContent = p.name + '（' + (pers ? pers.name : '') + '）' + langSuffix + (p.alive ? '' : ' 💫');
