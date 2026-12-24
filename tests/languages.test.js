@@ -138,6 +138,24 @@ const EXPECTED_TABLES = {
     ['スペイン語', 0.5],
     ['イタリア語', 0.1],
     ['ドイツ語', 0.05]
+  ],
+  china_ball: [
+    ['中国語（簡体字）', 99.4],
+    ['中国語（繁体字）', 0.6]
+  ],
+  russia: [
+    ['ロシア語', 93.2],
+    ['タタール語', 2.8],
+    ['チェチェン語', 1.1],
+    ['バシキール語', 0.9],
+    ['アヴァール語', 0.6],
+    ['チュヴァシ語', 0.5],
+    ['アルメニア語', 0.5],
+    ['カバルダ・チェルケス語', 0.4]
+  ],
+  north_korea: [
+    ['朝鮮語', 99.8],
+    ['中国語', 0.2]
   ]
 };
 
@@ -145,7 +163,7 @@ function testExactTablesAndSums() {
   const dataIds = Data.COUNTRIES.map((c) => c.id).sort();
   const tableIds = Object.keys(Lang.COUNTRY_LANGUAGE_TABLES).sort();
   assert.deepStrictEqual(tableIds, dataIds, 'COUNTRY_LANGUAGE_TABLES keys must match Data.COUNTRIES');
-  assert.deepStrictEqual(Object.keys(EXPECTED_TABLES).sort(), dataIds, 'Expected tables cover all 16 countries');
+  assert.deepStrictEqual(Object.keys(EXPECTED_TABLES).sort(), dataIds, 'Expected tables cover all 19 countries');
 
   const seenCodes = new Set();
   for (const cid of Object.keys(EXPECTED_TABLES)) {
@@ -162,13 +180,13 @@ function testExactTablesAndSums() {
     }
     assert(Math.abs(sum - 100) < 1e-6, `${cid} percentages must sum to 100, got ${sum}`);
   }
-  console.log(`✓ Exact 16-country tables verified (${seenCodes.size} distinct codes used, all sum to 100%)`);
+  console.log(`✓ Exact 19-country tables verified (${seenCodes.size} distinct codes used, all sum to 100%)`);
 }
 
 function testAllPacksAndTemplates() {
   const codes = Object.keys(Lang.LANG_PACKS);
   const keys = Object.keys(Lang.LANG_PACKS.en.tpl);
-  assert(codes.length >= 49, `Expected >= 49 packs, got ${codes.length}`);
+  assert(codes.length >= 57, `Expected >= 57 packs, got ${codes.length}`);
   assert(keys.length >= 58, `Expected >= 58 template keys, got ${keys.length}`);
 
   const dummyState = {
@@ -221,7 +239,7 @@ function testBoundaryDrawsAndMonteCarlo() {
     return seed / 0x100000000;
   };
   const N = 10000;
-  for (const cid of ['poland', 'usa', 'swiss_ball', 'turkey_ball']) {
+  for (const cid of ['poland', 'usa', 'swiss_ball', 'turkey_ball', 'china_ball', 'russia', 'north_korea']) {
     const counts = {};
     for (let i = 0; i < N; i++) {
       const picked = Lang.pickCountryLanguage(cid, rng);

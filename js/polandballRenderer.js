@@ -2,6 +2,32 @@
 window.PBRenderer = (() => {
   const INK = '#1a1d26';
 
+  if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+      var tl = 0, tr = 0, br = 0, bl = 0;
+      if (typeof radii === 'number') {
+        tl = tr = br = bl = Math.max(0, radii);
+      } else if (Array.isArray(radii)) {
+        if (radii.length === 1) { tl = tr = br = bl = Math.max(0, radii[0]); }
+        else if (radii.length === 2) { tl = br = Math.max(0, radii[0]); tr = bl = Math.max(0, radii[1]); }
+        else if (radii.length === 3) { tl = Math.max(0, radii[0]); tr = bl = Math.max(0, radii[1]); br = Math.max(0, radii[2]); }
+        else if (radii.length >= 4) { tl = Math.max(0, radii[0]); tr = Math.max(0, radii[1]); br = Math.max(0, radii[2]); bl = Math.max(0, radii[3]); }
+      }
+      var maxR = Math.min(Math.abs(w), Math.abs(h)) / 2;
+      if (tl > maxR) tl = maxR;
+      if (tr > maxR) tr = maxR;
+      if (br > maxR) br = maxR;
+      if (bl > maxR) bl = maxR;
+      this.moveTo(x + tl, y);
+      this.arcTo(x + w, y, x + w, y + h, tr);
+      this.arcTo(x + w, y + h, x, y + h, br);
+      this.arcTo(x, y + h, x, y, bl);
+      this.arcTo(x, y, x + w, y, tl);
+      this.closePath();
+      return this;
+    };
+  }
+
   function drawEyes(ctx, r, mood, lookX, lookY, opts = {}) {
     const ox = Math.max(-0.22, Math.min(0.22, lookX || 0)) * r;
     const oy = Math.max(-0.15, Math.min(0.15, lookY || 0)) * r;
@@ -2930,10 +2956,28 @@ window.PBRenderer = (() => {
       case 'china_ball':
         drawFlagCircle(ctx, r, () => {
           ctx.fillStyle = '#de2910'; ctx.fillRect(-r, -r, r * 2, r * 2);
-          drawStar(ctx, -r * 0.42, -r * 0.34, 5, r * 0.24, r * 0.1, '#ffde00');
-          drawStar(ctx, -r * 0.12, -r * 0.52, 5, r * 0.08, r * 0.035, '#ffde00');
-          drawStar(ctx, -r * 0.04, -r * 0.32, 5, r * 0.08, r * 0.035, '#ffde00');
-          drawStar(ctx, -r * 0.12, -r * 0.12, 5, r * 0.08, r * 0.035, '#ffde00');
+          drawStar(ctx, -r * 0.44, -r * 0.34, 5, r * 0.24, r * 0.1, '#ffde00');
+          drawStar(ctx, -r * 0.12, -r * 0.56, 5, r * 0.08, r * 0.035, '#ffde00');
+          drawStar(ctx, -r * 0.01, -r * 0.41, 5, r * 0.08, r * 0.035, '#ffde00');
+          drawStar(ctx, -r * 0.01, -r * 0.22, 5, r * 0.08, r * 0.035, '#ffde00');
+          drawStar(ctx, -r * 0.12, -r * 0.07, 5, r * 0.08, r * 0.035, '#ffde00');
+        });
+        drawEyes(ctx, r, mood, lookX, lookY);
+        break;
+
+      case 'north_korea':
+        drawFlagCircle(ctx, r, () => {
+          ctx.fillStyle = '#024fa2';
+          ctx.fillRect(-r, -r, r * 2, r * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-r, -r * 0.64, r * 2, r * 1.28);
+          ctx.fillStyle = '#ed1c27';
+          ctx.fillRect(-r, -r * 0.55, r * 2, r * 1.10);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(-r * 0.32, 0, r * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+          drawStar(ctx, -r * 0.32, 0, 5, r * 0.30, r * 0.12, '#ed1c27');
         });
         drawEyes(ctx, r, mood, lookX, lookY);
         break;

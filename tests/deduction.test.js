@@ -476,7 +476,39 @@ function testCountryLanguageModeAndFallback() {
   const freeMsg = Deduction.processHumanStatement(st, brain, st.players[0].id, { kind: 'custom_text', text: 'カスタム日本語テスト' });
   assert(freeMsg && freeMsg.text === 'カスタム日本語テスト' && !freeMsg.jaText && !freeMsg.langCode, 'custom_text stays verbatim without random language tag');
 
-  // 8. Default ja mode produces plain Japanese without langCode/jaText
+  // 8. Added countries: China (zh / zh_tw), Russia (ru / tt / kbd), North Korea (ko_kp / zh)
+  const chinaP = st.players[7];
+  const russiaP = st.players[8];
+  const nkP = st.players[9];
+  chinaP.countryId = 'china_ball'; chinaP.role = 'crewmate'; chinaP.alive = true;
+  russiaP.countryId = 'russia'; russiaP.role = 'crewmate'; russiaP.alive = true;
+  nkP.countryId = 'north_korea'; nkP.role = 'crewmate'; nkP.alive = true;
+
+  brain.pendingReplies = [];
+  const zhMsg = withFixedRandom(0.0, () => Deduction.processHumanStatement(st, brain, chinaP.id, { kind: 'ask_where', targetId: st.players[0].id }));
+  assert(zhMsg && zhMsg.langCode === 'zh' && zhMsg.jaText && zhMsg.text && zhMsg.text !== zhMsg.jaText, 'China rolls zh');
+  brain.pendingReplies = [];
+  const zhTwMsg = withFixedRandom(0.996, () => Deduction.processHumanStatement(st, brain, chinaP.id, { kind: 'ask_where', targetId: st.players[1].id }));
+  assert(zhTwMsg && zhTwMsg.langCode === 'zh_tw' && zhTwMsg.jaText && zhTwMsg.text && zhTwMsg.text !== zhTwMsg.jaText, 'China rolls zh_tw');
+
+  brain.pendingReplies = [];
+  const ruMsg = withFixedRandom(0.0, () => Deduction.processHumanStatement(st, brain, russiaP.id, { kind: 'ask_where', targetId: st.players[0].id }));
+  assert(ruMsg && ruMsg.langCode === 'ru' && ruMsg.jaText && ruMsg.text && ruMsg.text !== ruMsg.jaText, 'Russia rolls ru');
+  brain.pendingReplies = [];
+  const ttMsg = withFixedRandom(0.94, () => Deduction.processHumanStatement(st, brain, russiaP.id, { kind: 'ask_where', targetId: st.players[1].id }));
+  assert(ttMsg && ttMsg.langCode === 'tt' && ttMsg.jaText && ttMsg.text && ttMsg.text !== ttMsg.jaText, 'Russia rolls tt');
+  brain.pendingReplies = [];
+  const kbdMsg = withFixedRandom(0.998, () => Deduction.processHumanStatement(st, brain, russiaP.id, { kind: 'ask_where', targetId: st.players[2].id }));
+  assert(kbdMsg && kbdMsg.langCode === 'kbd' && kbdMsg.jaText && kbdMsg.text && kbdMsg.text !== kbdMsg.jaText, 'Russia rolls kbd');
+
+  brain.pendingReplies = [];
+  const kpMsg = withFixedRandom(0.0, () => Deduction.processHumanStatement(st, brain, nkP.id, { kind: 'ask_where', targetId: st.players[0].id }));
+  assert(kpMsg && kpMsg.langCode === 'ko_kp' && kpMsg.jaText && kpMsg.text && kpMsg.text !== kpMsg.jaText, 'North Korea rolls ko_kp');
+  brain.pendingReplies = [];
+  const kpZhMsg = withFixedRandom(0.999, () => Deduction.processHumanStatement(st, brain, nkP.id, { kind: 'ask_where', targetId: st.players[1].id }));
+  assert(kpZhMsg && kpZhMsg.langCode === 'zh' && kpZhMsg.jaText && kpZhMsg.text && kpZhMsg.text !== kpZhMsg.jaText, 'North Korea rolls zh');
+
+  // 9. Default ja mode produces plain Japanese without langCode/jaText
   st.settings.languageMode = 'ja';
   const jaModeMsg = Deduction.processHumanStatement(st, brain, st.players[0].id, { kind: 'skip_suggest' });
   assert(jaModeMsg && !jaModeMsg.langCode && !jaModeMsg.jaText && jaModeMsg.text.indexOf('スキップ') !== -1, 'Default ja mode unaffected');

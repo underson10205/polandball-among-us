@@ -145,6 +145,33 @@
       emoji: '🇵🇹',
       tagline: '大航海時代からのナビ担当',
       flavorLines: ['ナビゲーションの 星が きれいだよ。', '航路の チェックは バッチリさ！']
+    },
+    {
+      id: 'china_ball',
+      name: '中国',
+      kana: 'ちゅうごく',
+      color: '#de2910',
+      emoji: '🇨🇳',
+      tagline: '大国の貫禄でじっくり見守る',
+      flavorLines: ['あせらず じっくり 見きわめよう。', 'ちゃんと 全部 見ていたよ！']
+    },
+    {
+      id: 'russia',
+      name: 'ロシア',
+      kana: 'ロシア',
+      color: '#0039a6',
+      emoji: '🇷🇺',
+      tagline: 'どっしり構えた頼れる大黒柱',
+      flavorLines: ['さむさなんて へっちゃらだ！', 'どっしり かまえて 見張ってたぞ。']
+    },
+    {
+      id: 'north_korea',
+      name: '北朝鮮',
+      kana: 'きたちょうせん',
+      color: '#ed1c27',
+      emoji: '🇰🇵',
+      tagline: 'ミステリアスで鋭い観察派',
+      flavorLines: ['うごきは ぜんぶ チェックしてるぞ。', 'かんたんには だまされないからな！']
     }
   ];
 
