@@ -2,6 +2,7 @@
   'use strict';
 
   var Data = typeof module !== 'undefined' && module.exports ? require('./data.js') : root.PBAmongData;
+  var LangMod = typeof module !== 'undefined' && module.exports ? require('./languages.js') : root.PBAmongLang;
   var MapMod = typeof module !== 'undefined' && module.exports ? require('./map.js') : root.PBAmongMap;
 
   var MEMORY_WINDOW_SEC = 42;
@@ -285,6 +286,7 @@
       bodyRoomId: meetingInfo ? meetingInfo.bodyRoomId : null,
       bodyX: (meetingInfo && meetingInfo.bodyX !== undefined) ? meetingInfo.bodyX : null,
       bodyY: (meetingInfo && meetingInfo.bodyY !== undefined) ? meetingInfo.bodyY : null,
+      bodyInCorridor: !!(meetingInfo && meetingInfo.bodyInCorridor),
       bodyLocationLabel: meetingInfo ? meetingInfo.bodyLocationLabel : null,
       bodyLocationKana: meetingInfo ? meetingInfo.bodyLocationKana : null,
       victimId: meetingInfo ? meetingInfo.victimId : null,
@@ -516,6 +518,86 @@
     return ' （' + pick(c.flavorLines) + '）';
   }
 
+  function localizeMessage(state, brain, senderId, msg) {
+    if (!msg) return msg;
+    var isCountry = !!(state && state.settings && state.settings.languageMode === 'country');
+    if (!isCountry) {
+      delete msg.l10n;
+      delete msg.extraL10n;
+      delete msg.prefixL10n;
+      delete msg.rawClaimJa;
+      return msg;
+    }
+    var sender = getPlayerById(state, senderId);
+    var sl = (sender && sender.spokenLang) ? sender.spokenLang : null;
+    if (!sl && LangMod && sender) {
+      sl = LangMod.pickCountryLanguage(sender.countryId);
+    }
+    if (!sl) {
+      sl = { code: 'ja', label: '日本語', shortLabel: '日本語', pct: 100, speechLang: 'ja-JP', fallbackSpeechLang: 'ja-JP', rtl: false };
+    }
+    msg.langCode = sl.code;
+    msg.langLabel = sl.label;
+    msg.langShortLabel = sl.shortLabel || sl.label;
+    msg.langPct = sl.pct;
+    msg.speechLang = sl.speechLang || 'ja-JP';
+    msg.fallbackSpeechLang = sl.fallbackSpeechLang || sl.speechLang || 'ja-JP';
+    msg.rtl = !!sl.rtl;
+
+    var rawClaimJa = msg.rawClaimJa || null;
+    if (sl.code !== 'ja' && LangMod && (msg.prefixL10n || msg.l10n || msg.extraL10n)) {
+      var parts = [];
+      var bodyParts = [];
+      if (msg.prefixL10n) {
+        var preText = LangMod.formatUtterance(sl.code, msg.prefixL10n, state);
+        if (preText) parts.push(preText);
+      }
+      if (msg.l10n) {
+        var mainText = LangMod.formatUtterance(sl.code, msg.l10n, state);
+        if (mainText) {
+          parts.push(mainText);
+          bodyParts.push(mainText);
+        }
+      }
+      if (msg.extraL10n) {
+        var extraList = Array.isArray(msg.extraL10n) ? msg.extraL10n : [msg.extraL10n];
+        for (var ei = 0; ei < extraList.length; ei++) {
+          var extText = LangMod.formatUtterance(sl.code, extraList[ei], state);
+          if (extText) {
+            parts.push(extText);
+            bodyParts.push(extText);
+          }
+        }
+      }
+      var nativeText = parts.join(' ').trim();
+      var bodyNativeText = bodyParts.join(' ').trim();
+      if (nativeText) {
+        msg.jaText = msg.text;
+        msg.text = nativeText;
+        if (state.lieLog && brain) {
+          for (var li = state.lieLog.length - 1; li >= 0; li--) {
+            var ll = state.lieLog[li];
+            if (ll.meetingNo === brain.meetingNo && ll.speakerId === senderId) {
+              if (ll.claimedText === msg.jaText) {
+                ll.claimedNativeText = msg.text;
+                ll.langLabel = sl.label;
+              } else if (rawClaimJa && ll.claimedText === rawClaimJa && bodyNativeText) {
+                ll.claimedNativeText = bodyNativeText;
+                ll.langLabel = sl.label;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    delete msg.l10n;
+    delete msg.extraL10n;
+    delete msg.prefixL10n;
+    delete msg.rawClaimJa;
+    return msg;
+  }
+
   function buildCpuResponseText(state, brain, cpu, forcedAskKind) {
     var easy = isEasy(state);
     var mem = ensurePlayerMemory(cpu);
@@ -546,14 +628,16 @@
               text: easy
                 ? 'たいへん！ ' + rn + ' で ' + tn + ' が たおしてるのを みたよ！！'
                 : '緊急事態！ ' + rn + ' で ' + tn + ' がキルするのを目撃した！！',
-              tag: 'witness'
+              tag: 'witness',
+              l10n: { key: 'saw_kill', targetId: crime.targetId, roomId: crime.roomId }
             };
           }
           return {
             text: easy
               ? 'みたよ！ ' + rn + ' で ' + tn + ' が ベントに はいった！！'
               : '目撃した！ ' + rn + ' で ' + tn + ' がベントに入ったぞ！！',
-            tag: 'witness'
+            tag: 'witness',
+            l10n: { key: 'saw_vent', targetId: crime.targetId, roomId: crime.roomId }
           };
         }
 
@@ -576,7 +660,8 @@
             text: easy
               ? fr + ' から ' + fn + ' が はしって にげていくのを みたかも…'
               : 'さっき ' + fr + ' から ' + fn + ' が慌てて出ていくのを見たよ！',
-            tag: 'suspect'
+            tag: 'suspect',
+            l10n: { key: 'saw_flee', targetId: flee.targetId, roomId: flee.roomId }
           };
         }
 
@@ -606,7 +691,8 @@
                 text: easy
                   ? 'あれれ！？ ' + sn + ' は「' + cr + '」って いったけど、ぼく ' + sr + ' で みたよ！'
                   : 'ちょっと待って！' + sn + ' は「' + cr + '」と言ったけど、ぼくは ' + sr + ' で見たよ！',
-                tag: 'contradiction'
+                tag: 'contradiction',
+                l10n: { key: 'contradiction', targetId: contr.suspectId, roomId: contr.claimedRoom, witnessId: cpu.id, roomId2: contr.seenRoom }
               };
             }
           }
@@ -622,7 +708,8 @@
             text: easy
               ? vn + ' は ' + vr + ' で ピカピカ タスクしてたから ぜったい シロだよ！〇'
               : vn + ' は ' + vr + ' で白確定タスクをしてたから絶対クルーだよ！〇',
-            tag: 'vouch'
+            tag: 'vouch',
+            l10n: { key: 'vouch_visual', targetId: vis.targetId, roomId: vis.roomId }
           };
         }
       }
@@ -642,7 +729,8 @@
           text: easy
             ? 'うーん、たしか ' + oldRoomName + ' に いたと おもうんだけど… 自信ないな〜。'
             : 'えーっと、たしか ' + oldRoomName + ' で作業してた…はず！たぶん！',
-          tag: 'alibi'
+          tag: 'alibi',
+          l10n: { key: 'alibi_forget', roomId: myPrev }
         };
       }
 
@@ -660,7 +748,8 @@
             text: sawCrime.kind === 'kill'
               ? (easy ? scrn + ' で ' + sctn + ' が たおすところを みたよ！！' : scrn + ' で ' + sctn + ' がキルするところを目撃した！！')
               : (easy ? scrn + ' で ' + sctn + ' が ベントに はいったのを みたよ！！' : scrn + ' で ' + sctn + ' がベントに入るのを見たぞ！！'),
-            tag: 'witness'
+            tag: 'witness',
+            l10n: { key: sawCrime.kind === 'kill' ? 'saw_kill' : 'saw_vent', targetId: sawCrime.targetId, roomId: sawCrime.roomId }
           };
         }
         var sawFlee = findSightingOf(mem, null, ['flee_body']);
@@ -670,7 +759,8 @@
             text: easy
               ? rName(state, sawFlee.roomId) + ' から ' + pName(state, sawFlee.targetId) + ' が にげていくのを みたよ！'
               : rName(state, sawFlee.roomId) + ' から ' + pName(state, sawFlee.targetId) + ' が急いで出ていくのを見たよ！',
-            tag: 'suspect'
+            tag: 'suspect',
+            l10n: { key: 'saw_flee', targetId: sawFlee.targetId, roomId: sawFlee.roomId }
           };
         }
         var sawVis = findSightingOf(mem, null, ['visual_task']);
@@ -679,7 +769,8 @@
             text: easy
               ? rName(state, sawVis.roomId) + ' で ' + pName(state, sawVis.targetId) + ' が ピカピカ タスクしてるのを みたよ！〇'
               : rName(state, sawVis.roomId) + ' で ' + pName(state, sawVis.targetId) + ' が白確定タスクをしてたのを見たよ！〇',
-            tag: 'vouch'
+            tag: 'vouch',
+            l10n: { key: 'saw_visual', targetId: sawVis.targetId, roomId: sawVis.roomId }
           };
         }
         var sawAny = findSightingOf(mem, null, ['together', 'walking']);
@@ -694,21 +785,24 @@
               text: easy
                 ? 'あれっ！？ さっき ' + seenRoom + ' で ' + seenName + ' を みたのに、「' + rName(state, clSeen.roomId) + '」って いってたよね！？'
                 : 'ちょっと待って！ ぼくは ' + seenRoom + ' で ' + seenName + ' を見たのに、「' + rName(state, clSeen.roomId) + '」と言ってたよね！？',
-              tag: 'contradiction'
+              tag: 'contradiction',
+              l10n: { key: 'contradiction', targetId: sawAny.targetId, roomId: clSeen.roomId, witnessId: cpu.id, roomId2: sawAny.roomId }
             };
           }
           return {
             text: easy
               ? 'さっき ' + seenRoom + ' で ' + seenName + ' を みかけたよ！'
               : 'さっき ' + seenRoom + ' で ' + seenName + ' を見かけたよ！',
-            tag: 'alibi'
+            tag: 'alibi',
+            l10n: { key: 'saw_at', targetId: sawAny.targetId, roomId: sawAny.roomId }
           };
         }
         return {
           text: easy
             ? myRoomName + ' に いたけど、だれとも すれちがわなかったな。'
             : myRoomName + ' にいたけど、誰ともすれ違わなかったな。',
-          tag: 'alibi'
+          tag: 'alibi',
+          l10n: { key: 'alibi_saw_none', roomId: myLatest }
         };
       }
 
@@ -720,14 +814,16 @@
             text: easy
               ? tr + ' で ' + pn + ' と すれちがったよ！'
               : tr + ' で ' + pn + ' と一緒だったよ！',
-            tag: 'alibi'
+            tag: 'alibi',
+            l10n: { key: 'alibi_with', targetId: together.targetId, roomId: together.roomId }
           };
         }
         return {
           text: easy
             ? myRoomName + ' で ひとりで タスクしてたから だれとも いっしょじゃ なかったよ。'
             : myRoomName + ' で一人だったから、誰とも一緒じゃなかったな。',
-          tag: 'alibi'
+          tag: 'alibi',
+          l10n: { key: 'alibi_alone', roomId: myLatest }
         };
       }
 
@@ -736,7 +832,8 @@
           text: easy
             ? 'うーん、たしか ' + myRoomName + ' に いたと おもうんだけど… 自信ないな〜。'
             : 'えーっと、たしか ' + myRoomName + ' で作業してた…はず！たぶん！',
-          tag: 'alibi'
+          tag: 'alibi',
+          l10n: { key: 'alibi_forget', roomId: myLatest }
         };
       }
 
@@ -751,7 +848,11 @@
         text: (easy
           ? 'ぼくは ' + moveStr + ' に いたよ！' + partnerNote
           : 'ぼくは ' + moveStr + ' にいたよ！' + partnerNote) + formatCountryFlavor(cpu, easy),
-        tag: 'alibi'
+        tag: 'alibi',
+        l10n: (myPrev && myPrev !== myLatest)
+          ? { key: 'alibi_move', roomId: myPrev, roomId2: myLatest }
+          : { key: 'alibi', roomId: myLatest },
+        extraL10n: together ? { key: 'alibi_saw_person', targetId: together.targetId } : null
       };
     }
 
@@ -783,7 +884,8 @@
             ? 'ぼくは ' + realRoomLabel + ' で タスクを やってたよ！'
             : 'ぼくは ' + realRoomLabel + ' でタスクをこなしてたよ。') + (pressed ? '' : formatCountryFlavor(cpu, easy)),
           tag: 'alibi',
-          sweating: !!brain.sweatingIds[cpu.id]
+          sweating: !!brain.sweatingIds[cpu.id],
+          l10n: { key: 'alibi', roomId: realRoom, sweating: !!brain.sweatingIds[cpu.id] }
         };
       }
     }
@@ -792,18 +894,29 @@
       if (crewOthers.length && Math.random() < 0.45) {
         var fakeSeen = pick(crewOthers);
         var fsName = pName(state, fakeSeen.id);
-        var fsRoom = rName(state, pick(MapMod.ROOMS).id);
+        var fsRoomId = pick(MapMod.ROOMS).id;
+        var fsRoom = rName(state, fsRoomId);
         var sawMsg = sweatPrefix + (easy
           ? 'さっき ' + fsRoom + ' のほうで ' + fsName + ' を みかけたきがするよ！'
           : 'さっき ' + fsRoom + ' のほうで ' + fsName + ' を見かけた気がするよ。');
         registerAlibiClaim(state, brain, cpu.id, fakeRoom, null, true, 'fake_alibi', sawMsg, getActualLatestTruthText(state, cpu.id));
-        return { text: sawMsg, tag: 'alibi', sweating: !!brain.sweatingIds[cpu.id] };
+        return {
+          text: sawMsg,
+          tag: 'alibi',
+          sweating: !!brain.sweatingIds[cpu.id],
+          l10n: { key: 'saw_at', targetId: fakeSeen.id, roomId: fsRoomId, sweating: !!brain.sweatingIds[cpu.id] }
+        };
       }
       var noneMsg = sweatPrefix + (easy
         ? fakeRoomLabel + ' に いたから だれも みなかったよ！'
         : fakeRoomLabel + ' にいたから、誰ともすれ違わなかったよ。');
       registerAlibiClaim(state, brain, cpu.id, fakeRoom, null, true, 'fake_alibi', noneMsg, getActualLatestTruthText(state, cpu.id));
-      return { text: noneMsg, tag: 'alibi', sweating: !!brain.sweatingIds[cpu.id] };
+      return {
+        text: noneMsg,
+        tag: 'alibi',
+        sweating: !!brain.sweatingIds[cpu.id],
+        l10n: { key: 'alibi_saw_none', roomId: fakeRoom, sweating: !!brain.sweatingIds[cpu.id] }
+      };
     }
 
     if (forcedAskKind === 'ask_with') {
@@ -814,7 +927,12 @@
           ? fakeRoomLabel + ' で ' + partName + ' と いっしょに いたよ！'
           : fakeRoomLabel + ' で ' + partName + ' と一緒だったから間違いなし！');
         registerAlibiClaim(state, brain, cpu.id, fakeRoom, partner.id, true, 'cover_partner', claimMsg, getActualLatestTruthText(state, cpu.id));
-        return { text: claimMsg, tag: 'alibi', sweating: !!brain.sweatingIds[cpu.id] };
+        return {
+          text: claimMsg,
+          tag: 'alibi',
+          sweating: !!brain.sweatingIds[cpu.id],
+          l10n: { key: 'alibi_with', targetId: partner.id, roomId: fakeRoom, sweating: !!brain.sweatingIds[cpu.id] }
+        };
       }
       if (crewOthers.length && Math.random() < 0.55) {
         var fakeFriend = pick(crewOthers);
@@ -823,13 +941,23 @@
           ? fakeRoomLabel + ' で ' + ffName + ' を みかけたよ！'
           : fakeRoomLabel + ' で ' + ffName + ' とすれ違った気がするな。');
         registerAlibiClaim(state, brain, cpu.id, fakeRoom, fakeFriend.id, true, 'fake_partner', fpMsg, getActualLatestTruthText(state, cpu.id));
-        return { text: fpMsg, tag: 'alibi', sweating: !!brain.sweatingIds[cpu.id] };
+        return {
+          text: fpMsg,
+          tag: 'alibi',
+          sweating: !!brain.sweatingIds[cpu.id],
+          l10n: { key: 'alibi_with', targetId: fakeFriend.id, roomId: fakeRoom, sweating: !!brain.sweatingIds[cpu.id] }
+        };
       }
       var aloneMsg = sweatPrefix + (easy
         ? fakeRoomLabel + ' で ひとりで タスクしてたよ！'
         : fakeRoomLabel + ' でずっと一人作業してたよ。');
       registerAlibiClaim(state, brain, cpu.id, fakeRoom, null, true, 'fake_alibi', aloneMsg, getActualLatestTruthText(state, cpu.id));
-      return { text: aloneMsg, tag: 'alibi', sweating: !!brain.sweatingIds[cpu.id] };
+      return {
+        text: aloneMsg,
+        tag: 'alibi',
+        sweating: !!brain.sweatingIds[cpu.id],
+        l10n: { key: 'alibi_alone', roomId: fakeRoom, sweating: !!brain.sweatingIds[cpu.id] }
+      };
     }
 
     // Standard turn statement by Impostor
@@ -839,7 +967,12 @@
         ? 'ち、ちがうよ！ みまちがい だってば！ ぼくは ' + fakeRoomLabel + ' に いたもん！'
         : 'いや、それは見間違いだよ！ ぼくは本当に ' + fakeRoomLabel + ' にいたんだ！');
       registerAlibiClaim(state, brain, cpu.id, fakeRoom, null, true, 'deny_accusation', denyMsg, getActualLatestTruthText(state, cpu.id));
-      return { text: denyMsg, tag: 'defense', sweating: !!brain.sweatingIds[cpu.id] };
+      return {
+        text: denyMsg,
+        tag: 'defense',
+        sweating: !!brain.sweatingIds[cpu.id],
+        l10n: { key: 'deny', roomId: fakeRoom, sweating: !!brain.sweatingIds[cpu.id] }
+      };
     }
 
     // Cover partner or frame innocent occasionally
@@ -850,13 +983,19 @@
         ? pN + ' は ' + fakeRoomLabel + ' で いっしょだったから シロだよ！'
         : pN + ' は ' + fakeRoomLabel + ' でずっと一緒だったからシロで確定だね！';
       registerAlibiClaim(state, brain, cpu.id, fakeRoom, partner.id, true, 'cover_partner', covMsg, getActualLatestTruthText(state, cpu.id));
-      return { text: covMsg, tag: 'vouch', sweating: !!brain.sweatingIds[cpu.id] };
+      return {
+        text: covMsg,
+        tag: 'vouch',
+        sweating: !!brain.sweatingIds[cpu.id],
+        l10n: { key: 'vouch_partner', targetId: partner.id, roomId: fakeRoom, sweating: !!brain.sweatingIds[cpu.id] }
+      };
     }
 
     if (crewOthers.length && Math.random() < 0.35) {
       var targetCrew = pick(crewOthers);
       var tcName = pName(state, targetCrew.id);
-      var fRoom = rName(state, pick(MapMod.ROOMS).id);
+      var fRoomId = pick(MapMod.ROOMS).id;
+      var fRoom = rName(state, fRoomId);
       var frameMsg = easy
         ? 'なんか ' + tcName + ' が ' + fRoom + ' のほうで うろうろしてて あやしかったよ！'
         : tcName + ' が ' + fRoom + ' 付近でキョロキョロしてたのが怪しいと思うな。';
@@ -869,14 +1008,24 @@
         }
       }
       registerAlibiClaim(state, brain, cpu.id, fakeRoom, null, true, 'frame_innocent', frameMsg, getActualLatestTruthText(state, cpu.id));
-      return { text: frameMsg, tag: 'suspect', sweating: !!brain.sweatingIds[cpu.id] };
+      return {
+        text: frameMsg,
+        tag: 'suspect',
+        sweating: !!brain.sweatingIds[cpu.id],
+        l10n: { key: 'frame', targetId: targetCrew.id, roomId: fRoomId, sweating: !!brain.sweatingIds[cpu.id] }
+      };
     }
 
     var fakeMsg = sweatPrefix + (easy
       ? 'ぼくは ' + fakeRoomLabel + ' で タスクを やってたよ！'
       : 'ぼくはずっと ' + fakeRoomLabel + ' でタスクをこなしてたよ。') + (pressed ? '' : formatCountryFlavor(cpu, easy));
     registerAlibiClaim(state, brain, cpu.id, fakeRoom, null, true, 'fake_alibi', fakeMsg, getActualLatestTruthText(state, cpu.id));
-    return { text: fakeMsg, tag: 'alibi', sweating: !!brain.sweatingIds[cpu.id] };
+    return {
+      text: fakeMsg,
+      tag: 'alibi',
+      sweating: !!brain.sweatingIds[cpu.id],
+      l10n: { key: 'alibi', roomId: fakeRoom, sweating: !!brain.sweatingIds[cpu.id] }
+    };
   }
 
   function generateNextCpuMessage(state, brain) {
@@ -888,13 +1037,15 @@
         var res = req.prebuilt ? req.prebuilt : buildCpuResponseText(state, brain, responder, req.askKind);
         if (!res || !res.text) continue;
         brain.lastSpeakerId = responder.id;
-        return {
+        return localizeMessage(state, brain, responder.id, {
           senderId: responder.id,
           text: res.text,
           tag: res.tag || 'chat',
           sweating: !!res.sweating,
-          replyToId: req.askerId
-        };
+          replyToId: req.askerId,
+          l10n: res.l10n || null,
+          extraL10n: res.extraL10n || null
+        });
       }
     }
 
@@ -906,6 +1057,7 @@
         var easy = isEasy(state);
         var callerOut = buildCpuResponseText(state, brain, callerCpu, null);
         var prefix = '';
+        var prefixL10n = null;
         if (brain.reason === 'body' && (brain.bodyLocationLabel || brain.bodyRoomId)) {
           var vName = brain.victimId ? pName(state, brain.victimId) : (easy ? 'なかま' : '仲間');
           var bRoom = easy
@@ -914,19 +1066,30 @@
           prefix = easy
             ? 'ぼくが ' + bRoom + ' で ' + vName + ' を みつけたんだ！ '
             : 'ぼくが ' + bRoom + ' で倒れた ' + vName + ' を見つけたんだ！ ';
+          prefixL10n = {
+            key: 'caller_body',
+            targetId: brain.victimId || null,
+            roomId: brain.bodyRoomId || null,
+            bodyInCorridor: !!brain.bodyInCorridor
+          };
         } else {
           prefix = easy
             ? 'みんな きいて！ ぼくが かいぎボタンを おしたよ！ '
             : 'みんな聞いて！ ぼくが緊急会議のボタンを押したんだ！ ';
+          prefixL10n = { key: 'caller_emergency' };
         }
         brain.lastSpeakerId = callerCpu.id;
-        return {
+        return localizeMessage(state, brain, callerCpu.id, {
           senderId: callerCpu.id,
           text: prefix + callerOut.text,
           tag: callerOut.tag || 'caller',
           sweating: !!callerOut.sweating,
-          isCallerOpening: true
-        };
+          isCallerOpening: true,
+          prefixL10n: prefixL10n,
+          l10n: callerOut.l10n || null,
+          extraL10n: callerOut.extraL10n || null,
+          rawClaimJa: callerOut.text
+        });
       }
     }
 
@@ -952,12 +1115,14 @@
 
     var out = buildCpuResponseText(state, brain, chosen, null);
     brain.lastSpeakerId = chosen.id;
-    return {
+    return localizeMessage(state, brain, chosen.id, {
       senderId: chosen.id,
       text: out.text,
       tag: out.tag,
-      sweating: !!out.sweating
-    };
+      sweating: !!out.sweating,
+      l10n: out.l10n || null,
+      extraL10n: out.extraL10n || null
+    });
   }
 
   function scoreSpeakUrgency(state, brain, cpu) {
@@ -1066,11 +1231,14 @@
       var fakeRoom = pickFakeAlibiRoom(state, target, diff);
       var fakeLabel = rName(state, fakeRoom);
       var txt;
+      var defKey = 'deny';
       if (contextKind === 'saw_vent') {
+        defKey = 'deny_vent';
         txt = sw + (easy
           ? 'ち、ちがうよ！ ベントなんか はいってない！ ' + actorName + ' が ウソついてるんじゃないの！？'
           : 'いや、それは完全な見間違いだよ！ ぼくは ' + fakeLabel + ' にいたんだ、' + actorName + ' こそ怪しくない！？');
       } else if (contextKind === 'saw_flee' || contextKind === 'saw_direction') {
+        defKey = 'deny_flee';
         txt = sw + (easy
           ? 'にげてないよ！ タスクに いそいでた だけだってば！ ぼくは ' + fakeLabel + ' に むかってたんだ！'
           : '逃げたわけじゃないよ！ 次のタスクのために ' + fakeLabel + ' へ急いでただけなんだって！');
@@ -1080,7 +1248,12 @@
           : 'えっ、どうしてぼくを疑うの！？ ぼくは本当に ' + fakeLabel + ' でタスクをこなしてたんだよ！');
       }
       registerAlibiClaim(state, brain, target.id, fakeRoom, null, true, 'deny_accusation', txt, getActualLatestTruthText(state, target.id));
-      return { text: txt, tag: 'defense', sweating: !!brain.sweatingIds[target.id] };
+      return {
+        text: txt,
+        tag: 'defense',
+        sweating: !!brain.sweatingIds[target.id],
+        l10n: { key: defKey, roomId: fakeRoom, sweating: !!brain.sweatingIds[target.id] }
+      };
     }
 
     // Honest crewmate defense using real room trail & real sightings
@@ -1091,6 +1264,7 @@
     var witNote = (wit && wit.targetId !== actor.id)
       ? (easy ? (' ' + pName(state, wit.targetId) + ' も みてたはずだよ！') : (' ' + pName(state, wit.targetId) + ' も近くにいたはずだよ！'))
       : '';
+    var witExtra = (wit && wit.targetId !== actor.id) ? { key: 'alibi_saw_person', targetId: wit.targetId } : null;
     registerAlibiClaim(state, brain, target.id, realRoomId, wit ? wit.targetId : null, false);
 
     if (contextKind === 'saw_flee' || contextKind === 'saw_direction') {
@@ -1099,7 +1273,9 @@
           ? 'あわてて にげたんじゃないよ！ ぼくは ' + realLabel + ' の タスクに むかってただけだよ！' + witNote
           : '逃げたわけじゃないよ！ ぼくは ' + realLabel + ' のタスクへ向かって急いでただけなんだ！' + witNote,
         tag: 'defense',
-        sweating: false
+        sweating: false,
+        l10n: { key: 'deny_flee', roomId: realRoomId },
+        extraL10n: witExtra
       };
     }
     if (contextKind === 'saw_vent') {
@@ -1109,7 +1285,8 @@
           ? 'えっ！？ ぼく ベントなんか つかえないよ！ ' + realLabel + ' に いたのに、' + actorName + ' こそ あやしいよ！！'
           : 'えっ！？ ぼくはクルーだからベントなんて入れないよ！ ' + realLabel + ' にいたのに、' + actorName + ' がウソついてない！？',
         tag: 'defense',
-        sweating: false
+        sweating: false,
+        l10n: { key: 'deny_vent', roomId: realRoomId }
       };
     }
     return {
@@ -1117,7 +1294,9 @@
         ? 'ちがうよ！ ぼくは ほんとうに ' + realLabel + ' で タスクしてたんだ！' + witNote
         : '違うよ！ ぼくは本当に ' + realLabel + ' でタスクをしてたんだ！' + witNote,
       tag: 'defense',
-      sweating: false
+      sweating: false,
+      l10n: { key: 'deny', roomId: realRoomId },
+      extraL10n: witExtra
     };
   }
 
@@ -1163,7 +1342,8 @@
               ? 'ちょっと まって！ ' + targetName + ' は「' + claimedLabel + '」って いったのに、' + actorName + ' は ' + roomLabel + ' で みたんだよね！？ はなしが あわないよ！'
               : 'ちょっと待って！ ' + targetName + ' は「' + claimedLabel + '」と言ってたのに、' + actorName + ' は ' + roomLabel + ' で見たんだよね？ 話が矛盾してるよ！',
             tag: 'contradiction',
-            sweating: false
+            sweating: false,
+            l10n: { key: 'contradiction', targetId: target.id, roomId: existingClaim.roomId, witnessId: actor.id, roomId2: roomId }
           }
         });
       }
@@ -1177,7 +1357,8 @@
                 ? 'あっ、いどうの とちゅうで ' + roomLabel + ' を とおったかも！ そのあと ' + claimedLabel + ' に いったんだよ！'
                 : 'あっ、移動の途中で ' + roomLabel + ' を通ったかも！ でもそのあと本当に ' + claimedLabel + ' で作業してたよ！',
               tag: 'defense',
-              sweating: false
+              sweating: false,
+              l10n: { key: 'deny_pass_through', roomId: roomId, roomId2: existingClaim.roomId }
             };
           } else {
             brain.suspicion[target.id][actor.id] += 2.3;
@@ -1186,7 +1367,8 @@
                 ? 'えっ！？ ぼく ' + roomLabel + ' には いってないよ！ ずっと ' + claimedLabel + ' に いたのに、' + actorName + ' なんで そんなこと いうの！？'
                 : 'えっ！？ ぼくは ' + roomLabel + ' には行ってないよ！ 本当に ' + claimedLabel + ' にいたのに、' + actorName + ' の見間違いかウソじゃない！？',
               tag: 'defense',
-              sweating: false
+              sweating: false,
+              l10n: { key: 'deny_room', roomId: roomId, roomId2: existingClaim.roomId }
             };
           }
         } else {
@@ -1196,7 +1378,8 @@
               ? 'い、いや！ さっき いどうした だけだってば！ ほんとは ' + claimedLabel + ' に いたんだよ！'
               : 'い、いや！ ちょっと移動したタイミングがズレただけだよ！ 本当に ' + claimedLabel + ' にいたんだ！'),
             tag: 'defense',
-            sweating: true
+            sweating: true,
+            l10n: { key: 'deny', roomId: existingClaim.roomId, sweating: true }
           };
         }
         enqueuePendingReply(brain, {
@@ -1243,7 +1426,8 @@
               ? 'ちょっと まって！ ' + targetName + ' は さっき ' + crLabel + ' に いたよ？ ' + roomLabel + ' で タスクなんて してないはず！'
               : 'ちょっと待って！ ' + targetName + ' はさっき ' + crLabel + ' にいたよ？ ' + roomLabel + ' で白確定タスクなんてしてないはずだよ！',
             tag: 'contradiction',
-            sweating: false
+            sweating: false,
+            l10n: { key: 'counter_visual', targetId: target.id, roomId: counterRoom }
           }
         });
         return;
@@ -1264,7 +1448,8 @@
               ? 'みててくれて ありがとう！ これで ぼくは しろかくてい だね！〇'
               : '見ててくれてありがとう！ ' + roomLabel + ' で白確定タスク完了したから安心してね！〇',
             tag: 'vouch',
-            sweating: false
+            sweating: false,
+            l10n: { key: 'vouch_thanks' }
           }
         });
       }
@@ -1294,7 +1479,8 @@
               ? 'まって！ ' + targetName + ' は そのころ ' + fcrLabel + ' に いたよ！ みまちがい じゃないかな？'
               : 'ちょっと待って！ ' + targetName + ' はその頃 ' + fcrLabel + ' にいたよ！ 見間違いじゃないかな？',
             tag: 'vouch',
-            sweating: false
+            sweating: false,
+            l10n: { key: 'counter_witness', targetId: target.id, roomId: counterRoom }
           }
         });
       } else {
@@ -1316,7 +1502,8 @@
                   ? roomLabel + ' から はしって にげてたなら ' + targetName + ' が いちばん あやしいかも…！'
                   : roomLabel + ' から慌てて立ち去っていたなら、' + targetName + ' がかなり怪しいね…！'),
               tag: 'suspect',
-              sweating: false
+              sweating: false,
+              l10n: { key: corroborator ? 'corroborate_body' : 'saw_flee', targetId: target.id, roomId: roomId }
             }
           });
         }
@@ -1345,7 +1532,8 @@
             ? 'あれれ？ ' + actorName + ' は ' + roomLabel + ' で みたって いってるけど、ぼくは ' + cwLabel + ' で ' + targetName + ' を みたよ！ どっちかが みまちがい？'
             : 'あれ？ ' + actorName + ' は ' + roomLabel + ' で見たと言ってるけど、ぼくは ' + cwLabel + ' で ' + targetName + ' を見たよ！ すれ違った時間差かな？',
           tag: 'contradiction',
-          sweating: false
+          sweating: false,
+          l10n: { key: 'contradiction', targetId: target.id, roomId: roomId, witnessId: actor.id, roomId2: counterRoom }
         }
       });
     } else if (corroborator) {
@@ -1366,7 +1554,8 @@
               ? 'ぼくも げんばの ' + roomLabel + ' で ' + targetName + ' を みたよ！ 2にんとも みたなら かなり あやしいね！'
               : 'ぼくも現場の ' + roomLabel + ' で ' + targetName + ' を見たよ！ 2人とも目撃したならかなり怪しいね！',
             tag: 'suspect',
-            sweating: false
+            sweating: false,
+            l10n: { key: 'corroborate_body', targetId: target.id, roomId: roomId }
           }
         });
       } else {
@@ -1385,7 +1574,8 @@
               ? 'うん、ぼくも ' + roomLabel + ' で ' + targetName + ' を みたよ！ げんばと ちがうから シロより かもね！'
               : 'うん、ぼくも ' + roomLabel + ' で ' + targetName + ' を見たよ！ 現場とは離れてるからシロ寄りだね！',
             tag: 'vouch',
-            sweating: false
+            sweating: false,
+            l10n: { key: 'corroborate_safe', targetId: target.id, roomId: roomId }
           }
         });
       }
@@ -1411,7 +1601,8 @@
               ? 'えっ、' + targetName + ' が はっけんげんばの ' + roomLabel + ' に いたの！？ そこで なにしてたの？'
               : 'えっ、' + targetName + ' が発見現場の ' + roomLabel + ' にいたの！？ それは怪しいかも…そこで何してたの？',
             tag: 'suspect',
-            sweating: false
+            sweating: false,
+            l10n: { key: 'ask_body_room', targetId: target.id, roomId: roomId }
           }
         });
       }
@@ -1431,7 +1622,8 @@
                 ? 'うん、たしかに ' + roomLabel + ' を とおったよ！ でも たおれてる人は みなかったんだ、しんじて！'
                 : 'うん、確かに ' + roomLabel + ' でタスクをしてたよ！ でもその時は誰も倒れてなかったんだ、信じて！',
               tag: 'defense',
-              sweating: false
+              sweating: false,
+              l10n: { key: 'alibi', roomId: roomId }
             };
           } else {
             for (var ai = 0; ai < state.players.length; ai++) {
@@ -1445,7 +1637,9 @@
                 ? 'そうそう！ ぼく ' + roomLabel + ' で タスクしてたよ！ みてくれて ありがとう！'
                 : 'そうそう！ ぼく ' + roomLabel + ' でタスクをしてたよ！ アリバイ証明ありがとう！',
               tag: 'alibi',
-              sweating: false
+              sweating: false,
+              l10n: { key: 'vouch_thanks' },
+              extraL10n: { key: 'alibi', roomId: roomId }
             };
           }
         } else {
@@ -1456,7 +1650,8 @@
               ? 'えっ！？ ぼく ' + roomLabel + ' には いってないよ！ ぼくは ' + rName(state, myRoomId) + ' に いたのに、なんで そんなこと いうの！？'
               : 'えっ！？ ぼくは ' + roomLabel + ' には行ってないよ！ ずっと ' + rName(state, myRoomId) + ' にいたのに、見間違いじゃない！？',
             tag: 'defense',
-            sweating: false
+            sweating: false,
+            l10n: { key: 'deny_room', roomId: roomId, roomId2: myRoomId }
           };
         }
       } else {
@@ -1469,7 +1664,8 @@
               ? 'ち、ちがうよ！ ' + roomLabel + ' は とおりかかった だけだってば！ ほんとは ' + rName(state, impFake) + ' に いたんだ！'
               : 'ち、違うよ！ ' + roomLabel + ' は通りかかっただけなんだ！ ぼくは ' + rName(state, impFake) + ' で作業してたよ！'),
             tag: 'defense',
-            sweating: true
+            sweating: true,
+            l10n: { key: 'deny_room', roomId: roomId, roomId2: impFake, sweating: true }
           };
           registerAlibiClaim(state, brain, target.id, impFake, null, true, 'deny_accusation', targetMsg.text, getActualLatestTruthText(state, target.id));
         } else {
@@ -1478,7 +1674,9 @@
               ? 'そうそう！ ちょうど ' + roomLabel + ' で タスクしてたところだよ！ みてくれて ありがとう！'
               : 'そうそう、ちょうど ' + roomLabel + ' でタスクをこなしてたところだよ！ 証言ありがとう！',
             tag: 'alibi',
-            sweating: false
+            sweating: false,
+            l10n: { key: 'vouch_thanks' },
+            extraL10n: { key: 'alibi', roomId: roomId }
           };
           registerAlibiClaim(state, brain, target.id, roomId, actor.id, false);
         }
@@ -1559,7 +1757,8 @@
               ? 'うん！ ぼくも ' + dirSide + 'の ' + mRoomLabel + ' で ' + targetName + ' と すれちがったよ！ はなしが あってるね！'
               : 'うん！ ぼくも' + dirSide + 'の ' + mRoomLabel + ' で ' + targetName + ' を見たよ！ 移動方向と一致してるね！'),
           tag: fleeing ? 'suspect' : 'alibi',
-          sweating: false
+          sweating: false,
+          l10n: { key: fleeing ? 'corroborate_dir_flee' : 'corroborate_dir_go', targetId: target.id, roomId: dirMatchRoom, dir: dir }
         }
       });
     } else if (oppAlibiCpu) {
@@ -1581,7 +1780,8 @@
             ? 'ちょっと まって！ ' + targetName + ' は はんたいの ' + oppSide + '（' + oRoomLabel + '）に いたよ！ みまちがい じゃないかな？'
             : 'ちょっと待って！ ' + targetName + ' は反対の' + oppSide + '（' + oRoomLabel + '）にいたよ！ 見間違いじゃないかな？',
           tag: 'vouch',
-          sweating: false
+          sweating: false,
+          l10n: { key: 'counter_dir', targetId: target.id, roomId: oppAlibiRoom }
         }
       });
     } else {
@@ -1603,7 +1803,8 @@
                 ? 'なるほど、' + targetName + ' は ' + dirSide + ' に むかってたんだね！ メモしておくよ！'
                 : 'なるほど、' + targetName + ' は' + dirSide + 'へ向かっていたんだね！ 他の人の証言と照らし合わせよう！'),
             tag: fleeing ? 'suspect' : 'chat',
-            sweating: false
+            sweating: false,
+            l10n: { key: fleeing ? 'note_dir_flee' : 'note_dir_go', targetId: target.id, dir: dir }
           }
         });
       }
@@ -1668,7 +1869,8 @@
               ? 'まって！ ' + targetName + ' は ' + dRoom + ' で いっしょだったから、ぼくは シロより だと おもうよ！'
               : '待って！ ' + targetName + ' は ' + dRoom + ' でずっと一緒だったから、ぼくはシロ寄りだと思うよ！'),
           tag: 'vouch',
-          sweating: false
+          sweating: false,
+          l10n: { key: 'vouch_defend', targetId: target.id, roomId: defenderRoom }
         }
       });
     } else if (agreer) {
@@ -1682,7 +1884,8 @@
             ? 'うん！ ぼくも ' + targetName + ' は あやしいと おもってたんだ！ いっしょに いれようか！'
             : 'うん、ぼくも ' + targetName + ' の動きは怪しいと思ってた！ 今回投票してもいいかもね！',
           tag: 'suspect',
-          sweating: false
+          sweating: false,
+          l10n: { key: 'agree_suspect', targetId: target.id }
         }
       });
     } else if (!hasEvidence) {
@@ -1705,7 +1908,8 @@
                 ? 'うーん、まだ しょうこが ないから きめつけられないよ！ どこで みたか、なにが あやしいか おしえて！'
                 : 'うーん、まだ具体的な根拠がないから決めつけられないよ！ どこで見たか、何が怪しいか教えて！'),
             tag: 'chat',
-            sweating: false
+            sweating: false,
+            l10n: { key: 'ask_evidence', targetId: target.id }
           }
         });
       }
@@ -1767,7 +1971,8 @@
             ? 'いや、まって！ ぼくは ' + targetName + ' が あやしいと おもってるよ！ かばう ' + actorName + ' も ちょっと あやしいかも…'
             : 'いや待って！ ぼくは ' + targetName + ' の怪しい証拠を持ってるよ！ かばう ' + actorName + ' も少し怪しいかも…',
           tag: 'contradiction',
-          sweating: false
+          sweating: false,
+          l10n: { key: 'counter_vouch', targetId: target.id }
         }
       });
       return;
@@ -1776,7 +1981,8 @@
     if (target.isCpu && target.alive) {
       var sawActor = findCpuRecentSighting(state, target, actor.id, 30);
       if (target.role !== 'impostor' && kind === 'vouch' && !sawActor) {
-        var myR = rName(state, getCpuOwnRoom(state, target));
+        var myRId = getCpuOwnRoom(state, target);
+        var myR = rName(state, myRId);
         enqueuePendingReply(brain, {
           delayRemaining: 0.55,
           responderId: target.id,
@@ -1786,7 +1992,9 @@
               ? 'あれ？ かばってくれて うれしいけど、さっきは いっしょじゃ なかったよ？ ぼくは ' + myR + ' に いたんだ。'
               : 'えっ、かばってくれるのは嬉しいけど、さっきは別行動だったよ？ ぼくは ' + myR + ' にいたんだ。',
             tag: 'alibi',
-            sweating: false
+            sweating: false,
+            l10n: { key: 'claim_not_with', targetId: actor.id },
+            extraL10n: { key: 'alibi', roomId: myRId }
           }
         });
       } else {
@@ -1806,7 +2014,8 @@
                 ? 'しんじてくれて ありがとう！ ぼくは ほんとうに タスクしてただけなんだ！'
                 : '信じてくれてありがとう！ ぼくは本当にタスクをこなしてただけなんだ！'),
             tag: 'vouch',
-            sweating: false
+            sweating: false,
+            l10n: { key: 'vouch_thanks' }
           }
         });
       }
@@ -1844,7 +2053,8 @@
             ? 'うーん、でも ' + tName + ' が かなり あやしいから、こんかいは スキップせずに とうひょう しない？'
             : 'いや、今回は ' + tName + ' がかなり怪しいから、スキップせずに投票したほうがいいと思うよ！',
           tag: 'suspect',
-          sweating: false
+          sweating: false,
+          l10n: { key: 'disagree_skip', targetId: topSus.id }
         }
       });
     } else {
@@ -1868,7 +2078,8 @@
             ? 'そうだね！ まだ はっきりした しょうこが ないから、こんかいは スキップで ようすを みよう！'
             : 'そうだね、まだ決定的な証拠がないから今回はスキップで様子を見よう！',
           tag: 'skip',
-          sweating: false
+          sweating: false,
+          l10n: { key: 'agree_skip' }
         }
       });
     }
@@ -1919,7 +2130,8 @@
               ? 'ちょっと まって！ ' + targetName + ' は「' + clLabel + '」って いったのに、' + destLabel + ' へ むかうのを みられたんだよね！？ はなしが あわないよ！'
               : 'ちょっと待って！ ' + targetName + ' は「' + clLabel + '」と言ってたのに、' + actorName + ' は ' + destLabel + ' へ向かうのを見たんだよね！？ 話が矛盾してるよ！',
             tag: 'contradiction',
-            sweating: false
+            sweating: false,
+            l10n: { key: 'contradiction', targetId: target.id, roomId: existingClaim.roomId, witnessId: actor.id, roomId2: roomId }
           }
         });
       }
@@ -1976,7 +2188,8 @@
               ? 'うん！ ぼくも ' + destLabel + ' で ' + targetName + ' と あったよ！ ちゃんと そっちに いってたんだね！'
               : 'うん！ ぼくも ' + destLabel + ' で ' + targetName + ' を見たよ！ そっちへ向かってたのは本当だね！'),
           tag: fleeing ? 'suspect' : 'alibi',
-          sweating: false
+          sweating: false,
+          l10n: { key: fleeing ? 'corroborate_flee' : 'vouch_route', targetId: target.id, roomId: roomId }
         }
       });
     } else if (counterCpu) {
@@ -1998,7 +2211,8 @@
             ? 'ちょっと まって！ ' + targetName + ' は そのころ ' + cLabel + ' に いたよ！ みまちがい じゃないかな？'
             : 'ちょっと待って！ ' + targetName + ' はその頃 ' + cLabel + ' にいたよ！ 見間違いじゃないかな？',
           tag: 'vouch',
-          sweating: false
+          sweating: false,
+          l10n: { key: 'counter_witness', targetId: target.id, roomId: counterRoom }
         }
       });
     } else {
@@ -2020,7 +2234,8 @@
                 ? 'なるほど、' + targetName + ' は ' + destLabel + ' に むかってたんだね！ ほかの人の 証言と くらべてみよう！'
                 : 'なるほど、' + targetName + ' は ' + destLabel + ' へ向かっていたんだね！ 他の証言と照らし合わせてみよう！'),
             tag: fleeing ? 'suspect' : 'chat',
-            sweating: false
+            sweating: false,
+            l10n: { key: fleeing ? 'note_flee_to' : 'note_heading_to', targetId: target.id, roomId: roomId }
           }
         });
       }
@@ -2116,12 +2331,14 @@
     var easy = isEasy(state);
     var msgText = '';
     var tag = 'chat';
+    var l10n = null;
     var target = action.targetId ? getPlayerById(state, action.targetId) : null;
 
     if (action.kind === 'ask_where' && target) {
       var tn = pName(state, target.id);
       msgText = easy ? tn + '、さっき どこに いたの？' : tn + '、さっき どこにいたの？';
       tag = 'question';
+      l10n = { key: 'ask_where', targetId: target.id };
       brain.pressedCount[target.id] = (brain.pressedCount[target.id] || 0) + 1;
       enqueuePendingReply(brain, {
         delayRemaining: 0.5,
@@ -2133,6 +2350,7 @@
       var tn2 = pName(state, target.id);
       msgText = easy ? tn2 + '、だれと いっしょに いたの？' : tn2 + '、誰と一緒だったの？';
       tag = 'question';
+      l10n = { key: 'ask_with', targetId: target.id };
       brain.pressedCount[target.id] = (brain.pressedCount[target.id] || 0) + 1;
       enqueuePendingReply(brain, {
         delayRemaining: 0.5,
@@ -2144,6 +2362,7 @@
       var tn3 = pName(state, target.id);
       msgText = easy ? tn3 + '、さっき だれかを みた？' : tn3 + '、さっき誰かを見かけた？';
       tag = 'question';
+      l10n = { key: 'ask_saw', targetId: target.id };
       enqueuePendingReply(brain, {
         delayRemaining: 0.5,
         responderId: target.id,
@@ -2157,6 +2376,13 @@
         : rName(state, action.roomId);
       msgText = easy ? (stn + ' を ' + srn + ' で みたよ！') : (stn + ' を ' + srn + ' で見たよ！');
       tag = 'alibi';
+      l10n = {
+        key: 'saw_at',
+        targetId: target.id,
+        roomId: action.roomId,
+        bodyInCorridor: !!(action.isBodySpot && brain.bodyInCorridor),
+        isBodySpot: !!action.isBodySpot
+      };
       scheduleSightingReactions(state, brain, actor, target, action.roomId, 'saw_at');
     } else if (action.kind === 'claim_saw_flee' && target && action.roomId) {
       var ftn = pName(state, target.id);
@@ -2167,6 +2393,13 @@
         ? (ftn + ' が ' + frn + ' から はしりさっていくのを みたよ！')
         : (ftn + ' が ' + frn + ' から走り去っていくのを見たよ！');
       tag = 'suspect';
+      l10n = {
+        key: 'saw_flee',
+        targetId: target.id,
+        roomId: action.roomId,
+        bodyInCorridor: !!(action.isBodySpot && brain.bodyInCorridor),
+        isBodySpot: !!action.isBodySpot
+      };
       if (actor.role === 'impostor') {
         registerAlibiClaim(state, brain, actorId, MapMod.getNearestRoomId(actor.x, actor.y), null, true, 'frame_innocent', msgText, getActualLatestTruthText(state, actorId));
       }
@@ -2183,6 +2416,7 @@
           ? (fttn + ' が ' + ftrn + ' に むかって はしりさっていくのを みたよ！')
           : (fttn + ' が ' + ftrn + ' に向かって走り去っていくのを見たよ！'));
       tag = 'suspect';
+      l10n = { key: 'saw_flee_to', targetId: target.id, roomId: action.roomId };
       if (actor.role === 'impostor') {
         registerAlibiClaim(state, brain, actorId, MapMod.getNearestRoomId(actor.x, actor.y), null, true, 'frame_innocent', msgText, getActualLatestTruthText(state, actorId));
       }
@@ -2199,6 +2433,7 @@
           ? (httn + ' が ' + htrn + ' に むかっていくのを みたよ！')
           : (httn + ' が ' + htrn + ' へ向かって行くのを見たよ！'));
       tag = 'alibi';
+      l10n = { key: 'saw_heading_to', targetId: target.id, roomId: action.roomId };
       scheduleHeadingToReactions(state, brain, actor, target, action.roomId, false);
     } else if (action.kind === 'claim_saw_visual' && target && action.roomId) {
       var vtn = pName(state, target.id);
@@ -2207,6 +2442,7 @@
         ? (vtn + ' が ' + vrn + ' で ピカピカ タスクしてたよ！ シロ確定！〇')
         : (vtn + ' が ' + vrn + ' で白確定タスクをしてたのを見たよ！〇');
       tag = 'vouch';
+      l10n = { key: 'saw_visual', targetId: target.id, roomId: action.roomId };
       scheduleSightingReactions(state, brain, actor, target, action.roomId, 'saw_visual');
     } else if (action.kind === 'claim_saw_direction' && target && action.direction && DIRECTION_META[action.direction]) {
       var dtn = pName(state, target.id);
@@ -2222,6 +2458,7 @@
             ? (dtn + ' が ' + dLabel + ' へ はしりさっていくのを みたよ！')
             : (dtn + ' が ' + dLabel + ' へ走り去っていくのを見たよ！'));
         tag = 'suspect';
+        l10n = { key: 'saw_dir_flee', targetId: target.id, dir: action.direction };
       } else {
         msgText = fromBody
           ? (easy
@@ -2231,6 +2468,7 @@
             ? (dtn + ' が ' + dLabel + ' へ むかっていくのを みたよ！')
             : (dtn + ' が ' + dLabel + ' へ向かって行くのを見たよ！'));
         tag = 'alibi';
+        l10n = { key: 'saw_dir_go', targetId: target.id, dir: action.direction };
       }
       scheduleDirectionReactions(state, brain, actor, target, action.direction, !!action.fleeing);
     } else if (action.kind === 'claim_route' && action.fromRoomId && action.toRoomId) {
@@ -2240,6 +2478,7 @@
         ? ('ぼくは ' + rFrom + ' を とおって ' + rTo + ' に いったよ！')
         : ('ぼくは ' + rFrom + ' を通って ' + rTo + ' に行ったよ！');
       tag = 'alibi';
+      l10n = { key: 'alibi_route', roomId: action.fromRoomId, roomId2: action.toRoomId };
       var actualRouteRooms = getActualRecentRooms(state, actorId, 35);
       var isRouteLie = actualRouteRooms.indexOf(action.toRoomId) === -1 && actualRouteRooms.indexOf(action.fromRoomId) === -1;
       registerAlibiClaim(
@@ -2293,7 +2532,8 @@
                 ? 'うん！ ぼくも ' + rName(state, matchedRouteRoom) + ' で ' + pName(state, actorId) + ' と すれちがったよ！ ルートが いっちしてるね！'
                 : 'うん！ ぼくもちょうど ' + rName(state, matchedRouteRoom) + ' で ' + pName(state, actorId) + ' とすれ違ったよ！ 移動ルートが一致してるね！',
               tag: 'vouch',
-              sweating: false
+              sweating: false,
+              l10n: { key: 'vouch_route', targetId: actorId, roomId: matchedRouteRoom }
             }
           });
         }
@@ -2302,6 +2542,7 @@
       var rn = rName(state, action.roomId);
       msgText = easy ? 'ぼくは ' + rn + ' に いたよ！' : 'ぼくは ' + rn + ' にいたよ！';
       tag = 'alibi';
+      l10n = { key: 'alibi', roomId: action.roomId };
       var actualRooms = getActualRecentRooms(state, actorId, 30);
       var isHumanLie = actualRooms.indexOf(action.roomId) === -1;
       registerAlibiClaim(
@@ -2348,7 +2589,8 @@
                   ? 'うん！ ぼくも ' + rn + ' で ' + pName(state, actorId) + ' を みたよ！ アリバイ ばっちりだね！'
                   : 'うん！ ぼくも ' + rn + ' で ' + pName(state, actorId) + ' を見たよ！ 話が一致してるね！',
                 tag: 'vouch',
-                sweating: false
+                sweating: false,
+                l10n: { key: 'vouch_same_room', targetId: actorId, roomId: action.roomId }
               }
             });
             break;
@@ -2361,8 +2603,10 @@
       tag = 'vouch';
       var curRoom = MapMod.getNearestRoomId(actor.x, actor.y);
       var actualRoomsV = getActualRecentRooms(state, actorId, 30);
+      var vouchRoomId = actualRoomsV[0] || curRoom;
+      l10n = { key: 'vouch_partner', targetId: target.id, roomId: vouchRoomId };
       var isLieVouch = actor.role === 'impostor' && target.role === 'impostor';
-      registerAlibiClaim(state, brain, actorId, actualRoomsV[0] || curRoom, target.id, isLieVouch, 'cover_partner', msgText, getActualLatestTruthText(state, actorId));
+      registerAlibiClaim(state, brain, actorId, vouchRoomId, target.id, isLieVouch, 'cover_partner', msgText, getActualLatestTruthText(state, actorId));
       for (var j = 0; j < state.players.length; j++) {
         if (state.players[j].isCpu && state.players[j].alive && state.players[j].role === 'crewmate') {
           brain.suspicion[state.players[j].id][target.id] -= 1.2;
@@ -2373,11 +2617,13 @@
       var nwn = pName(state, target.id);
       msgText = easy ? ('ちがうよ！ ' + nwn + ' とは いっしょじゃ なかったよ！') : ('違うよ！ ' + nwn + ' とは一緒じゃなかったよ！');
       tag = 'contradiction';
+      l10n = { key: 'claim_not_with', targetId: target.id };
       scheduleDefendReactions(state, brain, actor, target, 'not_with');
     } else if (action.kind === 'claim_defend' && target) {
       var dfn = pName(state, target.id);
       msgText = easy ? (dfn + ' は シロだと おもうよ！ まだ とうひょう しないで！') : (dfn + ' はシロだと思うよ！ まだ投票しないほうがいい！');
       tag = 'vouch';
+      l10n = { key: 'claim_defend', targetId: target.id };
       for (var dj = 0; dj < state.players.length; dj++) {
         if (state.players[dj].isCpu && state.players[dj].alive && state.players[dj].role === 'crewmate' && state.players[dj].id !== target.id) {
           brain.suspicion[state.players[dj].id][target.id] -= 1.0;
@@ -2385,15 +2631,18 @@
       }
       scheduleDefendReactions(state, brain, actor, target, 'defend');
     } else if (action.kind === 'claim_innocent') {
-      var myActRoom = rName(state, getCpuOwnRoom(state, actor));
+      var myActRoomId = getCpuOwnRoom(state, actor);
+      var myActRoom = rName(state, myActRoomId);
       msgText = easy
         ? ('ぼくは ぜったい クルーだよ！ ' + myActRoom + ' で ちゃんと タスクしてたもん！')
         : ('ぼくは本当にクルーだよ！ ' + myActRoom + ' で真面目にタスクを進めてたんだ！');
       tag = 'defense';
+      l10n = { key: 'claim_innocent', roomId: myActRoomId };
     } else if (action.kind === 'claim_suspect' && target) {
       var sn = pName(state, target.id);
       msgText = easy ? sn + ' が あやしいと おもう！✕' : sn + ' が怪しいと思う！✕';
       tag = 'suspect';
+      l10n = { key: 'claim_suspect', targetId: target.id };
       var hasEvSus = hasLogicalEvidenceAgainst(state, brain, target.id);
       applyActorSuspicionToTarget(state, brain, actorId, target.id, hasEvSus ? 0.85 : 0.30);
       scheduleAccusationReactions(state, brain, actor, target, 'suspect', hasEvSus);
@@ -2401,6 +2650,7 @@
       var ln = pName(state, target.id);
       msgText = easy ? (ln + ' の はなしは おかしいよ！ ウソついてない！？') : (ln + ' の話は矛盾してるよ！ ウソついてない！？');
       tag = 'contradiction';
+      l10n = { key: 'claim_lying', targetId: target.id };
       var hasEvLie = hasLogicalEvidenceAgainst(state, brain, target.id);
       applyActorSuspicionToTarget(state, brain, actorId, target.id, hasEvLie ? 1.55 : 0.35);
       if (hasEvLie) brain.publicAccused[target.id] = true;
@@ -2409,6 +2659,7 @@
       var wn = pName(state, target.id);
       msgText = easy ? wn + ' が ベント／キルしたのを みた！！' : wn + ' がベントに入るかキルするのを見た！！';
       tag = 'witness';
+      l10n = { key: 'claim_saw_vent', targetId: target.id };
       if (actor.role === 'impostor') {
         registerAlibiClaim(state, brain, actorId, MapMod.getNearestRoomId(actor.x, actor.y), null, true, 'frame_innocent', msgText, getActualLatestTruthText(state, actorId));
       }
@@ -2418,6 +2669,7 @@
     } else if (action.kind === 'skip_suggest') {
       msgText = easy ? 'まだ わからないから スキップしよう！' : 'まだ確証がないから今回はスキップしよう！';
       tag = 'skip';
+      l10n = { key: 'skip_suggest' };
       scheduleSkipReaction(state, brain, actor);
     } else if (action.kind === 'custom_text' && action.text) {
       msgText = String(action.text).slice(0, 80);
@@ -2425,12 +2677,13 @@
     }
 
     if (!msgText) return null;
-    return {
+    return localizeMessage(state, brain, actorId, {
       senderId: actorId,
       text: msgText,
       tag: tag,
-      sweating: false
-    };
+      sweating: false,
+      l10n: l10n
+    });
   }
 
   function decideCpuVote(state, brain, cpuId) {

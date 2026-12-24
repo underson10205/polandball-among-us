@@ -1,0 +1,241 @@
+const assert = require('assert');
+const Lang = require('../js/languages.js');
+const Data = require('../js/data.js');
+
+const EXPECTED_TABLES = {
+  poland: [
+    ['ポーランド語', 96.03],
+    ['英語', 1.94],
+    ['シレジア語', 1.23],
+    ['ドイツ語', 0.57],
+    ['カシューブ語', 0.23]
+  ],
+  japan: [
+    ['日本語', 98.33],
+    ['中国語', 0.77],
+    ['ベトナム語', 0.57],
+    ['韓国語', 0.33]
+  ],
+  usa: [
+    ['英語', 77],
+    ['スペイン語', 14],
+    ['中国語やタガログ語など', 9]
+  ],
+  france: [
+    ['フランス語', 89],
+    ['英語', 6.25],
+    ['スペイン語', 2],
+    ['ドイツ語', 0.75],
+    ['アラビア語', 0.75],
+    ['イタリア語', 0.75],
+    ['ポルトガル語', 0.5]
+  ],
+  uk: [
+    ['英語', 96.8],
+    ['ポーランド語', 1.1],
+    ['ルーマニア語', 0.8],
+    ['パンジャーブ語', 0.5],
+    ['ウルドゥー語', 0.5],
+    ['アラビア語', 0.3]
+  ],
+  germany: [
+    ['ドイツ語', 88.5],
+    ['トルコ語', 4.5],
+    ['ロシア語', 4],
+    ['アラビア語', 3]
+  ],
+  italy: [
+    ['イタリア語', 94.375],
+    ['英語', 3.5],
+    ['フランス語', 0.875],
+    ['スペイン語', 0.5],
+    ['ドイツ語', 0.375],
+    ['サルデーニャ語', 0.25],
+    ['チェコ語', 0.125]
+  ],
+  sweden: [
+    ['スウェーデン語', 90],
+    ['英語', 7.4],
+    ['ドイツ語', 1],
+    ['スペイン語', 0.4],
+    ['フランス語', 0.4],
+    ['デンマーク語', 0.4],
+    ['フィンランド語', 0.2],
+    ['イタリア語', 0.1],
+    ['アラビア語', 0.1]
+  ],
+  spain: [
+    ['スペイン語', 92],
+    ['英語', 3.25],
+    ['カタルーニャ語', 2],
+    ['フランス語', 0.875],
+    ['ガリシア語', 0.75],
+    ['イタリア語', 0.25],
+    ['バスク語', 0.25],
+    ['ドイツ語', 0.25],
+    ['ポルトガル語', 0.125],
+    ['アラビア語', 0.125],
+    ['ルーマニア語', 0.125]
+  ],
+  brazil_ball: [
+    ['ポルトガル語', 97.57],
+    ['ドイツ語系（フンスリュック語・東ポメラニア語等）', 1.4],
+    ['イタリア語系（タリアン語等）', 0.4],
+    ['ブラジル先住民言語（全295言語合計）', 0.23],
+    ['スペイン語', 0.2],
+    ['日本語', 0.2]
+  ],
+  swiss_ball: [
+    ['ドイツ語', 54.7],
+    ['フランス語', 22.6],
+    ['イタリア語', 7.8],
+    ['英語', 6.5],
+    ['アルバニア語', 3.4],
+    ['スペイン語', 2.5],
+    ['セルビア語・クロアチア語', 2.1],
+    ['ロマンシュ語', 0.4]
+  ],
+  korea_ball: [
+    ['韓国語', 96.95],
+    ['中国語', 1.75],
+    ['ベトナム語', 0.64],
+    ['英語', 0.35],
+    ['タイ語', 0.31]
+  ],
+  greece_ball: [
+    ['ギリシャ語', 74],
+    ['英語', 17.5],
+    ['ドイツ語', 2],
+    ['フランス語', 2],
+    ['トルコ語', 1],
+    ['アルバニア語', 1],
+    ['イタリア語', 1],
+    ['ロシア語', 0.5],
+    ['スペイン語', 0.5],
+    ['ルーマニア語', 0.5]
+  ],
+  turkey_ball: [
+    ['トルコ語', 85.11],
+    ['クルド語', 11.97],
+    ['アラビア語', 1.38],
+    ['ザザ語', 1.01],
+    ['バルカン諸語', 0.23],
+    ['ラズ語', 0.12],
+    ['チェルケス語', 0.11],
+    ['アルメニア語', 0.07]
+  ],
+  argentina_ball: [
+    ['スペイン語', 96.61],
+    ['イタリア語', 1.7],
+    ['アルゼンチン先住民言語（合計）', 0.83],
+    ['ドイツ語系', 0.43],
+    ['イディッシュ語', 0.43]
+  ],
+  portugal: [
+    ['ポルトガル語', 95.75],
+    ['英語', 2.9],
+    ['フランス語', 0.7],
+    ['スペイン語', 0.5],
+    ['イタリア語', 0.1],
+    ['ドイツ語', 0.05]
+  ]
+};
+
+function testExactTablesAndSums() {
+  const dataIds = Data.COUNTRIES.map((c) => c.id).sort();
+  const tableIds = Object.keys(Lang.COUNTRY_LANGUAGE_TABLES).sort();
+  assert.deepStrictEqual(tableIds, dataIds, 'COUNTRY_LANGUAGE_TABLES keys must match Data.COUNTRIES');
+  assert.deepStrictEqual(Object.keys(EXPECTED_TABLES).sort(), dataIds, 'Expected tables cover all 16 countries');
+
+  const seenCodes = new Set();
+  for (const cid of Object.keys(EXPECTED_TABLES)) {
+    const tbl = Lang.getCountryTable(cid);
+    const exp = EXPECTED_TABLES[cid];
+    assert.strictEqual(tbl.length, exp.length, `${cid} entry count mismatch`);
+    let sum = 0;
+    for (let i = 0; i < exp.length; i++) {
+      assert.strictEqual(tbl[i].label, exp[i][0], `${cid}[${i}] label mismatch`);
+      assert.strictEqual(tbl[i].pct, exp[i][1], `${cid}[${i}] pct mismatch`);
+      assert(Lang.LANG_PACKS[tbl[i].code], `${cid}[${i}] missing LANG_PACK for ${tbl[i].code}`);
+      seenCodes.add(tbl[i].code);
+      sum += tbl[i].pct;
+    }
+    assert(Math.abs(sum - 100) < 1e-6, `${cid} percentages must sum to 100, got ${sum}`);
+  }
+  console.log(`✓ Exact 16-country tables verified (${seenCodes.size} distinct codes used, all sum to 100%)`);
+}
+
+function testAllPacksAndTemplates() {
+  const codes = Object.keys(Lang.LANG_PACKS);
+  const keys = Object.keys(Lang.LANG_PACKS.en.tpl);
+  assert(codes.length >= 49, `Expected >= 49 packs, got ${codes.length}`);
+  assert(keys.length >= 58, `Expected >= 58 template keys, got ${keys.length}`);
+
+  const dummyState = {
+    players: [
+      { id: 'p0', countryId: 'poland' },
+      { id: 'p1', countryId: 'japan' }
+    ],
+    playersById: {
+      p0: { id: 'p0', countryId: 'poland' },
+      p1: { id: 'p1', countryId: 'japan' }
+    }
+  };
+
+  for (const code of codes) {
+    const pk = Lang.getLanguagePack(code);
+    assert(pk && pk.speechLang && pk.fallbackSpeechLang, `${code} must have speechLang and fallbackSpeechLang`);
+    for (const key of keys) {
+      const txt = Lang.formatUtterance(code, {
+        key,
+        targetId: 'p0',
+        witnessId: 'p1',
+        roomId: 'cafeteria',
+        roomId2: 'weapons',
+        dir: 'right',
+        bodyInCorridor: key === 'caller_body',
+        sweating: false
+      }, dummyState);
+      assert(txt && txt.length > 0, `${code}.${key} produced empty text`);
+      assert(!/\{[a-z0-9_]+\}/i.test(txt), `${code}.${key} left stray placeholder: ${txt}`);
+    }
+    const sw = Lang.formatUtterance(code, { key: 'alibi', roomId: 'admin', sweating: true }, dummyState);
+    assert(sw.indexOf('💦 ') === 0, `${code} sweating utterance should start with sweat emoji`);
+  }
+  console.log(`✓ All ${codes.length} language packs x ${keys.length} templates verified (0 stray placeholders)`);
+}
+
+function testBoundaryDrawsAndMonteCarlo() {
+  for (const cid of Object.keys(EXPECTED_TABLES)) {
+    const tbl = Lang.getCountryTable(cid);
+    const first = Lang.pickCountryLanguage(cid, () => 0);
+    const last = Lang.pickCountryLanguage(cid, () => 0.99999);
+    assert.strictEqual(first.code, tbl[0].code, `${cid} rng=0 should pick first entry`);
+    assert.strictEqual(last.code, tbl[tbl.length - 1].code, `${cid} rng=0.99999 should pick last entry`);
+  }
+
+  // Deterministic LCG for reproducible Monte Carlo check across 10,000 samples
+  let seed = 123456789;
+  const rng = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+  const N = 10000;
+  for (const cid of ['poland', 'usa', 'swiss_ball', 'turkey_ball']) {
+    const counts = {};
+    for (let i = 0; i < N; i++) {
+      const picked = Lang.pickCountryLanguage(cid, rng);
+      counts[picked.code] = (counts[picked.code] || 0) + 1;
+    }
+    for (const entry of Lang.getCountryTable(cid)) {
+      const obsPct = ((counts[entry.code] || 0) / N) * 100;
+      assert(Math.abs(obsPct - entry.pct) < 2.0, `${cid}.${entry.code} expected ~${entry.pct}%, got ${obsPct.toFixed(2)}%`);
+    }
+  }
+  console.log('✓ Boundary draws (0, 0.99999) and Monte Carlo (10,000 samples) verified');
+}
+
+testExactTablesAndSums();
+testAllPacksAndTemplates();
+testBoundaryDrawsAndMonteCarlo();
+console.log('ALL LANGUAGE TESTS PASSED!');

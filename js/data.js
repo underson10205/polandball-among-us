@@ -200,6 +200,7 @@
     meetingVoteSec: 20,
     tasksPerCrew: 7,
     easyJapanese: false,
+    languageMode: 'ja', // 'ja' | 'country'
     humanRoleMode: 'random', // 'random' | 'crew_only'
     confirmEjects: false,
     moveSpeed: 215

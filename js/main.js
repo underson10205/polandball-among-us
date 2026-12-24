@@ -43,7 +43,8 @@ window.PBAmongApp = (function () {
     lastRenderedMeetingNo: 0,
     renderedMsgIds: {},
     spokenMsgIds: {},
-    showAlibiMap: false
+    showAlibiMap: false,
+    showJaTranslation: true
   };
 
   var lastFrameMs = 0;
@@ -64,6 +65,7 @@ window.PBAmongApp = (function () {
       tasksPerCrew: Number(document.getElementById('set-tasks').value),
       meetingDiscussSec: Number(document.getElementById('set-discuss').value),
       meetingVoteSec: Number(document.getElementById('set-vote').value),
+      languageMode: document.getElementById('set-language-mode') ? document.getElementById('set-language-mode').value : 'ja',
       easyJapanese: document.getElementById('set-easy-jp').checked,
       confirmEjects: document.getElementById('set-confirm-eject').checked
     });
@@ -78,12 +80,14 @@ window.PBAmongApp = (function () {
     document.getElementById('set-tasks').value = String(settings.tasksPerCrew);
     document.getElementById('set-discuss').value = String(settings.meetingDiscussSec);
     document.getElementById('set-vote').value = String(settings.meetingVoteSec);
+    var langEl = document.getElementById('set-language-mode');
+    if (langEl) langEl.value = settings.languageMode || 'ja';
     document.getElementById('set-easy-jp').checked = !!settings.easyJapanese;
     document.getElementById('set-confirm-eject').checked = !!settings.confirmEjects;
   }
 
   function setSettingsDisabled(disabled) {
-    var ids = ['set-difficulty', 'set-impostors', 'set-human-role', 'set-grace', 'set-tasks', 'set-discuss', 'set-vote', 'set-easy-jp', 'set-confirm-eject', 'btn-start-match'];
+    var ids = ['set-difficulty', 'set-impostors', 'set-human-role', 'set-grace', 'set-tasks', 'set-discuss', 'set-vote', 'set-language-mode', 'set-easy-jp', 'set-confirm-eject', 'btn-start-match'];
     for (var i = 0; i < ids.length; i++) {
       var el = document.getElementById(ids[i]);
       if (el) el.disabled = !!disabled;
@@ -1051,7 +1055,7 @@ window.PBAmongApp = (function () {
     };
 
     // Host settings change sync
-    var setIds = ['set-difficulty', 'set-impostors', 'set-human-role', 'set-grace', 'set-tasks', 'set-discuss', 'set-vote', 'set-easy-jp', 'set-confirm-eject'];
+    var setIds = ['set-difficulty', 'set-impostors', 'set-human-role', 'set-grace', 'set-tasks', 'set-discuss', 'set-vote', 'set-language-mode', 'set-easy-jp', 'set-confirm-eject'];
     setIds.forEach(function (id) {
       document.getElementById(id).onchange = function () {
         if (!hostState) return;
@@ -1169,6 +1173,19 @@ window.PBAmongApp = (function () {
       document.getElementById('tab-meet-vote').className = 'btn sm secondary';
       document.getElementById('tab-meet-map').className = 'btn sm primary';
     };
+
+    var translateBtn = document.getElementById('btn-meet-translate');
+    if (translateBtn) {
+      translateBtn.onclick = function () {
+        localUiState.showJaTranslation = !localUiState.showJaTranslation;
+        translateBtn.textContent = localUiState.showJaTranslation ? '🌐 日本語訳ON' : '🌐 日本語訳OFF';
+        var chatLogEl = document.getElementById('meeting-chat-log');
+        if (chatLogEl) chatLogEl.classList.toggle('hide-ja-sub', !localUiState.showJaTranslation);
+        if (viewSnapshot && viewSnapshot.phase === 'meeting') {
+          UI.renderMeetingScreen(viewSnapshot, myPlayerId, localUiState, getMeetingHandlers());
+        }
+      };
+    }
 
     var voiceBtn = document.getElementById('btn-meet-voice');
     if (voiceBtn) {

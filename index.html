@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <!-- ==================== SCREEN 1: LOBBY ==================== -->
@@ -151,6 +151,14 @@
                 </select>
               </label>
 
+              <label class="setting-item">
+                <span>🌐 言語設定（キャラの言葉）</span>
+                <select id="set-language-mode">
+                  <option value="ja" selected>日本語（ぜんいん日本語）</option>
+                  <option value="country">国ごとの言語（各国の割合で多言語！）</option>
+                </select>
+              </label>
+
               <label class="setting-check">
                 <input id="set-easy-jp" type="checkbox" />
                 <span>🔤 ひらがな多め表示にする（小さなお子様向け）</span>
@@ -256,6 +264,7 @@
           <button id="tab-meet-map" class="btn sm secondary">📋 証言まとめ</button>
         </div>
         <div class="meeting-head-right">
+          <button id="btn-meet-translate" class="btn sm secondary hidden" type="button" title="日本語訳の表示切替">🌐 日本語訳ON</button>
           <button id="btn-meet-voice" class="btn sm secondary" title="機械音声の読み上げ切替">🔊 音声ON</button>
           <div class="meeting-timer-box">⏱️ <span id="meeting-timer">120</span>s</div>
         </div>
@@ -281,6 +290,7 @@
                 <strong id="spotlight-name">会議をひらいた人</strong>
               </div>
               <div id="spotlight-text" class="spotlight-text">発言をまっています…</div>
+              <div id="spotlight-ja-sub" class="spotlight-ja-sub hidden"></div>
             </div>
             <div class="spotlight-actions">
               <button id="btn-meet-next" class="btn sm accent" type="button">⏭️ つぎの人へ</button>
@@ -372,17 +382,18 @@
   <script src="lib/peerjs.min.js"></script>
   <script src="lib/qrcode.min.js"></script>
   <script src="js/polandballRenderer.js"></script>
-  <script src="js/data.js"></script>
+  <script src="js/data.js?v=5"></script>
+  <script src="js/languages.js?v=5"></script>
   <script src="js/map.js"></script>
-  <script src="js/memoryAndDeduction.js"></script>
+  <script src="js/memoryAndDeduction.js?v=5"></script>
   <script src="js/cpuController.js"></script>
-  <script src="js/gameEngine.js"></script>
+  <script src="js/gameEngine.js?v=5"></script>
   <script src="js/network.js"></script>
   <script src="js/audio.js"></script>
-  <script src="js/speech.js"></script>
+  <script src="js/speech.js?v=5"></script>
   <script src="js/tasks.js"></script>
-  <script src="js/renderer.js?v=4"></script>
-  <script src="js/ui.js?v=4"></script>
-  <script src="js/main.js?v=4"></script>
+  <script src="js/renderer.js?v=5"></script>
+  <script src="js/ui.js?v=5"></script>
+  <script src="js/main.js?v=5"></script>
 </body>
 </html>

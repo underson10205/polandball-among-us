@@ -24,6 +24,7 @@ window.PBAmongSpeech = (function () {
   var enabled = true;
   var unlocked = false;
   var jaVoices = [];
+  var allVoices = [];
   var allVoiceCount = 0;
   var speechQueue = [];
   var queuedIds = {};
@@ -58,6 +59,7 @@ window.PBAmongSpeech = (function () {
     if (!hasSynth()) return;
     try {
       var all = window.speechSynthesis.getVoices() || [];
+      allVoices = all;
       allVoiceCount = all.length;
       var list = [];
       for (var i = 0; i < all.length; i++) {
@@ -83,11 +85,51 @@ window.PBAmongSpeech = (function () {
     return VOICE_PROFILES[countryId] || { pitch: 1.0, rate: 1.52, voiceSlot: 0 };
   }
 
-  function cleanText(text) {
+  function findMatchingVoices(tag) {
+    if (!tag) return [];
+    var norm = String(tag).toLowerCase().replace(/_/g, '-');
+    var exact = [];
+    for (var i = 0; i < allVoices.length; i++) {
+      var vl = String(allVoices[i].lang || '').toLowerCase().replace(/_/g, '-');
+      if (vl === norm) exact.push(allVoices[i]);
+    }
+    if (exact.length > 0) return exact;
+    var prefix = norm.split('-')[0];
+    if (!prefix) return [];
+    var byPrefix = [];
+    for (var j = 0; j < allVoices.length; j++) {
+      var vp = String(allVoices[j].lang || '').toLowerCase().replace(/_/g, '-');
+      if (vp === prefix || vp.indexOf(prefix + '-') === 0) byPrefix.push(allVoices[j]);
+    }
+    return byPrefix;
+  }
+
+  function pickVoiceForLang(speechLang, fallbackSpeechLang, voiceSlot) {
+    var slot = voiceSlot || 0;
+    var primary = String(speechLang || 'ja-JP').toLowerCase().replace(/_/g, '-');
+    var matches = findMatchingVoices(primary);
+    if (matches.length === 0 && fallbackSpeechLang) {
+      matches = findMatchingVoices(fallbackSpeechLang);
+    }
+    if (matches.length === 0 && primary.indexOf('ja') !== 0) {
+      matches = findMatchingVoices('en');
+    }
+    if (matches.length === 0) {
+      matches = jaVoices;
+    }
+    if (matches.length === 0) return null;
+    return matches[slot % matches.length];
+  }
+
+  function cleanText(text, isForeign) {
     var s = String(text || '');
-    s = s.replace(/[（(][ぁ-んー・、]+[）)]/g, '');
-    s = s.replace(/→/g, ' から ');
-    s = s.replace(/[⚡💦📢〇✕△？❓👥📍🚨🕳️⏭️💫👻✨⭐🎤🗣️💬]/g, '');
+    if (!isForeign) {
+      s = s.replace(/[（(][ぁ-んー・、]+[）)]/g, '');
+      s = s.replace(/→/g, ' から ');
+    } else {
+      s = s.replace(/→/g, ' ');
+    }
+    s = s.replace(/[⚡💦📢〇✕△？❓👥📍🚨🕳️⏭️💫👻✨⭐🎤🗣️💬🌐]/g, '');
     s = s.replace(/\s+/g, ' ').trim();
     return s;
   }
@@ -131,11 +173,13 @@ window.PBAmongSpeech = (function () {
 
     try {
       var utt = new window.SpeechSynthesisUtterance(item.fullText);
-      utt.lang = 'ja-JP';
+      var targetLang = item.speechLang || 'ja-JP';
+      var chosenVoice = pickVoiceForLang(targetLang, item.fallbackSpeechLang, item.prof.voiceSlot);
+      utt.lang = chosenVoice && chosenVoice.lang ? chosenVoice.lang : targetLang;
       utt.pitch = item.prof.pitch;
-      utt.rate = item.prof.rate;
-      if (jaVoices.length > 0) {
-        utt.voice = jaVoices[item.prof.voiceSlot % jaVoices.length];
+      utt.rate = item.rate;
+      if (chosenVoice) {
+        utt.voice = chosenVoice;
       }
       activeUtterance = utt;
 
@@ -182,7 +226,7 @@ window.PBAmongSpeech = (function () {
         }
       }, startWaitMs);
 
-      var maxMs = Math.round(Math.max(6000, Math.min(18000, (item.fullText.length * 240) / Math.max(0.8, item.prof.rate) + 4000)));
+      var maxMs = Math.round(Math.max(6000, Math.min(18000, (item.fullText.length * 240) / Math.max(0.8, item.rate) + 4000)));
       safetyTimer = setTimeout(function () {
         safetyTimer = null;
         if (settled) return;
@@ -206,7 +250,11 @@ window.PBAmongSpeech = (function () {
     if (!enabled || !hasSynth() || !msg || !msg.text) return;
     refreshVoices();
 
-    var body = cleanText(msg.text);
+    var speechLang = msg.speechLang || 'ja-JP';
+    var fallbackSpeechLang = msg.fallbackSpeechLang || 'ja-JP';
+    var isForeign = String(speechLang).toLowerCase().indexOf('ja') !== 0;
+
+    var body = cleanText(msg.text, isForeign);
     if (!body) return;
 
     if (opts && opts.interrupt) {
@@ -219,13 +267,17 @@ window.PBAmongSpeech = (function () {
     }
 
     var isSystem = msg.senderId === 'system';
-    var fullText = isSystem ? body : ((speakerName ? (speakerName + '。') : '') + body);
+    var fullText = (isSystem || isForeign) ? body : ((speakerName ? (speakerName + '。') : '') + body);
     var prof = isSystem ? { pitch: 1.0, rate: 1.50, voiceSlot: 0 } : getProfile(countryId);
+    var rate = isForeign ? Math.min(1.22, Math.max(0.95, Math.round(prof.rate * 0.78 * 100) / 100)) : prof.rate;
 
     speechQueue.push({
       id: msg.id || null,
       fullText: fullText,
-      prof: prof
+      prof: prof,
+      rate: rate,
+      speechLang: isSystem ? 'ja-JP' : speechLang,
+      fallbackSpeechLang: isSystem ? 'ja-JP' : fallbackSpeechLang
     });
 
     if (!isCurrentlySpeaking && !nextGapTimer) {
@@ -258,6 +310,7 @@ window.PBAmongSpeech = (function () {
   return {
     VOICE_PROFILES: VOICE_PROFILES,
     getProfile: getProfile,
+    pickVoiceForLang: pickVoiceForLang,
     cleanText: cleanText,
     unlock: unlock,
     stop: stop,

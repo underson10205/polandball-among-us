@@ -355,6 +355,112 @@ function testTapQuickChatLogicalReactionsAndAntiSpam() {
   console.log('✓ Anti-spam, evidence-gated voting, route/direction/sighting logical CPU reactions verified');
 }
 
+function testCountryLanguageModeAndFallback() {
+  const Data = require('../js/data.js');
+  const Lang = require('../js/languages.js');
+  const st = Engine.createLobbyState('プレイヤー1', 'poland');
+  Engine.startMatch(st, { ...Data.DEFAULT_SETTINGS, languageMode: 'country', gracePeriodSec: 0, easyJapanese: false });
+
+  // Assign deterministic countries & specific spoken languages
+  const overrides = [
+    ['poland', 'pl', 96.03],
+    ['usa', 'es', 14],
+    ['turkey_ball', 'ku', 11.97],
+    ['swiss_ball', 'rm', 0.4],
+    ['japan', 'ja', 98.33]
+  ];
+  for (let i = 0; i < overrides.length; i++) {
+    const [cid, code, pct] = overrides[i];
+    const p = st.players[i];
+    p.countryId = cid;
+    p.role = (i === 1) ? 'impostor' : 'crewmate';
+    p.alive = true;
+    p.isCpu = (i !== 0);
+    const entry = Lang.getCountryTable(cid).find((e) => e.code === code);
+    const pk = Lang.getLanguagePack(code);
+    p.spokenLang = {
+      code: entry.code,
+      label: entry.label,
+      shortLabel: entry.shortLabel,
+      pct: entry.pct,
+      speechLang: pk.speechLang,
+      fallbackSpeechLang: pk.fallbackSpeechLang,
+      rtl: !!pk.rtl
+    };
+    assert.strictEqual(p.spokenLang.pct, pct, `${cid}.${code} pct mismatch`);
+  }
+  for (let i = overrides.length; i < st.players.length; i++) {
+    st.players[i].role = (i === 9) ? 'impostor' : 'crewmate';
+    st.players[i].alive = true;
+  }
+
+  // Set up caller opening from turkey_ball (Kurdish)
+  const victim = st.players[6];
+  victim.alive = false;
+  const brain = Deduction.createMeetingBrain(st, {
+    callerId: st.players[2].id,
+    reason: 'body',
+    bodyRoomId: 'cafeteria',
+    bodyInCorridor: true,
+    bodyLocationLabel: 'カフェテリアと武器庫の間の通路',
+    bodyLocationKana: 'カフェテリアとぶきこのあいだのろうか',
+    victimId: victim.id
+  });
+  st.meetingBrain = brain;
+  st.meetingCount = 1;
+  brain.meetingNo = 1;
+
+  // 1. CPU caller opening in Kurdish
+  const callerMsg = Deduction.generateNextCpuMessage(st, brain);
+  assert(callerMsg && callerMsg.langCode === 'ku', 'Caller msg should be tagged ku');
+  assert(callerMsg.speechLang === 'ku-TR' && callerMsg.fallbackSpeechLang === 'tr-TR', 'Kurdish speechLang & fallback set');
+  assert(callerMsg.jaText && callerMsg.jaText.indexOf('カフェテリアと武器庫の間の通路') !== -1, 'jaText retains exact Japanese corridor label');
+  assert(callerMsg.text !== callerMsg.jaText, 'Native Kurdish text differs from Japanese jaText');
+
+  // 2. Human (Poland -> pl) quick-chat claim_route
+  const polMsg = Deduction.processHumanStatement(st, brain, st.players[0].id, {
+    kind: 'claim_route',
+    fromRoomId: 'cafeteria',
+    toRoomId: 'weapons'
+  });
+  assert(polMsg && polMsg.langCode === 'pl' && polMsg.speechLang === 'pl-PL', 'Poland quick-chat localized to Polish');
+  assert(polMsg.jaText && polMsg.jaText.indexOf('カフェテリア') !== -1, 'Poland jaText kept');
+  assert(polMsg.text !== polMsg.jaText, 'Poland text rendered in Polish');
+
+  // 3. Logical reaction from swiss_ball (Romansh, 0.4% rare!) seeing Poland at weapons
+  const swiss = st.players[3];
+  swiss.memory = { roomTrail: [{ roomId: 'weapons', t: 10 }], sightings: [{ targetId: st.players[0].id, kind: 'walking', roomId: 'weapons', t: 10 }] };
+  const rmMsg = Deduction.processHumanStatement(st, brain, swiss.id, { kind: 'claim_location', roomId: 'weapons' });
+  assert(rmMsg && rmMsg.langCode === 'rm' && rmMsg.langPct === 0.4, 'Romansh rare language preserved');
+  assert(rmMsg.jaText && rmMsg.text !== rmMsg.jaText, 'Romansh text localized with jaText subtitle');
+
+  // 4. Japanese character in country mode stays Japanese without redundant jaText
+  const jaMsg = Deduction.processHumanStatement(st, brain, st.players[4].id, { kind: 'skip_suggest' });
+  assert(jaMsg && jaMsg.langCode === 'ja' && !jaMsg.jaText && jaMsg.speechLang === 'ja-JP', 'Japanese speaker stays Japanese in country mode');
+
+  // 5. Impostor (usa -> es) lie recorded with claimedNativeText in lieLog
+  const usaImp = st.players[1];
+  usaImp.x = MapMod.ROOMS.find((r) => r.id === 'electrical').x;
+  usaImp.y = MapMod.ROOMS.find((r) => r.id === 'electrical').y;
+  st.lieLog = [];
+  const esLieMsg = Deduction.processHumanStatement(st, brain, usaImp.id, { kind: 'claim_location', roomId: 'navigation' });
+  assert(esLieMsg && esLieMsg.langCode === 'es' && esLieMsg.speechLang === 'es-ES', 'USA impostor localized to Spanish');
+  assert(st.lieLog.length >= 1, 'Impostor lie logged');
+  const logged = st.lieLog[st.lieLog.length - 1];
+  assert(logged.claimedNativeText === esLieMsg.text && logged.claimedText === esLieMsg.jaText, 'lieLog stores claimedNativeText alongside Japanese claimedText');
+
+  // 6. Custom free text stays verbatim (no l10n overwrite)
+  const freeMsg = Deduction.processHumanStatement(st, brain, st.players[0].id, { kind: 'custom_text', text: 'カスタム日本語テスト' });
+  assert(freeMsg && freeMsg.text === 'カスタム日本語テスト' && !freeMsg.jaText, 'custom_text stays verbatim');
+
+  // 7. Default ja mode produces plain Japanese without langCode/jaText
+  st.settings.languageMode = 'ja';
+  const jaModeMsg = Deduction.processHumanStatement(st, brain, st.players[0].id, { kind: 'skip_suggest' });
+  assert(jaModeMsg && !jaModeMsg.langCode && !jaModeMsg.jaText && jaModeMsg.text.indexOf('スキップ') !== -1, 'Default ja mode unaffected');
+
+  console.log('✓ Country language mode localization, jaText, speechLang, lieLog, and ja fallback verified');
+}
+
 testCrewHonestyAndVisualTaskWitness();
 testImpostorLiesContradictionAndLieLog();
 testHumanQuickQuestionsAndHumanImpostorLie();
@@ -362,4 +468,5 @@ testCpuCallerSpeaksFirst();
 testNonSniperCleanRoundBalance();
 testVentStealthWhileInsideVent();
 testTapQuickChatLogicalReactionsAndAntiSpam();
+testCountryLanguageModeAndFallback();
 console.log('ALL DEDUCTION TESTS PASSED!');

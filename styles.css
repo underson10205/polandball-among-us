@@ -1343,3 +1343,62 @@ body.vp-zoomed #world-canvas {
   background: #1e293b;
 }
 
+/* Multilingual country-language mode badges & Japanese subtitle rows */
+.lang-tag {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #bae6fd;
+  margin-top: 1px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lang-tag.rare,
+.chat-lang-badge.rare {
+  background: rgba(250, 204, 21, 0.22);
+  border-color: rgba(250, 204, 21, 0.85);
+  color: #fef08a;
+}
+.chat-lang-badge {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 0 5px;
+  margin-left: 5px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #bae6fd;
+  vertical-align: middle;
+}
+.chat-ja-sub {
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-top: 2px;
+  padding-top: 2px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.28);
+  line-height: 1.3;
+}
+#meeting-chat-log.hide-ja-sub .chat-ja-sub {
+  display: none;
+}
+.spotlight-ja-sub {
+  font-size: 11.5px;
+  color: #cbd5e1;
+  margin-top: 2px;
+  line-height: 1.25;
+}
+.lie-card-ja {
+  font-size: 11.5px;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+

@@ -142,6 +142,7 @@ window.PBAmongUI = (function () {
     }
 
     if (desc) {
+      var baseDesc = '';
       if (isImp) {
         var partners = [];
         for (var j = 0; j < snapshot.players.length; j++) {
@@ -151,14 +152,19 @@ window.PBAmongUI = (function () {
           }
         }
         var pText = partners.length ? (' / なかま: ' + partners.join(', ')) : '';
-        desc.textContent = (easy
+        baseDesc = (easy
           ? 'みんなに バレないように タスクを じゃまして きぜつさせよう！ 会議では うまく ウソを ついてね！'
           : 'クルーになりすまし、ベントや妨害（サボタージュ）を使って勝利をつかめ！会議では上手にアリバイを工作しよう！') + pText;
       } else {
-        desc.textContent = easy
+        baseDesc = easy
           ? 'みんなで タスクを ぜんぶ おわらせるか、うそつき インポスターを かいぎで 見つけだそう！'
           : '船内のタスクをすべて完了するか、会議の推理でインポスター全員を追放しよう！';
       }
+      if (snapshot.settings && snapshot.settings.languageMode === 'country' && me.spokenLang) {
+        var rareMark = me.spokenLang.pct < 5 ? ' ✨レア！' : '';
+        baseDesc += ' / 🗣️ 今回の言語：' + me.spokenLang.label + '（' + me.spokenLang.pct + '%）' + rareMark;
+      }
+      desc.textContent = baseDesc;
     }
     if (cv) {
       window.PBRenderer.renderBallToCanvas(cv, me.countryId, isImp ? 'angry' : 'happy', 0);
@@ -381,7 +387,7 @@ window.PBAmongUI = (function () {
     return '📍 アリバイ';
   }
 
-  function renderSpotlight(snapshot, myId, easy, handlers) {
+  function renderSpotlight(snapshot, myId, easy, handlers, localUiState) {
     var m = snapshot.meeting;
     if (!m) return;
     var spotBox = document.getElementById('meeting-spotlight');
@@ -389,11 +395,19 @@ window.PBAmongUI = (function () {
     var tagEl = document.getElementById('spotlight-tag');
     var nameEl = document.getElementById('spotlight-name');
     var textEl = document.getElementById('spotlight-text');
+    var jaSubEl = document.getElementById('spotlight-ja-sub');
     var nextBtn = document.getElementById('btn-meet-next');
     var voteNowBtn = document.getElementById('btn-meet-vote-now');
     if (!spotBox || !tagEl || !nameEl || !textEl) return;
 
+    var isCountryMode = !!(snapshot.settings && snapshot.settings.languageMode === 'country');
+    var showJa = !localUiState || localUiState.showJaTranslation !== false;
     spotBox.className = 'meeting-spotlight';
+    if (jaSubEl) {
+      jaSubEl.classList.add('hidden');
+      jaSubEl.textContent = '';
+    }
+    textEl.setAttribute('dir', 'auto');
     var msg = m.currentSpeakerMsg;
 
     if (m.waitingForCaller && m.subPhase === 'discuss') {
@@ -428,10 +442,19 @@ window.PBAmongUI = (function () {
         window.PBRenderer.renderBallToCanvas(spCanvas, cId, msg.sweating ? 'hurt' : 'happy', 0);
       }
       tagEl.textContent = msg.isCallerOpening ? '🎤 会議をひらいた人' : getTagLabel(msg.tag);
+      var langNote = '';
+      if (isCountryMode && msg.langLabel) {
+        var spRare = (typeof msg.langPct === 'number') && msg.langPct < 5;
+        langNote = ' [' + (spRare ? '✨' : '') + (msg.langShortLabel || msg.langLabel) + (typeof msg.langPct === 'number' ? (' ' + msg.langPct + '%') : '') + ']';
+      }
       nameEl.textContent = sender
-        ? (Data.getCountryName(sender.countryId, easy) + (msg.sweating ? ' 💦' : ''))
+        ? (Data.getCountryName(sender.countryId, easy) + langNote + (msg.sweating ? ' 💦' : ''))
         : (easy ? 'おしらせ' : '宇宙船システム');
       textEl.textContent = msg.text;
+      if (jaSubEl && showJa && msg.jaText && msg.jaText !== msg.text) {
+        jaSubEl.textContent = '🇯🇵 ' + msg.jaText;
+        jaSubEl.classList.remove('hidden');
+      }
     }
 
     if (nextBtn) {
@@ -609,6 +632,18 @@ window.PBAmongUI = (function () {
     var m = snapshot.meeting;
     if (!m) return;
     var easy = !!(snapshot.settings && snapshot.settings.easyJapanese);
+    var isCountryMode = !!(snapshot.settings && snapshot.settings.languageMode === 'country');
+    var showJa = localUiState.showJaTranslation !== false;
+
+    var trBtn = document.getElementById('btn-meet-translate');
+    if (trBtn) {
+      trBtn.classList.toggle('hidden', !isCountryMode);
+      trBtn.textContent = showJa ? '🌐 日本語訳ON' : '🌐 日本語訳OFF';
+    }
+    var chatLogPre = document.getElementById('meeting-chat-log');
+    if (chatLogPre) {
+      chatLogPre.classList.toggle('hide-ja-sub', !showJa);
+    }
 
     var badge = document.getElementById('meeting-phase-badge');
     var title = document.getElementById('meeting-reason-title');
@@ -625,7 +660,7 @@ window.PBAmongUI = (function () {
     if (timerEl) timerEl.textContent = String(m.timer);
 
     // Lightweight update of spotlight countdown/waiting guide every tick
-    renderSpotlight(snapshot, myId, easy, handlers);
+    renderSpotlight(snapshot, myId, easy, handlers, localUiState);
 
     var stampVer = localUiState.stampVer || 0;
     var voteCount = m.votes ? Object.keys(m.votes).length : 0;
@@ -657,6 +692,8 @@ window.PBAmongUI = (function () {
       localUiState.myRole || '',
       (localUiState.myImpostorIds || []).join(','),
       localUiState.showAlibiMap ? 1 : 0,
+      showJa ? 1 : 0,
+      isCountryMode ? 1 : 0,
       easy ? 1 : 0
     ].join('|');
 
@@ -724,6 +761,15 @@ window.PBAmongUI = (function () {
             sub.textContent = p.isCpu ? 'CPU' : 'プレイヤー';
           }
           info.appendChild(sub);
+
+          if (isCountryMode && p.spokenLang) {
+            var lTag = document.createElement('div');
+            var isRare = p.spokenLang.pct < 5;
+            lTag.className = 'lang-tag' + (isRare ? ' rare' : '');
+            lTag.title = p.spokenLang.label + '（' + p.spokenLang.pct + '%）';
+            lTag.textContent = (isRare ? '✨' : '🌐') + (p.spokenLang.shortLabel || p.spokenLang.label) + ' ' + p.spokenLang.pct + '%';
+            info.appendChild(lTag);
+          }
           card.appendChild(info);
 
           // Personal Deduction Stamp Button (White / Sus / Black)
@@ -811,10 +857,25 @@ window.PBAmongUI = (function () {
           var sName = document.createElement('div');
           sName.className = 'chat-sender';
           sName.textContent = (sender ? Data.getCountryName(sender.countryId, easy) : 'だれか') + (msg.sweating ? ' 💦' : '');
+          if (isCountryMode && msg.langLabel) {
+            var cBadge = document.createElement('span');
+            var cRare = (typeof msg.langPct === 'number') && msg.langPct < 5;
+            cBadge.className = 'chat-lang-badge' + (cRare ? ' rare' : '');
+            cBadge.title = msg.langLabel + (typeof msg.langPct === 'number' ? ('（' + msg.langPct + '%）') : '');
+            cBadge.textContent = (cRare ? '✨' : '') + (msg.langShortLabel || msg.langLabel) + (typeof msg.langPct === 'number' ? (' ' + msg.langPct + '%') : '');
+            sName.appendChild(cBadge);
+          }
           var txtEl = document.createElement('div');
+          txtEl.setAttribute('dir', 'auto');
           txtEl.textContent = msg.text;
           box.appendChild(sName);
           box.appendChild(txtEl);
+          if (msg.jaText && msg.jaText !== msg.text) {
+            var jaEl = document.createElement('div');
+            jaEl.className = 'chat-ja-sub';
+            jaEl.textContent = '🇯🇵 ' + msg.jaText;
+            box.appendChild(jaEl);
+          }
           row.appendChild(box);
         }
         chatLog.appendChild(row);
@@ -1659,13 +1720,18 @@ window.PBAmongUI = (function () {
           h.textContent = '第' + ll.meetingNo + '回会議 — ' + cName + ' のウソ！';
           var cl = document.createElement('div');
           cl.className = 'lie-card-claim';
-          cl.textContent = '💬 発言：「' + ll.claimedText + '」';
+          cl.textContent = '💬 発言：「' + (ll.claimedNativeText || ll.claimedText) + '」';
+          card.appendChild(h);
+          card.appendChild(cl);
+          if (ll.claimedNativeText && ll.claimedNativeText !== ll.claimedText) {
+            var clJa = document.createElement('div');
+            clJa.className = 'lie-card-ja';
+            clJa.textContent = '🇯🇵 日本語訳：「' + ll.claimedText + '」' + (ll.langLabel ? (' [' + ll.langLabel + ']') : '');
+            card.appendChild(clJa);
+          }
           var tr = document.createElement('div');
           tr.className = 'lie-card-truth';
           tr.textContent = '❌ ウソ！ → ' + ll.truthText;
-
-          card.appendChild(h);
-          card.appendChild(cl);
           card.appendChild(tr);
           lieBox.appendChild(card);
         }
@@ -1675,6 +1741,7 @@ window.PBAmongUI = (function () {
     // Final Roster
     var rBox = document.getElementById('gameover-roster');
     if (rBox) {
+      var isCountryMode = !!(snapshot.settings && snapshot.settings.languageMode === 'country');
       rBox.innerHTML = '';
       for (var r = 0; r < snapshot.players.length; r++) {
         var p = snapshot.players[r];
@@ -1687,8 +1754,11 @@ window.PBAmongUI = (function () {
         row.appendChild(cv);
 
         var pers = Data.PERSONALITIES[p.personality || 'cautious'];
+        var langSuffix = (isCountryMode && p.spokenLang)
+          ? (' / 🌐 ' + p.spokenLang.label + ' (' + p.spokenLang.pct + '%)')
+          : '';
         var txt = document.createElement('span');
-        txt.textContent = p.name + '（' + (pers ? pers.name : '') + '）' + (p.alive ? '' : ' 💫');
+        txt.textContent = p.name + '（' + (pers ? pers.name : '') + '）' + langSuffix + (p.alive ? '' : ' 💫');
         row.appendChild(txt);
 
         var tag = document.createElement('span');

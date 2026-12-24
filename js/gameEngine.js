@@ -2,6 +2,7 @@
   'use strict';
 
   var Data = typeof module !== 'undefined' && module.exports ? require('./data.js') : root.PBAmongData;
+  var LangMod = typeof module !== 'undefined' && module.exports ? require('./languages.js') : root.PBAmongLang;
   var MapMod = typeof module !== 'undefined' && module.exports ? require('./map.js') : root.PBAmongMap;
   var Deduction = typeof module !== 'undefined' && module.exports ? require('./memoryAndDeduction.js') : root.PBAmongDeduction;
   var CPU = typeof module !== 'undefined' && module.exports ? require('./cpuController.js') : root.PBAmongCPU;
@@ -185,6 +186,9 @@
       var cId = human ? human.countryId : availableCountries.shift().id;
       var cInfo = Data.getCountry(cId);
       var pers = Data.PERSONALITY_IDS[i % Data.PERSONALITY_IDS.length];
+      var spokenLang = LangMod
+        ? LangMod.pickCountryLanguage(cId)
+        : { code: 'ja', label: '日本語', shortLabel: '日本語', pct: 100, speechLang: 'ja-JP', fallbackSpeechLang: 'ja-JP', rtl: false };
 
       players.push({
         id: 'p' + i,
@@ -193,6 +197,7 @@
         isCpu: !human,
         name: human ? human.name : (cInfo.name + '(CPU)'),
         countryId: cId,
+        spokenLang: spokenLang,
         role: 'crewmate',
         personality: pers,
         alive: true,
@@ -1060,6 +1065,7 @@
         isCpu: p.isCpu,
         name: p.name,
         countryId: p.countryId,
+        spokenLang: p.spokenLang || null,
         personality: p.personality,
         role: revealRoles ? p.role : undefined,
         alive: p.alive,

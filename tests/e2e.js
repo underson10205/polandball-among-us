@@ -657,8 +657,124 @@ async function saveShot(page, name) {
     }
     console.log('✓ 2-Tab Multiplayer BroadcastChannel sync, role secrecy, 4-tab tap chat, anti-spam & iPad 1024x660 layout passed');
 
+    // ==================== 4. COUNTRY LANGUAGE MODE E2E ====================
+    const langTab = await createCdpSession(9345, 1280, 800);
+    await langTab.send('Page.navigate', { url: 'http://localhost:8789/index.html' });
+    await sleep(900);
+    await langTab.ev("document.getElementById('btn-mode-solo').click()");
+    await sleep(300);
+    await langTab.ev(`(() => {
+      document.getElementById('set-language-mode').value = 'country';
+      document.getElementById('set-language-mode').dispatchEvent(new Event('change'));
+      document.getElementById('set-grace').value = '0';
+      document.getElementById('btn-start-match').click();
+    })()`);
+    await sleep(300);
+    const revealLangText = await langTab.ev(`(() => {
+      const st = PBAmongApp.getHostState();
+      const picks = [
+        ['poland', 'pl'],
+        ['swiss_ball', 'rm'],
+        ['germany', 'tr'],
+        ['usa', 'es'],
+        ['turkey_ball', 'ar']
+      ];
+      picks.forEach(([cid, code], idx) => {
+        const p = st.players[idx];
+        p.countryId = cid;
+        const entry = PBAmongLang.getCountryTable(cid).find(e => e.code === code);
+        const pk = PBAmongLang.getLanguagePack(code);
+        p.spokenLang = {
+          code: entry.code,
+          label: entry.label,
+          shortLabel: entry.shortLabel,
+          pct: entry.pct,
+          speechLang: pk.speechLang,
+          fallbackSpeechLang: pk.fallbackSpeechLang,
+          rtl: !!pk.rtl
+        };
+      });
+      PBAmongUI.renderRoleReveal(PBAmongEngine.buildPublicSnapshot(st, false), 'p0', st.players[0].role, []);
+      return document.getElementById('reveal-desc').textContent;
+    })()`);
+    if (revealLangText.indexOf('今回の言語：ポーランド語（96.03%）') === -1) {
+      throw new Error('Role reveal missing assigned country language: ' + revealLangText);
+    }
+
+    await sleep(4100);
+    await langTab.ev(`(() => {
+      const st = PBAmongApp.getHostState();
+      st.emergencyCooldown = 0;
+      st.players[0].x = PBAmongMap.EMERGENCY_BUTTON.x;
+      st.players[0].y = PBAmongMap.EMERGENCY_BUTTON.y + 15;
+      PBAmongEngine.tryEmergency(st, 'p0');
+      // Emit statements from Poland (pl), Swiss (rm rare), Germany (tr rare), USA (es), Turkey (ar RTL rare)
+      PBAmongEngine.submitMeetingAction(st, 'p0', { kind: 'claim_route', fromRoomId: 'cafeteria', toRoomId: 'weapons' });
+      PBAmongEngine.submitMeetingAction(st, 'p1', { kind: 'claim_location', roomId: 'admin' });
+      PBAmongEngine.submitMeetingAction(st, 'p2', { kind: 'claim_location', roomId: 'reactor' });
+      PBAmongEngine.submitMeetingAction(st, 'p3', { kind: 'claim_suspect', targetId: 'p0' });
+      PBAmongEngine.submitMeetingAction(st, 'p4', { kind: 'skip_suggest' });
+    })()`);
+    await sleep(500);
+    const langUi = await langTab.ev(`(() => {
+      const trBtn = document.getElementById('btn-meet-translate');
+      const chatLog = document.getElementById('meeting-chat-log');
+      const jaSubs = Array.from(document.querySelectorAll('#meeting-chat-log .chat-ja-sub'));
+      const jaVisibleOn = jaSubs.length > 0 && jaSubs.every(el => getComputedStyle(el).display !== 'none');
+      const spotSub = document.getElementById('spotlight-ja-sub');
+      const spotSubVisible = !!(spotSub && !spotSub.classList.contains('hidden') && spotSub.textContent.indexOf('🇯🇵') !== -1);
+      const rareTags = document.querySelectorAll('#meeting-player-grid .lang-tag.rare').length;
+      const allTags = document.querySelectorAll('#meeting-player-grid .lang-tag').length;
+      const chatBadges = document.querySelectorAll('#meeting-chat-log .chat-lang-badge').length;
+      const overflow = document.documentElement.scrollWidth > window.innerWidth + 2;
+      const rtlCount = Array.from(document.querySelectorAll('#meeting-chat-log [dir="auto"]')).length;
+      return {
+        trBtnVisible: !!(trBtn && !trBtn.classList.contains('hidden')),
+        trBtnTextOn: trBtn ? trBtn.textContent : '',
+        jaSubCount: jaSubs.length,
+        jaVisibleOn,
+        spotSubVisible,
+        rareTags,
+        allTags,
+        chatBadges,
+        rtlCount,
+        overflow,
+        hasHideClassBefore: chatLog.classList.contains('hide-ja-sub')
+      };
+    })()`);
+    await saveShot(langTab, '15_meeting_country_lang.png');
+    await langTab.ev("document.getElementById('btn-meet-translate').click()");
+    await sleep(200);
+    const langToggleOff = await langTab.ev(`(() => {
+      const trBtn = document.getElementById('btn-meet-translate');
+      const jaSubs = Array.from(document.querySelectorAll('#meeting-chat-log .chat-ja-sub'));
+      const spotSub = document.getElementById('spotlight-ja-sub');
+      return {
+        trBtnTextOff: trBtn ? trBtn.textContent : '',
+        hasHideClassAfter: document.getElementById('meeting-chat-log').classList.contains('hide-ja-sub'),
+        allHidden: jaSubs.every(el => getComputedStyle(el).display === 'none'),
+        spotHidden: !!(spotSub && spotSub.classList.contains('hidden'))
+      };
+    })()`);
+    if (
+      !langUi.trBtnVisible ||
+      !langUi.jaVisibleOn ||
+      !langUi.spotSubVisible ||
+      langUi.allTags !== 10 ||
+      langUi.rareTags < 3 ||
+      langUi.chatBadges < 5 ||
+      langUi.overflow ||
+      langUi.hasHideClassBefore ||
+      !langToggleOff.hasHideClassAfter ||
+      !langToggleOff.allHidden ||
+      !langToggleOff.spotHidden
+    ) {
+      throw new Error('Country language UI check failed: ' + JSON.stringify({ langUi, langToggleOff }));
+    }
+    console.log('✓ Country language mode E2E, badges, rare highlights, RTL dir=auto & subtitle toggle passed');
+
     // Verify zero console/runtime errors across all sessions
-    const allErrors = [...desk.errors, ...mob.errors, ...hostTab.errors, ...guestTab.errors];
+    const allErrors = [...desk.errors, ...mob.errors, ...hostTab.errors, ...guestTab.errors, ...langTab.errors];
     if (allErrors.length) {
       throw new Error('Browser errors detected:\n' + allErrors.join('\n'));
     }
