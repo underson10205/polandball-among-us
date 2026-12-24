@@ -21,7 +21,9 @@ window.PBAmongSpeech = (function () {
     portugal: { pitch: 1.44, rate: 1.54, voiceSlot: 7 },
     china_ball: { pitch: 0.92, rate: 1.48, voiceSlot: 0 },
     russia: { pitch: 0.64, rate: 1.38, voiceSlot: 1 },
-    north_korea: { pitch: 0.84, rate: 1.60, voiceSlot: 2 }
+    north_korea: { pitch: 0.84, rate: 1.60, voiceSlot: 2 },
+    mexico_ball: { pitch: 1.18, rate: 1.66, voiceSlot: 3 },
+    canada_ball: { pitch: 0.98, rate: 1.44, voiceSlot: 4 }
   };
 
   var enabled = true;

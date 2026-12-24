@@ -508,7 +508,44 @@ function testCountryLanguageModeAndFallback() {
   const kpZhMsg = withFixedRandom(0.999, () => Deduction.processHumanStatement(st, brain, nkP.id, { kind: 'ask_where', targetId: st.players[1].id }));
   assert(kpZhMsg && kpZhMsg.langCode === 'zh' && kpZhMsg.jaText && kpZhMsg.text && kpZhMsg.text !== kpZhMsg.jaText, 'North Korea rolls zh');
 
-  // 9. Default ja mode produces plain Japanese without langCode/jaText
+  // 9. Added countries: Mexico (es_mx / nah / yua / tzh) and Canada (en / fr_ca / zh / pa / yue / es / ca_indig)
+  const mxP = st.players[7];
+  const caP = st.players[8];
+  mxP.countryId = 'mexico_ball'; mxP.role = 'crewmate'; mxP.alive = true;
+  caP.countryId = 'canada_ball'; caP.role = 'crewmate'; caP.alive = true;
+
+  const mxCases = [
+    [0.0, 'es_mx'],
+    [0.98, 'nah'],
+    [0.99, 'yua'],
+    [0.998, 'tzh']
+  ];
+  for (let i = 0; i < mxCases.length; i++) {
+    brain.humanStatementKeys = {};
+    brain.pendingReplies = [];
+    const [rv, expected] = mxCases[i];
+    const m = withFixedRandom(rv, () => Deduction.processHumanStatement(st, brain, mxP.id, { kind: 'ask_where', targetId: st.players[0].id }));
+    assert(m && m.langCode === expected && m.jaText && m.text && m.text !== m.jaText, `Mexico rolls ${expected} at rng=${rv} (got ${m && m.langCode})`);
+  }
+
+  const caCases = [
+    [0.0, 'en'],
+    [0.80, 'fr_ca'],
+    [0.935, 'zh'],
+    [0.955, 'pa'],
+    [0.97, 'yue'],
+    [0.985, 'es'],
+    [0.998, 'ca_indig']
+  ];
+  for (let i = 0; i < caCases.length; i++) {
+    brain.humanStatementKeys = {};
+    brain.pendingReplies = [];
+    const [rv, expected] = caCases[i];
+    const m = withFixedRandom(rv, () => Deduction.processHumanStatement(st, brain, caP.id, { kind: 'ask_where', targetId: st.players[0].id }));
+    assert(m && m.langCode === expected && m.jaText && m.text && m.text !== m.jaText, `Canada rolls ${expected} at rng=${rv} (got ${m && m.langCode})`);
+  }
+
+  // 10. Default ja mode produces plain Japanese without langCode/jaText
   st.settings.languageMode = 'ja';
   const jaModeMsg = Deduction.processHumanStatement(st, brain, st.players[0].id, { kind: 'skip_suggest' });
   assert(jaModeMsg && !jaModeMsg.langCode && !jaModeMsg.jaText && jaModeMsg.text.indexOf('スキップ') !== -1, 'Default ja mode unaffected');

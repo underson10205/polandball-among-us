@@ -2923,10 +2923,39 @@ window.PBRenderer = (() => {
       case 'canada_ball':
         drawFlagCircle(ctx, r, () => {
           ctx.fillStyle = '#ffffff'; ctx.fillRect(-r, -r, r * 2, r * 2);
-          ctx.fillStyle = '#dc2626';
-          ctx.fillRect(-r, -r, r * 0.55, r * 2);
-          ctx.fillRect(r * 0.45, -r, r * 0.55, r * 2);
-          drawStar(ctx, 0, r * 0.1, 7, r * 0.34, r * 0.16, '#dc2626');
+          ctx.fillStyle = '#d80621';
+          ctx.fillRect(-r, -r, r * 0.52, r * 2);
+          ctx.fillRect(r * 0.48, -r, r * 0.52, r * 2);
+          // Stylized red maple leaf centered below eyes
+          ctx.save();
+          ctx.translate(0, r * 0.24);
+          const s = r * 0.36;
+          ctx.fillStyle = '#d80621';
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.95);
+          ctx.lineTo(s * 0.20, -s * 0.52);
+          ctx.lineTo(s * 0.40, -s * 0.62);
+          ctx.lineTo(s * 0.32, -s * 0.22);
+          ctx.lineTo(s * 0.72, -s * 0.32);
+          ctx.lineTo(s * 0.62, -s * 0.10);
+          ctx.lineTo(s * 0.86, s * 0.04);
+          ctx.lineTo(s * 0.46, s * 0.22);
+          ctx.lineTo(s * 0.52, s * 0.36);
+          ctx.lineTo(s * 0.10, s * 0.30);
+          ctx.lineTo(s * 0.06, s * 0.82);
+          ctx.lineTo(-s * 0.06, s * 0.82);
+          ctx.lineTo(-s * 0.10, s * 0.30);
+          ctx.lineTo(-s * 0.52, s * 0.36);
+          ctx.lineTo(-s * 0.46, s * 0.22);
+          ctx.lineTo(-s * 0.86, s * 0.04);
+          ctx.lineTo(-s * 0.62, -s * 0.10);
+          ctx.lineTo(-s * 0.72, -s * 0.32);
+          ctx.lineTo(-s * 0.32, -s * 0.22);
+          ctx.lineTo(-s * 0.40, -s * 0.62);
+          ctx.lineTo(-s * 0.20, -s * 0.52);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
         });
         drawEyes(ctx, r, mood, lookX, lookY);
         break;
@@ -2936,8 +2965,52 @@ window.PBRenderer = (() => {
           ctx.fillStyle = '#006847'; ctx.fillRect(-r, -r, r * 0.67, r * 2);
           ctx.fillStyle = '#ffffff'; ctx.fillRect(-r * 0.33, -r, r * 0.66, r * 2);
           ctx.fillStyle = '#ce1126'; ctx.fillRect(r * 0.33, -r, r * 0.67, r * 2);
+          // Stylized Mexican coat of arms centered below eyes
+          ctx.save();
+          ctx.translate(0, r * 0.28);
+          // Green laurel semi-wreath
+          ctx.strokeStyle = '#15803d';
+          ctx.lineWidth = Math.max(1.8, r * 0.08);
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.22, Math.PI * 0.12, Math.PI * 0.88);
+          ctx.stroke();
+          // Nopal cactus base
+          ctx.fillStyle = '#16a34a';
+          ctx.beginPath();
+          ctx.arc(0, r * 0.11, r * 0.075, 0, Math.PI * 2);
+          ctx.arc(-r * 0.08, r * 0.08, r * 0.045, 0, Math.PI * 2);
+          ctx.arc(r * 0.08, r * 0.08, r * 0.045, 0, Math.PI * 2);
+          ctx.fill();
+          // Brown eagle body and spread wings
           ctx.fillStyle = '#78350f';
-          ctx.beginPath(); ctx.arc(0, r * 0.16, r * 0.16, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(0, -r * 0.02, r * 0.11, r * 0.09, -0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.02, -r * 0.04);
+          ctx.quadraticCurveTo(-r * 0.16, -r * 0.20, -r * 0.22, -r * 0.02);
+          ctx.quadraticCurveTo(-r * 0.12, r * 0.02, -r * 0.02, r * 0.02);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(r * 0.02, -r * 0.04);
+          ctx.quadraticCurveTo(r * 0.16, -r * 0.20, r * 0.22, -r * 0.02);
+          ctx.quadraticCurveTo(r * 0.12, r * 0.02, r * 0.02, r * 0.02);
+          ctx.closePath();
+          ctx.fill();
+          // Tiny eagle head & golden beak
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath();
+          ctx.arc(-r * 0.05, -r * 0.11, r * 0.055, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#eab308';
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.09, -r * 0.12);
+          ctx.lineTo(-r * 0.16, -r * 0.10);
+          ctx.lineTo(-r * 0.09, -r * 0.08);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
         });
         drawEyes(ctx, r, mood, lookX, lookY);
         break;

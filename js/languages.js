@@ -156,6 +156,21 @@
     north_korea: [
       { code: 'ko_kp', label: '朝鮮語', shortLabel: '朝鮮語', pct: 99.8 },
       { code: 'zh', label: '中国語', shortLabel: '中国語', pct: 0.2 }
+    ],
+    mexico_ball: [
+      { code: 'es_mx', label: 'スペイン語', shortLabel: 'スペイン語', pct: 97.48 },
+      { code: 'nah', label: 'ナワトル語', shortLabel: 'ナワトル語', pct: 1.38 },
+      { code: 'yua', label: 'ユカテク・マヤ語', shortLabel: 'ユカテク・マヤ語', pct: 0.65 },
+      { code: 'tzh', label: 'ツェルタル語', shortLabel: 'ツェルタル語', pct: 0.49 }
+    ],
+    canada_ball: [
+      { code: 'en', label: '英語', shortLabel: '英語', pct: 71.9 },
+      { code: 'fr_ca', label: 'フランス語', shortLabel: 'フランス語', pct: 20.9 },
+      { code: 'zh', label: '北京語', shortLabel: '北京語', pct: 1.9 },
+      { code: 'pa', label: 'パンジャーブ語', shortLabel: 'パンジャーブ語', pct: 1.8 },
+      { code: 'yue', label: '広東語', shortLabel: '広東語', pct: 1.5 },
+      { code: 'es', label: 'スペイン語', shortLabel: 'スペイン語', pct: 1.5 },
+      { code: 'ca_indig', label: 'カナダ先住民言語', shortLabel: 'カナダ先住民語', pct: 0.5 }
     ]
   };
 
@@ -193,7 +208,9 @@
     portugal: 'Portugal',
     china_ball: 'China',
     russia: 'Russia',
-    north_korea: 'North Korea'
+    north_korea: 'North Korea',
+    mexico_ball: 'Mexico',
+    canada_ball: 'Canada'
   };
 
   function makePack(speechLang, fallbackSpeechLang, opts) {
@@ -302,7 +319,8 @@
         france: 'フランス', germany: 'ドイツ', italy: 'イタリア', sweden: 'スウェーデン',
         spain: 'スペイン', brazil_ball: 'ブラジル', swiss_ball: 'スイス', korea_ball: '韓国',
         greece_ball: 'ギリシャ', turkey_ball: 'トルコ', argentina_ball: 'アルゼンチン', portugal: 'ポルトガル',
-        china_ball: '中国', russia: 'ロシア', north_korea: '北朝鮮'
+        china_ball: '中国', russia: 'ロシア', north_korea: '北朝鮮',
+        mexico_ball: 'メキシコ', canada_ball: 'カナダ'
       },
       dirs: { up: '上（北）方向', down: '下（南）方向', left: '左（西）方向', right: '右（東）方向' },
       corridorFmt: '{r}近くの通路',
@@ -381,7 +399,8 @@
         germany: 'Niemcy', italy: 'Włochy', sweden: 'Szwecja', spain: 'Hiszpania',
         brazil_ball: 'Brazylia', swiss_ball: 'Szwajcaria', korea_ball: 'Korea',
         greece_ball: 'Grecja', turkey_ball: 'Turcja', argentina_ball: 'Argentyna', portugal: 'Portugalia',
-        china_ball: 'Chiny', russia: 'Rosja', north_korea: 'Korea Północna'
+        china_ball: 'Chiny', russia: 'Rosja', north_korea: 'Korea Północna',
+        mexico_ball: 'Meksyk', canada_ball: 'Kanada'
       },
       dirs: { up: 'północ (góra)', down: 'południe (dół)', left: 'zachód (lewo)', right: 'wschód (prawo)' },
       corridorFmt: 'korytarz koło {r}',
@@ -488,7 +507,8 @@
         germany: 'Deutschland', italy: 'Italien', sweden: 'Schweden', spain: 'Spanien',
         brazil_ball: 'Brasilien', swiss_ball: 'Schweiz', korea_ball: 'Südkorea',
         greece_ball: 'Griechenland', turkey_ball: 'Türkei', argentina_ball: 'Argentinien', portugal: 'Portugal',
-        china_ball: 'China', russia: 'Russland', north_korea: 'Nordkorea'
+        china_ball: 'China', russia: 'Russland', north_korea: 'Nordkorea',
+        mexico_ball: 'Mexiko', canada_ball: 'Kanada'
       },
       dirs: { up: 'Norden (oben)', down: 'Süden (unten)', left: 'Westen (links)', right: 'Osten (rechts)' },
       corridorFmt: 'Gang bei {r}',
@@ -595,7 +615,8 @@
         germany: 'Allemagne', italy: 'Italie', sweden: 'Suède', spain: 'Espagne',
         brazil_ball: 'Brésil', swiss_ball: 'Suisse', korea_ball: 'Corée du Sud',
         greece_ball: 'Grèce', turkey_ball: 'Turquie', argentina_ball: 'Argentine', portugal: 'Portugal',
-        china_ball: 'Chine', russia: 'Russie', north_korea: 'Corée du Nord'
+        china_ball: 'Chine', russia: 'Russie', north_korea: 'Corée du Nord',
+        mexico_ball: 'Mexique', canada_ball: 'Canada'
       },
       dirs: { up: 'le nord (haut)', down: 'le sud (bas)', left: 'l’ouest (gauche)', right: 'l’est (droite)' },
       corridorFmt: 'couloir près de {r}',
@@ -674,7 +695,8 @@
         germany: 'Alemania', italy: 'Italia', sweden: 'Suecia', spain: 'España',
         brazil_ball: 'Brasil', swiss_ball: 'Suiza', korea_ball: 'Corea',
         greece_ball: 'Grecia', turkey_ball: 'Turquía', argentina_ball: 'Argentina', portugal: 'Portugal',
-        china_ball: 'China', russia: 'Rusia', north_korea: 'Corea del Norte'
+        china_ball: 'China', russia: 'Rusia', north_korea: 'Corea del Norte',
+        mexico_ball: 'México', canada_ball: 'Canadá'
       },
       dirs: { up: 'norte (arriba)', down: 'sur (abajo)', left: 'oeste (izquierda)', right: 'este (derecha)' },
       corridorFmt: 'pasillo cerca de {r}',
@@ -763,7 +785,8 @@
         germany: 'Germania', italy: 'Italia', sweden: 'Svezia', spain: 'Spagna',
         brazil_ball: 'Brasile', swiss_ball: 'Svizzera', korea_ball: 'Corea',
         greece_ball: 'Grecia', turkey_ball: 'Turchia', argentina_ball: 'Argentina', portugal: 'Portogallo',
-        china_ball: 'Cina', russia: 'Russia', north_korea: 'Corea del Nord'
+        china_ball: 'Cina', russia: 'Russia', north_korea: 'Corea del Nord',
+        mexico_ball: 'Messico', canada_ball: 'Canada'
       },
       dirs: { up: 'nord (su)', down: 'sud (giù)', left: 'ovest (sinistra)', right: 'est (destra)' },
       corridorFmt: 'corridoio vicino a {r}',
@@ -851,7 +874,8 @@
         germany: 'Alemanha', italy: 'Itália', sweden: 'Suécia', spain: 'Espanha',
         brazil_ball: 'Brasil', swiss_ball: 'Suíça', korea_ball: 'Coreia',
         greece_ball: 'Grécia', turkey_ball: 'Turquia', argentina_ball: 'Argentina', portugal: 'Portugal',
-        china_ball: 'China', russia: 'Rússia', north_korea: 'Coreia do Norte'
+        china_ball: 'China', russia: 'Rússia', north_korea: 'Coreia do Norte',
+        mexico_ball: 'México', canada_ball: 'Canadá'
       },
       dirs: { up: 'norte (cima)', down: 'sul (baixo)', left: 'oeste (esquerda)', right: 'leste (direita)' },
       corridorFmt: 'corredor perto de {r}',
@@ -943,7 +967,8 @@
         germany: '德国', italy: '意大利', sweden: '瑞典', spain: '西班牙',
         brazil_ball: '巴西', swiss_ball: '瑞士', korea_ball: '韩国',
         greece_ball: '希腊', turkey_ball: '土耳其', argentina_ball: '阿根廷', portugal: '葡萄牙',
-        china_ball: '中国', russia: '俄罗斯', north_korea: '朝鲜'
+        china_ball: '中国', russia: '俄罗斯', north_korea: '朝鲜',
+        mexico_ball: '墨西哥', canada_ball: '加拿大'
       },
       dirs: { up: '北边(上)', down: '南边(下)', left: '西边(左)', right: '东边(右)' },
       corridorFmt: '{r}附近的走廊',
@@ -1022,7 +1047,8 @@
         germany: '독일', italy: '이탈리아', sweden: '스웨덴', spain: '스페인',
         brazil_ball: '브라질', swiss_ball: '스위스', korea_ball: '한국',
         greece_ball: '그리스', turkey_ball: '튀르키예', argentina_ball: '아르헨티나', portugal: '포르투갈',
-        china_ball: '중국', russia: '러시아', north_korea: '북한'
+        china_ball: '중국', russia: '러시아', north_korea: '북한',
+        mexico_ball: '멕시코', canada_ball: '캐나다'
       },
       dirs: { up: '북쪽(위)', down: '남쪽(아래)', left: '서쪽(왼쪽)', right: '동쪽(오른쪽)' },
       corridorFmt: '{r} 근처 통로',
@@ -1101,7 +1127,8 @@
         germany: 'Đức', italy: 'Ý', sweden: 'Thụy Điển', spain: 'Tây Ban Nha',
         brazil_ball: 'Brazil', swiss_ball: 'Thụy Sĩ', korea_ball: 'Hàn Quốc',
         greece_ball: 'Hy Lạp', turkey_ball: 'Thổ Nhĩ Kỳ', argentina_ball: 'Argentina', portugal: 'Bồ Đào Nha',
-        china_ball: 'Trung Quốc', russia: 'Nga', north_korea: 'Triều Tiên'
+        china_ball: 'Trung Quốc', russia: 'Nga', north_korea: 'Triều Tiên',
+        mexico_ball: 'Mexico', canada_ball: 'Canada'
       },
       dirs: { up: 'hướng Bắc (trên)', down: 'hướng Nam (dưới)', left: 'hướng Tây (trái)', right: 'hướng Đông (phải)' },
       corridorFmt: 'hành lang gần {r}',
@@ -1180,7 +1207,8 @@
         germany: 'Alemanya', italy: 'Italya', sweden: 'Suwesya', spain: 'Espanya',
         brazil_ball: 'Brasil', swiss_ball: 'Suwisa', korea_ball: 'Korea',
         greece_ball: 'Gresya', turkey_ball: 'Turkiya', argentina_ball: 'Arhentina', portugal: 'Portugal',
-        china_ball: 'Tsina', russia: 'Rusya', north_korea: 'Hilagang Korea'
+        china_ball: 'Tsina', russia: 'Rusya', north_korea: 'Hilagang Korea',
+        mexico_ball: 'Mehiko', canada_ball: 'Kanada'
       },
       dirs: { up: 'Hilaga (taas)', down: 'Timog (baba)', left: 'Kanluran (kaliwa)', right: 'Silangan (kanan)' },
       corridorFmt: 'daanan malapit sa {r}',
@@ -1260,7 +1288,8 @@
         germany: 'ألمانيا', italy: 'إيطاليا', sweden: 'السويد', spain: 'إسبانيا',
         brazil_ball: 'البرازيل', swiss_ball: 'سويسرا', korea_ball: 'كوريا',
         greece_ball: 'اليونان', turkey_ball: 'تركيا', argentina_ball: 'الأرجنتين', portugal: 'البرتغال',
-        china_ball: 'الصين', russia: 'روسيا', north_korea: 'كوريا الشمالية'
+        china_ball: 'الصين', russia: 'روسيا', north_korea: 'كوريا الشمالية',
+        mexico_ball: 'المكسيك', canada_ball: 'كندا'
       },
       dirs: { up: 'الشمال (فوق)', down: 'الجنوب (تحت)', left: 'الغرب (يسار)', right: 'الشرق (يمين)' },
       corridorFmt: 'الممر قرب {r}',
@@ -1339,7 +1368,8 @@
         germany: 'Germania', italy: 'Italia', sweden: 'Suedia', spain: 'Spania',
         brazil_ball: 'Brazilia', swiss_ball: 'Elveția', korea_ball: 'Coreea',
         greece_ball: 'Grecia', turkey_ball: 'Turcia', argentina_ball: 'Argentina', portugal: 'Portugalia',
-        china_ball: 'China', russia: 'Rusia', north_korea: 'Coreea de Nord'
+        china_ball: 'China', russia: 'Rusia', north_korea: 'Coreea de Nord',
+        mexico_ball: 'Mexic', canada_ball: 'Canada'
       },
       dirs: { up: 'nord (sus)', down: 'sud (jos)', left: 'vest (stânga)', right: 'est (dreapta)' },
       corridorFmt: 'hol lângă {r}',
@@ -1418,7 +1448,8 @@
         germany: 'ਜਰਮਨੀ', italy: 'ਇਟਲੀ', sweden: 'ਸਵੀਡਨ', spain: 'ਸਪੇਨ',
         brazil_ball: 'ਬ੍ਰਾਜ਼ੀਲ', swiss_ball: 'ਸਵਿਟਜ਼ਰਲੈਂਡ', korea_ball: 'ਕੋਰੀਆ',
         greece_ball: 'ਗ੍ਰੀਸ', turkey_ball: 'ਤੁਰਕੀ', argentina_ball: 'ਅਰਜਨਟੀਨਾ', portugal: 'ਪੁਰਤਗਾਲ',
-        china_ball: 'ਚੀਨ', russia: 'ਰੂਸ', north_korea: 'ਉੱਤਰੀ ਕੋਰੀਆ'
+        china_ball: 'ਚੀਨ', russia: 'ਰੂਸ', north_korea: 'ਉੱਤਰੀ ਕੋਰੀਆ',
+        mexico_ball: 'ਮੈਕਸੀਕੋ', canada_ball: 'ਕੈਨੇਡਾ'
       },
       dirs: { up: 'ਉੱਤਰ (ਉੱਪਰ)', down: 'ਦੱਖਣ (ਹੇਠਾਂ)', left: 'ਪੱਛਮ (ਖੱਬੇ)', right: 'ਪੂਰਬ (ਸੱਜੇ)' },
       corridorFmt: '{r} ਦੇ ਨੇੜੇ ਗਲੀਆਰਾ',
@@ -1513,7 +1544,8 @@
         germany: 'Almanya', italy: 'İtalya', sweden: 'İsveç', spain: 'İspanya',
         brazil_ball: 'Brezilya', swiss_ball: 'İsviçre', korea_ball: 'Kore',
         greece_ball: 'Yunanistan', turkey_ball: 'Türkiye', argentina_ball: 'Arjantin', portugal: 'Portekiz',
-        china_ball: 'Çin', russia: 'Rusya', north_korea: 'Kuzey Kore'
+        china_ball: 'Çin', russia: 'Rusya', north_korea: 'Kuzey Kore',
+        mexico_ball: 'Meksika', canada_ball: 'Kanada'
       },
       dirs: { up: 'kuzey (yukarı)', down: 'güney (aşağı)', left: 'batı (sol)', right: 'doğu (sağ)' },
       corridorFmt: '{r} yakınındaki koridor',
@@ -1592,7 +1624,8 @@
         germany: 'Германия', italy: 'Италия', sweden: 'Швеция', spain: 'Испания',
         brazil_ball: 'Бразилия', swiss_ball: 'Швейцария', korea_ball: 'Корея',
         greece_ball: 'Греция', turkey_ball: 'Турция', argentina_ball: 'Аргентина', portugal: 'Португалия',
-        china_ball: 'Китай', russia: 'Россия', north_korea: 'КНДР'
+        china_ball: 'Китай', russia: 'Россия', north_korea: 'КНДР',
+        mexico_ball: 'Мексика', canada_ball: 'Канада'
       },
       dirs: { up: 'север (вверх)', down: 'юг (вниз)', left: 'запад (влево)', right: 'восток (вправо)' },
       corridorFmt: 'коридор у {r}',
@@ -1703,7 +1736,8 @@
         germany: 'Tyskland', italy: 'Italien', sweden: 'Sverige', spain: 'Spanien',
         brazil_ball: 'Brasilien', swiss_ball: 'Schweiz', korea_ball: 'Korea',
         greece_ball: 'Grekland', turkey_ball: 'Turkiet', argentina_ball: 'Argentina', portugal: 'Portugal',
-        china_ball: 'Kina', russia: 'Ryssland', north_korea: 'Nordkorea'
+        china_ball: 'Kina', russia: 'Ryssland', north_korea: 'Nordkorea',
+        mexico_ball: 'Mexiko', canada_ball: 'Kanada'
       },
       dirs: { up: 'norr (upp)', down: 'söder (ner)', left: 'väster (vänster)', right: 'öster (höger)' },
       corridorFmt: 'korridor nära {r}',
@@ -1782,7 +1816,8 @@
         germany: 'Tyskland', italy: 'Italien', sweden: 'Sverige', spain: 'Spanien',
         brazil_ball: 'Brasilien', swiss_ball: 'Schweiz', korea_ball: 'Korea',
         greece_ball: 'Grækenland', turkey_ball: 'Tyrkiet', argentina_ball: 'Argentina', portugal: 'Portugal',
-        china_ball: 'Kina', russia: 'Rusland', north_korea: 'Nordkorea'
+        china_ball: 'Kina', russia: 'Rusland', north_korea: 'Nordkorea',
+        mexico_ball: 'Mexico', canada_ball: 'Canada'
       },
       dirs: { up: 'nord (op)', down: 'syd (ned)', left: 'vest (venstre)', right: 'øst (højre)' },
       corridorFmt: 'gang ved {r}',
@@ -1861,7 +1896,8 @@
         germany: 'Saksa', italy: 'Italia', sweden: 'Ruotsi', spain: 'Espanja',
         brazil_ball: 'Brasilia', swiss_ball: 'Sveitsi', korea_ball: 'Korea',
         greece_ball: 'Kreikka', turkey_ball: 'Turkki', argentina_ball: 'Argentiina', portugal: 'Portugali',
-        china_ball: 'Kiina', russia: 'Venäjä', north_korea: 'Pohjois-Korea'
+        china_ball: 'Kiina', russia: 'Venäjä', north_korea: 'Pohjois-Korea',
+        mexico_ball: 'Meksiko', canada_ball: 'Kanada'
       },
       dirs: { up: 'pohjoinen (ylös)', down: 'etelä (alas)', left: 'länsi (vasen)', right: 'itä (oikea)' },
       corridorFmt: 'käytävä lähellä {r}',
@@ -1994,7 +2030,8 @@
         germany: 'Gjermania', italy: 'Italia', sweden: 'Suedia', spain: 'Spanja',
         brazil_ball: 'Brazili', swiss_ball: 'Zvicra', korea_ball: 'Koreja',
         greece_ball: 'Greqia', turkey_ball: 'Turqia', argentina_ball: 'Argjentina', portugal: 'Portugalia',
-        china_ball: 'Kina', russia: 'Rusia', north_korea: 'Koreja e Veriut'
+        china_ball: 'Kina', russia: 'Rusia', north_korea: 'Koreja e Veriut',
+        mexico_ball: 'Meksika', canada_ball: 'Kanadaja'
       },
       dirs: { up: 'veri (lart)', down: 'jug (poshtë)', left: 'perëndim (majtas)', right: 'lindje (djathtas)' },
       corridorFmt: 'korridori pranë {r}',
@@ -2073,7 +2110,8 @@
         germany: 'Nemačka', italy: 'Italija', sweden: 'Švedska', spain: 'Španija',
         brazil_ball: 'Brazil', swiss_ball: 'Švajcarska', korea_ball: 'Koreja',
         greece_ball: 'Grčka', turkey_ball: 'Turska', argentina_ball: 'Argentina', portugal: 'Portugal',
-        china_ball: 'Kina', russia: 'Rusija', north_korea: 'Severna Koreja'
+        china_ball: 'Kina', russia: 'Rusija', north_korea: 'Severna Koreja',
+        mexico_ball: 'Meksiko', canada_ball: 'Kanada'
       },
       dirs: { up: 'sever (gore)', down: 'jug (dole)', left: 'zapad (levo)', right: 'istok (desno)' },
       corridorFmt: 'hodnik kod {r}',
@@ -2166,7 +2204,8 @@
         germany: 'เยอรมนี', italy: 'อิตาลี', sweden: 'สวีเดน', spain: 'สเปน',
         brazil_ball: 'บราซิล', swiss_ball: 'สวิตเซอร์แลนด์', korea_ball: 'เกาหลี',
         greece_ball: 'กรีซ', turkey_ball: 'ตุรกี', argentina_ball: 'อาร์เจนตินา', portugal: 'โปรตุเกส',
-        china_ball: 'จีน', russia: 'รัสเซีย', north_korea: 'เกาหลีเหนือ'
+        china_ball: 'จีน', russia: 'รัสเซีย', north_korea: 'เกาหลีเหนือ',
+        mexico_ball: 'เม็กซิโก', canada_ball: 'แคนาดา'
       },
       dirs: { up: 'เหนือ(บน)', down: 'ใต้(ล่าง)', left: 'ตะวันตก(ซ้าย)', right: 'ตะวันออก(ขวา)' },
       corridorFmt: 'ทางเดินใกล้{r}',
@@ -2245,7 +2284,8 @@
         germany: 'Γερμανία', italy: 'Ιταλία', sweden: 'Σουηδία', spain: 'Ισπανία',
         brazil_ball: 'Βραζιλία', swiss_ball: 'Ελβετία', korea_ball: 'Κορέα',
         greece_ball: 'Ελλάδα', turkey_ball: 'Τουρκία', argentina_ball: 'Αργεντινή', portugal: 'Πορτογαλία',
-        china_ball: 'Κίνα', russia: 'Ρωσία', north_korea: 'Βόρεια Κορέα'
+        china_ball: 'Κίνα', russia: 'Ρωσία', north_korea: 'Βόρεια Κορέα',
+        mexico_ball: 'Μεξικό', canada_ball: 'Καναδάς'
       },
       dirs: { up: 'βορρά (πάνω)', down: 'νότο (κάτω)', left: 'δύση (αριστερά)', right: 'ανατολή (δεξιά)' },
       corridorFmt: 'διάδρομος κοντά σε {r}',
@@ -2382,7 +2422,8 @@
         germany: 'Գերմանիա', italy: 'Իտալիա', sweden: 'Շվեդիա', spain: 'Իսպանիա',
         brazil_ball: 'Բրազիլիա', swiss_ball: 'Շվեյցարիա', korea_ball: 'Կորեա',
         greece_ball: 'Հունաստան', turkey_ball: 'Թուրքիա', argentina_ball: 'Արգենտինա', portugal: 'Պորտուգալիա',
-        china_ball: 'Չինաստան', russia: 'Ռուսաստան', north_korea: 'Հյուսիսային Կորեա'
+        china_ball: 'Չինաստան', russia: 'Ռուսաստան', north_korea: 'Հյուսիսային Կորեա',
+        mexico_ball: 'Մեքսիկա', canada_ball: 'Կանադա'
       },
       dirs: { up: 'հյուսիս (վերև)', down: 'հարավ (ներքև)', left: 'արևմուտք (ձախ)', right: 'արևելք (աջ)' },
       corridorFmt: 'միջանցք {r}-ի մոտ',
@@ -2489,7 +2530,8 @@
         germany: '德國', italy: '義大利', sweden: '瑞典', spain: '西班牙',
         brazil_ball: '巴西', swiss_ball: '瑞士', korea_ball: '韓國',
         greece_ball: '希臘', turkey_ball: '土耳其', argentina_ball: '阿根廷', portugal: '葡萄牙',
-        china_ball: '中國', russia: '俄羅斯', north_korea: '北韓'
+        china_ball: '中國', russia: '俄羅斯', north_korea: '北韓',
+        mexico_ball: '墨西哥', canada_ball: '加拿大'
       },
       dirs: { up: '北邊(上)', down: '南邊(下)', left: '西邊(左)', right: '東邊(右)' },
       corridorFmt: '{r}附近的走廊',
@@ -2568,7 +2610,8 @@
         germany: '도이췰란드', italy: '이딸리아', sweden: '스웨리예', spain: '에스빠냐',
         brazil_ball: '브라질', swiss_ball: '스위스', korea_ball: '남조선',
         greece_ball: '그리스', turkey_ball: '뛰르끼예', argentina_ball: '아르헨띠나', portugal: '뽀르뚜갈',
-        china_ball: '중국', russia: '로씨야', north_korea: '조선'
+        china_ball: '중국', russia: '로씨야', north_korea: '조선',
+        mexico_ball: '메히꼬', canada_ball: '카나다'
       },
       dirs: { up: '북쪽(우)', down: '남쪽(아래)', left: '서쪽(왼)', right: '동쪽(오른)' },
       corridorFmt: '{r} 부근 복도',
@@ -2647,7 +2690,8 @@
         germany: 'Германия', italy: 'Италия', sweden: 'Швеция', spain: 'Испания',
         brazil_ball: 'Бразилия', swiss_ball: 'Швейцария', korea_ball: 'Корея',
         greece_ball: 'Греция', turkey_ball: 'Төркия', argentina_ball: 'Аргентина', portugal: 'Португалия',
-        china_ball: 'Кытай', russia: 'Россия', north_korea: 'Төньяк Корея'
+        china_ball: 'Кытай', russia: 'Россия', north_korea: 'Төньяк Корея',
+        mexico_ball: 'Мексика', canada_ball: 'Канада'
       },
       dirs: { up: 'төньяк (өскә)', down: 'көньяк (аска)', left: 'көнбатыш (сулга)', right: 'көнчыгыш (уңга)' },
       corridorFmt: '{r} янындагы коридор',
@@ -2726,7 +2770,8 @@
         germany: 'Германи', italy: 'Итали', sweden: 'Швеци', spain: 'Испани',
         brazil_ball: 'Бразили', swiss_ball: 'Швейцари', korea_ball: 'Корей',
         greece_ball: 'Греци', turkey_ball: 'Туркойчоь', argentina_ball: 'Аргентина', portugal: 'Португали',
-        china_ball: 'Цийчоь', russia: 'Росси', north_korea: 'Къилбаседа Корей'
+        china_ball: 'Цийчоь', russia: 'Росси', north_korea: 'Къилбаседа Корей',
+        mexico_ball: 'Мексика', canada_ball: 'Канада'
       },
       dirs: { up: 'къилбаседа (лакха)', down: 'къилба (лаха)', left: 'малхбузе (аьрру)', right: 'малхбале (аьтту)' },
       corridorFmt: '{r} уллохь йолу коридор',
@@ -2805,7 +2850,8 @@
         germany: 'Германия', italy: 'Италия', sweden: 'Швеция', spain: 'Испания',
         brazil_ball: 'Бразилия', swiss_ball: 'Швейцария', korea_ball: 'Корея',
         greece_ball: 'Греция', turkey_ball: 'Төркиә', argentina_ball: 'Аргентина', portugal: 'Португалия',
-        china_ball: 'Ҡытай', russia: 'Рәсәй', north_korea: 'Төньяҡ Корея'
+        china_ball: 'Ҡытай', russia: 'Рәсәй', north_korea: 'Төньяҡ Корея',
+        mexico_ball: 'Мексика', canada_ball: 'Канада'
       },
       dirs: { up: 'төньяҡ (өҫкә)', down: 'көньяҡ (аҫҡа)', left: 'көнбайыш (һулға)', right: 'көнсығыш (уңға)' },
       corridorFmt: '{r} эргәһендәге коридор',
@@ -2884,7 +2930,8 @@
         germany: 'Германия', italy: 'Италия', sweden: 'Швеция', spain: 'Испания',
         brazil_ball: 'Бразилия', swiss_ball: 'Швейцария', korea_ball: 'Корея',
         greece_ball: 'Греция', turkey_ball: 'Турция', argentina_ball: 'Аргентина', portugal: 'Португалия',
-        china_ball: 'Китай', russia: 'Россия', north_korea: 'Шималияб Корея'
+        china_ball: 'Китай', russia: 'Россия', north_korea: 'Шималияб Корея',
+        mexico_ball: 'Мексика', canada_ball: 'Канада'
       },
       dirs: { up: 'шимал (тӀаде)', down: 'жануб (гъоркье)', left: 'бакътӀерхьухъ (квагӀида)', right: 'бакъккул (кваранида)' },
       corridorFmt: '{r} аскӀоб коридор',
@@ -2963,7 +3010,8 @@
         germany: 'Германи', italy: 'Итали', sweden: 'Швеци', spain: 'Испани',
         brazil_ball: 'Бразили', swiss_ball: 'Швейцари', korea_ball: 'Корей',
         greece_ball: 'Греци', turkey_ball: 'Турци', argentina_ball: 'Аргентина', portugal: 'Португали',
-        china_ball: 'Китай', russia: 'Раççей', north_korea: 'Çурçĕр Корей'
+        china_ball: 'Китай', russia: 'Раççей', north_korea: 'Çурçĕр Корей',
+        mexico_ball: 'Мексика', canada_ball: 'Канада'
       },
       dirs: { up: 'çурçĕр (çÿле)', down: 'кăнтăр (аяла)', left: 'хĕвел анăç (сулахай)', right: 'хĕвел тухăç (сылтăм)' },
       corridorFmt: '{r} çывăхĕнчи коридор',
@@ -3042,7 +3090,8 @@
         germany: 'Германиэ', italy: 'Италиэ', sweden: 'Швециэ', spain: 'Испаниэ',
         brazil_ball: 'Бразилиэ', swiss_ball: 'Швейцариэ', korea_ball: 'Корей',
         greece_ball: 'Грециэ', turkey_ball: 'Тырку', argentina_ball: 'Аргентинэ', portugal: 'Португалиэ',
-        china_ball: 'Китай', russia: 'Урысей', north_korea: 'Ищхъэрэ Корей'
+        china_ball: 'Китай', russia: 'Урысей', north_korea: 'Ищхъэрэ Корей',
+        mexico_ball: 'Мексикэ', canada_ball: 'Канадэ'
       },
       dirs: { up: 'ищхъэрэ (ищхьэ)', down: 'ипщэ (ищӀагъ)', left: 'къухьэпӀэ (сэмэгу)', right: 'къуэкӀыпӀэ (ижь)' },
       corridorFmt: '{r} деж коридор',
@@ -3107,6 +3156,430 @@
         skip_suggest: 'Щыхьэт щыӀэкъым, дыкъыпхрыкӀ!',
         agree_skip: 'Арэзыщ, мы раундым дыкъыпхрыкӀ!',
         disagree_skip: 'Хьэуэ, {p} куэдрэ шэч хэлъщ! ДокӀуэт!'
+      }
+    }),
+
+    es_mx: makePack('es-MX', 'es-ES', {
+      inherits: 'es',
+      tpl: {
+        caller_body: '¡Órale! ¡Encontré a {p} en {loc}!',
+        caller_emergency: '¡Aguas, raza! ¡Apreté el botón de emergencia!',
+        alibi: '¡Andaba en {r} haciendo chamba!',
+        claim_suspect: '¡La neta, {p} se ve bien sospechoso! ✕',
+        ask_where: '{p}, ¿dónde andabas, compa?',
+        skip_suggest: 'No hay pruebas todavía, ¡mejor skip, compas!'
+      }
+    }),
+
+    fr_ca: makePack('fr-CA', 'fr-FR', {
+      inherits: 'fr',
+      tpl: {
+        caller_body: 'Franchement, j’ai trouvé {p} à {loc}!',
+        caller_emergency: 'Écoutez la gang! J’ai pesé sur le bouton d’urgence!',
+        alibi: 'J’étais à {r} en train de faire mes tâches!',
+        claim_suspect: 'Ouin, {p} a l’air pas mal louche! ✕',
+        ask_where: '{p}, t’étais où toi?',
+        skip_suggest: 'Pas encore de preuve, on passe notre tour!'
+      }
+    }),
+
+    nah: makePack('es-MX', 'es-MX', {
+      rooms: {
+        upper_engine: 'Tlacpac Motor', medbay: 'Tepahyticalli', cafeteria: 'Tlacualcalli', weapons: 'Tlahuizcalli',
+        reactor: 'Tletlcalli', security: 'Tlachiacalli', electrical: 'Tlanextlicalli', admin: 'Tlatocacalli',
+        o2: 'Ehecacalli', navigation: 'Ohtli-ixtlamati', storage: 'Tlapiyalli', shields: 'Chimalcalli'
+      },
+      countries: {
+        poland: 'Polonia', japan: 'Xapón', usa: 'Tlahtocayotl Unidos', uk: 'Inglaterra', france: 'Francia',
+        germany: 'Alemaniatlan', italy: 'Italia', sweden: 'Suecia', spain: 'España',
+        brazil_ball: 'Brasil', swiss_ball: 'Suiza', korea_ball: 'Corea',
+        greece_ball: 'Grecia', turkey_ball: 'Turquía', argentina_ball: 'Argentina', portugal: 'Portugal',
+        china_ball: 'China', russia: 'Rusia', north_korea: 'Mictlampa Corea',
+        mexico_ball: 'Mexihco', canada_ball: 'Canadá'
+      },
+      dirs: { up: 'mictlampa (tlacpac)', down: 'huitztlampa (tlalchi)', left: 'cihuatlampa (opochtli)', right: 'tlapcopa (yecantli)' },
+      corridorFmt: 'ohtli inahuac {r}',
+      tpl: {
+        caller_body: '¡Niquittac {p} ompa {loc}!',
+        caller_emergency: '¡Xiccaquican nochimeh! ¡Onicpachoh in botón!',
+        saw_kill: '¡Tlazolli! ¡Niquittac {p} temictia ompa {r}!!',
+        saw_vent: '¡Niquittac {p} calaqui icoyoc ompa {r}!!',
+        saw_flee: '¡Niquittac {p} choloa itech {r}!',
+        saw_flee_to: '¡Niquinamiqui {p} momotlaloa canin {r}!',
+        saw_heading_to: 'Niquittac {p} yauh canin {r}.',
+        saw_at: '¡Niquittac {p} ompa {r}!',
+        saw_visual: '{p} quichiuh tequitl nelli ompa {r}, ¡cualli! 〇',
+        saw_dir_flee: '¡Niquittac {p} choloa {d}!',
+        saw_dir_go: 'Niquittac {p} yauh {d}.',
+        contradiction: '¡Ximocahcahuacan! {p} quihtoa {r}, auh {w} quittac ompa {r2}!',
+        vouch_visual: '{p} quichiuh tequitl nelli ompa {r}! 〇',
+        vouch_partner: '{p} nohuan catca ompa {r}! 〇',
+        vouch_same_room: '¡Quema, no niquittac {p} ompa {r}!',
+        vouch_route: '¡Quema! Niquinamiqui {p} ompa {r}!',
+        vouch_defend: '¡Ximocahcahuacan! {p} nohuan catca ompa {r}!',
+        vouch_thanks: '¡Tlazohcamati! Zan nitequitia!',
+        alibi: '¡Onicatca ompa {r} nitequitia!',
+        alibi_move: '¡Oniahqui {r} → {r2}!',
+        alibi_with: 'Onicatca ihuan {p} ompa {r}.',
+        alibi_alone: 'Nocel onicatca ompa {r}.',
+        alibi_forget: 'Ah, nicnemilia onicatca ompa {r}… amo nicmati cualli.',
+        alibi_saw_person: 'Ompa niquittac {p}.',
+        alibi_saw_none: 'Amo aca niquittac ompa {r}.',
+        alibi_route: '¡Onipano {r} ipampa {r2}!',
+        claim_innocent: '¡Necualli! Nicchiuh tequitl ompa {r}!',
+        claim_not_with: '¡Ahmo! Amo nicatca ihuan {p}!',
+        deny: '¡Ahmo nehhuatl! Nelli onicatca ompa {r}!',
+        deny_flee: '¡Amo nicholoh! Zan niahqui {r} itech tequitl!',
+        deny_vent: '¡Amo nicalac icoyoc! Onicatca ompa {r}!',
+        deny_room: '¡Amo onicatca ompa {r}! Onimocauh ompa {r2}!',
+        deny_pass_through: '¡Zan onipano {r} ipampa {r2}!',
+        frame: '¡{p} ahmo cualli monemitia inahuac {r}!',
+        claim_suspect: 'Nicnemilia {p} ahmo cualli! ✕',
+        claim_lying: '¡{p} iztlacati! Amo melahuac itlahtol!',
+        claim_saw_vent: '¡Niquittac {p} icoyoc noso temictia!!',
+        claim_defend: '¡Nicnemilia {p} cualli! Amo xic-tepehuan!',
+        ask_where: '{p}, ¿canin ticatca?',
+        ask_with: '{p}, ¿aquin ihuan ticatca?',
+        ask_saw: '{p}, ¿acah tiquittac?',
+        ask_evidence: '¡Ximocahcahuacan, canin catqui tlaneltililli ipan {p}?',
+        ask_body_room: '¿{p} catca ompa {r} inahuac micqui?!',
+        corroborate_body: '¡No niquittac {p} ompa {r}! Ahmo cualli!',
+        corroborate_safe: 'No niquittac {p} ompa {r}, huehca.',
+        corroborate_flee: '¡Melabuac! Niquittac {p} calaqui {r}!!',
+        corroborate_dir_flee: '¡Quema! Niquittac {p} ompa {r} {d}!!',
+        corroborate_dir_go: 'Quema, no niquittac {p} ompa {r} {d}!',
+        counter_witness: '¡Ximocahcahuacan! {p} catca ompa {r}!',
+        counter_dir: '¡{p} catca nepa {r}!',
+        counter_visual: '¡Ximocahcahuacan! {p} catca ompa {r}, amo tequitl nelli!',
+        counter_vouch: '¡Ahmo, nicpia tlaneltililli ipan {p}!',
+        note_dir_flee: '¿Acah {d} quittac {p}?',
+        note_dir_go: 'Cualli, {p} yahqui {d}.',
+        note_flee_to: '¿Acah ompa {r} quittac {p}?',
+        note_heading_to: 'Cualli, {p} yahqui {r}.',
+        agree_suspect: '¡Quema, no nic-chihua {p} ahmo cualli!',
+        skip_suggest: 'Ayamo onca tlaneltililli, ¡ticcahuacan!',
+        agree_skip: '¡Cualli, ticcahuacan axcan!',
+        disagree_skip: '¡Ahmo, {p} cenca ahmo cualli! ¡Titepehuan!'
+      }
+    }),
+
+    yua: makePack('es-MX', 'es-MX', {
+      rooms: {
+        upper_engine: 'Kaʼanal Motor', medbay: 'Najil Tsʼak', cafeteria: 'Najil Jana', weapons: 'Najil Nuʼukul',
+        reactor: 'Kʼáakʼil Naj', security: 'Najil Kanan', electrical: 'Sáasil Naj', admin: 'Najil Jolnaj',
+        o2: 'Iikʼ Naj', navigation: 'Bejil Kʼajóol', storage: 'Najil Taʼak', shields: 'Najil Káach'
+      },
+      countries: {
+        poland: 'Polonia', japan: 'Japón', usa: 'Estados Unidos', uk: 'Reino Unido', france: 'Francia',
+        germany: 'Alemania', italy: 'Italia', sweden: 'Suecia', spain: 'España',
+        brazil_ball: 'Brasil', swiss_ball: 'Suiza', korea_ball: 'Corea',
+        greece_ball: 'Grecia', turkey_ball: 'Turquía', argentina_ball: 'Argentina', portugal: 'Portugal',
+        china_ball: 'China', russia: 'Rusia', north_korea: 'Xaman Corea',
+        mexico_ball: 'México', canada_ball: 'Canadá'
+      },
+      dirs: { up: 'xaman (kaʼanal)', down: 'noojol (kaabal)', left: 'chikʼin (tsʼíik)', right: 'lakʼin (noʼoj)' },
+      corridorFmt: 'bej naatsʼ tiʼ {r}',
+      tpl: {
+        caller_body: '¡Tin wilaj {p} tuʼux {loc}!',
+        caller_emergency: '¡Uʼuyeʼex tuláakal! ¡Tin tsʼáaj le botónoʼ!',
+        saw_kill: '¡Kʼaas! ¡Tin wilaj {p} táan u kíimsaj ichil {r}!!',
+        saw_vent: '¡Tin wilaj {p} táan u yokol tiʼ jool ichil {r}!!',
+        saw_flee: '¡Tin wilaj {p} táan u púutsʼul tiʼ {r}!',
+        saw_flee_to: '¡Tin nupʼaj {p} táan u bin áalkab tak {r}!',
+        saw_heading_to: 'Tin wilaj {p} táan u bin tak {r}.',
+        saw_at: '¡Tin wilaj {p} ichil {r}!',
+        saw_visual: '{p} tu beetaj meyaj chíikaʼan ichil {r}, uts! 〇',
+        saw_dir_flee: '¡Tin wilaj {p} táan u púutsʼul {d}!',
+        saw_dir_go: 'Tin wilaj {p} táan u bin {d}.',
+        contradiction: '¡Jeʼeleʼ! {p} ku yaʼalik {r}, baʼaleʼ {w} tu yilaj ichil {r2}!',
+        vouch_visual: '{p} tu beetaj meyaj chíikaʼan ichil {r}! 〇',
+        vouch_partner: '{p} yanji tin wéetel ichil {r}! 〇',
+        vouch_same_room: '¡Jaaj, teen xan tin wilaj {p} ichil {r}!',
+        vouch_route: '¡Jaaj! Tin nupʼaj {p} ichil {r}!',
+        vouch_defend: '¡Jeʼeleʼ! {p} yanji tin wéetel ichil {r}!',
+        vouch_thanks: '¡Dios boʼotik! Chéen táan in meyaj!',
+        alibi: '¡Yanchajen ichil {r} táan in meyaj!',
+        alibi_move: '¡Binen {r} → {r2}!',
+        alibi_with: 'Yanchajen yéetel {p} ichil {r}.',
+        alibi_alone: 'Tin juunal yanchajen ichil {r}.',
+        alibi_forget: 'Estee, maʼalob… maʼ jach kʼajaʼan ten, {r}.',
+        alibi_saw_person: 'Tin wilaj {p} teʼeloʼ.',
+        alibi_saw_none: 'Maʼ tin wilaj mix máak ichil {r}.',
+        alibi_route: '¡Máanen tiʼ {r} utiaʼal {r2}!',
+        claim_innocent: '¡Utsen! Táan in meyaj ichil {r}!',
+        claim_not_with: '¡Maʼ! Maʼ yanchajen yéetel {p}!',
+        deny: '¡Maʼ teen! Tu jaajil yanchajen ichil {r}!',
+        deny_flee: '¡Maʼ táan in púutsʼul! Táan in bin {r} tiʼ meyaj!',
+        deny_vent: '¡Maʼ ooken tiʼ jool! Yanchajen ichil {r}!',
+        deny_room: '¡Maʼ yanchajen ichil {r}! Pʼáaten ichil {r2}!',
+        deny_pass_through: '¡Chéen máanen tiʼ {r} tak {r2}!',
+        frame: '¡{p} kʼaas u bin naatsʼ tiʼ {r}!',
+        claim_suspect: 'Kin tuklik {p} maʼ uts! ✕',
+        claim_lying: '¡{p} táan u tuus! Maʼ jaaj u tʼaan!',
+        claim_saw_vent: '¡Tin wilaj {p} ichil jool wa kíimsaj!!',
+        claim_defend: '¡Kin tuklik {p} uts! Maʼ u votartaʼal!',
+        ask_where: '{p}, ¿tuʼux yanchajech?',
+        ask_with: '{p}, ¿máax yéetel yanchajech?',
+        ask_saw: '{p}, ¿ta wilaj wa máax?',
+        ask_evidence: '¡Jeʼeleʼ, tuʼux yaan u jaajil tiʼ {p}?',
+        ask_body_room: '¿{p} yanchaj ichil {r} naatsʼ tiʼ le kimen?!',
+        corroborate_body: '¡Teen xan tin wilaj {p} ichil {r}! Kʼaas!',
+        corroborate_safe: 'Tin wilaj {p} ichil {r}, náach tiʼ le kimen.',
+        corroborate_flee: '¡Jaaj! Tin wilaj {p} u yokol áalkab {r}!!',
+        corroborate_dir_flee: '¡Jaaj! Tin wilaj {p} ichil {r} {d}!!',
+        corroborate_dir_go: 'Jaaj, teen xan tin wilaj {p} ichil {r} {d}!',
+        counter_witness: '¡Jeʼeleʼ! {p} yanchaj ichil {r}!',
+        counter_dir: '¡{p} yanchaj tuláakʼ tséel ichil {r}!',
+        counter_visual: '¡Jeʼeleʼ! {p} yanchaj ichil {r}, maʼ meyaj chíikaʼan!',
+        counter_vouch: '¡Maʼ, yaan ten u jaajil tu contra {p}!',
+        note_dir_flee: '¿Yaan máax {d} tu yilaj {p}?',
+        note_dir_go: 'Maʼalob, {p} bin {d}.',
+        note_flee_to: '¿Yaan máax ichil {r} tu yilaj {p}?',
+        note_heading_to: 'Maʼalob, {p} bin {r}.',
+        agree_suspect: '¡Jaaj, teen xan maʼ uts tin wóol {p}!',
+        skip_suggest: 'Mix baʼal jaaj beoraeʼ, ¡koʼox pʼatik!',
+        agree_skip: 'Maʼalob, ¡koʼox pʼatik beoraeʼ!',
+        disagree_skip: '¡Maʼ, {p} jach kʼaas! ¡Koʼox votar!'
+      }
+    }),
+
+    tzh: makePack('es-MX', 'es-MX', {
+      rooms: {
+        upper_engine: 'Cajal Motor', medbay: 'Snaj Poxil', cafeteria: 'Snaj Weʼel', weapons: 'Snaj Atʼelal',
+        reactor: 'Snaj Kʼahkʼ', security: 'Snaj Kananel', electrical: 'Snaj Sakil', admin: 'Snaj Mantal',
+        o2: 'Snaj Ikʼ', navigation: 'Snaj Bej', storage: 'Snaj Nakʼal', shields: 'Snaj Makubal'
+      },
+      countries: {
+        poland: 'Polonia', japan: 'Japón', usa: 'Estados Unidos', uk: 'Reino Unido', france: 'Francia',
+        germany: 'Alemania', italy: 'Italia', sweden: 'Suecia', spain: 'España',
+        brazil_ball: 'Brasil', swiss_ball: 'Suiza', korea_ball: 'Corea',
+        greece_ball: 'Grecia', turkey_ball: 'Turquía', argentina_ball: 'Argentina', portugal: 'Portugal',
+        china_ball: 'China', russia: 'Rusia', north_korea: 'Norte Corea',
+        mexico_ball: 'México', canada_ball: 'Canadá'
+      },
+      dirs: { up: 'ajkʼol (norte)', down: 'alan (sur)', left: 'tsʼet (oeste)', right: 'waʼel (este)' },
+      corridorFmt: 'bej ta nopol {r}',
+      tpl: {
+        caller_body: '¡La jta {p} ta {loc}!',
+        caller_emergency: '¡Aʼiyaik me spisil! ¡La jnetʼ te botón!',
+        saw_kill: '¡Pujkʼul! ¡La kil {p} la smil ta {r}!!',
+        saw_vent: '¡La kil {p} och ta chʼen ta {r}!!',
+        saw_flee: '¡La kil {p} anil batel ta {r}!',
+        saw_flee_to: '¡La jnup {p} yakal ta anil ta {r}!',
+        saw_heading_to: 'La kil {p} yakal ta bajel ta {r}.',
+        saw_at: '¡La kil {p} ta {r}!',
+        saw_visual: '{p} la spas aʼtel jchajp ta {r}, lek! 〇',
+        saw_dir_flee: '¡La kil {p} anil batel {d}!',
+        saw_dir_go: 'La kil {p} bajel {d}.',
+        contradiction: '¡Maliyaik! {p} la yal {r}, jaʼukmeto {w} la yil ta {r2}!',
+        vouch_visual: '{p} la spas aʼtel jchajp ta {r}! 〇',
+        vouch_partner: '{p} ayon sok ta {r}! 〇',
+        vouch_same_room: '¡Jaʼ, joʼonuk la kil {p} ta {r}!',
+        vouch_route: '¡Jaʼ! La jnup {p} ta {r}!',
+        vouch_defend: '¡Maliyaik! {p} ayon sok ta {r}!',
+        vouch_thanks: '¡Wokolawal! Yakalon ta aʼtel!',
+        alibi: '¡Ayon ta {r} yakalon ta aʼtel!',
+        alibi_move: '¡Bajon {r} → {r2}!',
+        alibi_with: 'Ayon sok {p} ta {r}.',
+        alibi_alone: 'Jtuquel ayon ta {r}.',
+        alibi_forget: 'Ma jnaʼ lek… ayon ta {r} wan.',
+        alibi_saw_person: 'La kil {p} tey a.',
+        alibi_saw_none: 'Maʼyuk machʼa la kil ta {r}.',
+        alibi_route: '¡Kʼaxon ta {r} swenta {r2}!',
+        claim_innocent: '¡Lekon! Yakalon ta aʼtel ta {r}!',
+        claim_not_with: '¡Maʼuk! Ma ayukon sok {p}!',
+        deny: '¡Maʼuk joʼon! Ta melel ayon ta {r}!',
+        deny_flee: '¡Ma anilukon! Yakalon bajel ta {r} swenta aʼtel!',
+        deny_vent: '¡Ma ochukon ta chʼen! Ayon ta {r}!',
+        deny_room: '¡Ma ayukon ta {r}! Jil on ta {r2}!',
+        deny_pass_through: '¡Naka kʼaxon ta {r} bajel ta {r2}!',
+        frame: '¡{p} ma lekuk ta nopol {r}!',
+        claim_suspect: 'Ya xchʼuun te {p} ma lekuk! ✕',
+        claim_lying: '¡{p} yakal ta lot! Ma meleluk skʼop!',
+        claim_saw_vent: '¡La kil {p} ta chʼen o smilawan!!',
+        claim_defend: '¡Lek {p}! Ma xa awotsesik!',
+        ask_where: '{p}, ¿banti ayat?',
+        ask_with: '{p}, ¿machʼa sok ayat?',
+        ask_saw: '{p}, ¿ay machʼa la awil?',
+        ask_evidence: '¡Maliyaik, banti ay skʼop {p}?',
+        ask_body_room: '¿{p} ay ta {r} ta nopol chamen?!',
+        corroborate_body: '¡Joʼonuk la kil {p} ta {r}! Ma lekuk!',
+        corroborate_safe: 'La kil {p} ta {r}, namal ta chamen.',
+        corroborate_flee: '¡Melel! La kil {p} och anil {r}!!',
+        corroborate_dir_flee: '¡Jaʼ! La kil {p} ta {r} {d}!!',
+        corroborate_dir_go: 'Jaʼ, la kil {p} ta {r} {d}!',
+        counter_witness: '¡Maliyaik! {p} ay ta {r}!',
+        counter_dir: '¡{p} ay ta yan jejch ta {r}!',
+        counter_visual: '¡Maliyaik! {p} ay ta {r}, maʼyuk aʼtel jchajp!',
+        counter_vouch: '¡Maʼuk, ay kʼop kuʼun ta stojol {p}!',
+        note_dir_flee: '¿Ay machʼa {d} la yil {p}?',
+        note_dir_go: 'Lek, {p} baj ta {d}.',
+        note_flee_to: '¿Ay machʼa ta {r} la yil {p}?',
+        note_heading_to: 'Lek, {p} baj ta {r}.',
+        agree_suspect: '¡Jaʼ, joʼonuk ma lekuk ya kil {p}!',
+        skip_suggest: 'Maʼyuk to skʼop, ¡kʼaxukotik!',
+        agree_skip: '¡Lek, kʼaxukotik ora!',
+        disagree_skip: '¡Maʼuk, {p} tulan ma lekuk! ¡Votar me!'
+      }
+    }),
+
+    yue: makePack('zh-HK', 'zh-TW', {
+      rooms: {
+        upper_engine: '上引擎室', medbay: '醫療室', cafeteria: '餐廳', weapons: '武器室',
+        reactor: '反應爐', security: '監控室', electrical: '電力室', admin: '管理室',
+        o2: '氧氣室', navigation: '導航室', storage: '儲藏室', shields: '護盾室'
+      },
+      countries: {
+        poland: '波蘭', japan: '日本', usa: '美國', uk: '英國', france: '法國',
+        germany: '德國', italy: '義大利', sweden: '瑞典', spain: '西班牙',
+        brazil_ball: '巴西', swiss_ball: '瑞士', korea_ball: '韓國',
+        greece_ball: '希臘', turkey_ball: '土耳其', argentina_ball: '阿根廷', portugal: '葡萄牙',
+        china_ball: '中國', russia: '俄羅斯', north_korea: '北韓',
+        mexico_ball: '墨西哥', canada_ball: '加拿大'
+      },
+      dirs: { up: '北面(上)', down: '南面(下)', left: '西面(左)', right: '東面(右)' },
+      corridorFmt: '{r}隔籬走廊',
+      tpl: {
+        caller_body: '我喺{loc}見到{p}瞓低咗！',
+        caller_emergency: '大家聽我講！我撳咗緊急掣！',
+        saw_kill: '大鑊！我親眼睇到{p}喺{r}郁手！！',
+        saw_vent: '我睇到{p}喺{r}捐通風口啊！！',
+        saw_flee: '我睇到{p}由{r}急急腳走咗！',
+        saw_flee_to: '我撞到{p}跑去{r}嗰邊！',
+        saw_heading_to: '我睇到{p}行緊去{r}。',
+        saw_at: '我喺{r}見過{p}！',
+        saw_visual: '{p}喺{r}做咗可視化任務，係好人！〇',
+        saw_dir_flee: '我睇到{p}向{d}走咗佬！',
+        saw_dir_go: '我睇到{p}向{d}行咗過去。',
+        contradiction: '等陣先！{p}話自己喺{r}，但{w}喺{r2}睇到佢！',
+        vouch_visual: '{p}喺{r}做咗可視化任務，包好人！〇',
+        vouch_partner: '{p}同我一齊喺{r}，好人嚟！〇',
+        vouch_same_room: '係啊，我頭先都喺{r}見到{p}！',
+        vouch_route: '係啊，我喺{r}撞到{p}，路線啱晒！',
+        vouch_defend: '等陣！{p}同我喺{r}，應該冇事！',
+        vouch_thanks: '唔該晒！我真係做緊任務！',
+        alibi: '我頭先喺{r}做緊任務！',
+        alibi_move: '我由{r}行去{r2}！',
+        alibi_with: '我同{p}一齊喺{r}。',
+        alibi_alone: '我一個人喺{r}，冇其他人。',
+        alibi_forget: '呃，我好似喺{r}……唔太記得清！',
+        alibi_saw_person: '我喺嗰度見到{p}。',
+        alibi_saw_none: '我喺{r}完全見唔到任何人。',
+        alibi_route: '我經過{r}去{r2}！',
+        claim_innocent: '我係好人嚟㗎！一直喺{r}做任務！',
+        claim_not_with: '唔係！我冇同{p}一齊！',
+        deny: '唔係我！我真係喺{r}！',
+        deny_flee: '我冇走佬！我趕住去{r}做任務咋！',
+        deny_vent: '我冇捐通風口！我喺{r}！',
+        deny_room: '我冇去過{r}！我一直留喺{r2}！',
+        deny_pass_through: '我只係路過{r}去{r2}咋！',
+        frame: '{p}喺{r}附近鬼鬼祟祟好可疑！',
+        claim_suspect: '我覺得{p}好可疑！✕',
+        claim_lying: '{p}講嘢前言不對後語！係咪講大話？',
+        claim_saw_vent: '我睇到{p}捐通風口或者郁手！！',
+        claim_defend: '我覺得{p}似好人！咪住投先！',
+        ask_where: '{p}，你頭先喺邊度？',
+        ask_with: '{p}，你同邊個一齊？',
+        ask_saw: '{p}，你有冇見到邊個？',
+        ask_evidence: '等陣，冇證據唔好亂屈{p}喎！',
+        ask_body_room: '{p}喺出事嘅{r}？！做緊乜嘢？',
+        corroborate_body: '我都喺{r}見到{p}！超可疑！',
+        corroborate_safe: '我都喺{r}見到{p}，離現場好遠。',
+        corroborate_flee: '冇錯！我睇到{p}跑咗入{r}！！',
+        corroborate_dir_flee: '係！我喺{d}邊嘅{r}見到{p}！！',
+        corroborate_dir_go: '係啊，我都喺{d}邊嘅{r}見到{p}！',
+        counter_witness: '等陣！{p}嗰陣喺{r}喎！',
+        counter_dir: '但係{p}喺相反方向嘅{r}啊！',
+        counter_visual: '等陣！{p}喺{r}，冇做可視化任務！',
+        counter_vouch: '唔係喎，我有{p}嘅疑點！',
+        note_dir_flee: '有冇人喺{d}邊見過{p}？',
+        note_dir_go: '記低咗，{p}向{d}行咗。',
+        note_flee_to: '有冇人喺{r}見到{p}衝過去？',
+        note_heading_to: '記低咗，{p}去咗{r}。',
+        agree_suspect: '係喎，我都覺得{p}好可疑！',
+        skip_suggest: '未夠證據，不如跳過先啦！',
+        agree_skip: '同意，呢回合跳過睇多陣！',
+        disagree_skip: '唔得，{p}實在太可疑，投佢啦！'
+      }
+    }),
+
+    ca_indig: makePack('cr-CA', 'en-CA', {
+      rooms: {
+        upper_engine: 'ispimihk atoskêwikamik', medbay: 'maskihkîwikamik', cafeteria: 'mîcisowikamik', weapons: 'nôtinikêwin-kâmik',
+        reactor: 'iskotêwikamik', security: 'asawâpiwikamik', electrical: 'wâsaskotênikan', admin: 'pimâcihowin-kâmik',
+        o2: 'yôtin-kâmik', navigation: 'mêskanaw-kâmik', storage: 'astâwîwikamik', shields: 'nawasônâsowin'
+      },
+      countries: {
+        poland: 'Pôlant', japan: 'Câpan', usa: 'Kihci-môhkomân-askiy', uk: 'Âkanâsîw-askiy', france: 'Wêmistikôsiw-askiy',
+        germany: 'Alimâna', italy: 'Itali', sweden: 'Switin', spain: 'Ispên',
+        brazil_ball: 'Prâsil', swiss_ball: 'Swis', korea_ball: 'Kôriya',
+        greece_ball: 'Krîs', turkey_ball: 'Tôrki', argentina_ball: 'Arcantina', portugal: 'Pôrtikal',
+        china_ball: 'Câyina', russia: 'Râsiya', north_korea: 'Kîwêtinohk Kôriya',
+        mexico_ball: 'Mêksikô', canada_ball: 'Kânata'
+      },
+      dirs: { up: 'kîwêtinohk (ispimihk)', down: 'sâwanohk (atâmihk)', left: 'pahkisimôtâhk (namatinihk)', right: 'sâkâstênihk (kihciniskihk)' },
+      corridorFmt: 'mêskanaw kîkway {r}',
+      tpl: {
+        caller_body: 'nimiskawâw {p} ôta {loc}!',
+        caller_emergency: 'pêhtawik kahkiyaw! nikwaskwâtên ôma pîhtokwêwin!',
+        saw_kill: 'kîwâc! niwâpamâw {p} ê-nipahâw ôta {r}!!',
+        saw_vent: 'niwâpamâw {p} ê-pîhtokwêt wâti ôta {r}!!',
+        saw_flee: 'niwâpamâw {p} ê-tapasît ôta {r}!',
+        saw_flee_to: 'ninakiskawâw {p} ê-pimohtêt isi {r}!',
+        saw_heading_to: 'niwâpamâw {p} ê-itohtêt {r}.',
+        saw_at: 'niwâpamâw {p} ôta {r}!',
+        saw_visual: '{p} kî-atoskêw ê-nôkwan ôta {r}, miyo! 〇',
+        saw_dir_flee: 'niwâpamâw {p} ê-tapasît {d}!',
+        saw_dir_go: 'niwâpamâw {p} ê-itohtêt {d}.',
+        contradiction: 'pêho! {p} itwêw {r}, mâka {w} kî-wâpamêw {r2}!',
+        vouch_visual: '{p} kî-atoskêw ê-nôkwan ôta {r}! 〇',
+        vouch_partner: '{p} nîkân nîya ôta {r}! 〇',
+        vouch_same_room: 'êha, nîsta niwâpamâw {p} ôta {r}!',
+        vouch_route: 'êha! ninakiskawâw {p} ôta {r}!',
+        vouch_defend: 'pêho! {p} wîcêwôk nîya ôta {r}!',
+        vouch_thanks: 'kinanâskomitin! ê-atoskêyân ôma!',
+        alibi: 'nikî-ayân ôta {r} ê-atoskêyân!',
+        alibi_move: 'nikî-itohtân {r} → {r2}!',
+        alibi_with: 'niwîcêwâw {p} ôta {r}.',
+        alibi_alone: 'niyikohk nikî-ayân ôta {r}.',
+        alibi_forget: 'êha, mâskôc {r}… namôya nikiskisin!',
+        alibi_saw_person: 'niwâpamâw {p} êkota.',
+        alibi_saw_none: 'namôya awiyak niwâpamâw ôta {r}.',
+        alibi_route: 'nikî-pâskitên {r} isi {r2}!',
+        claim_innocent: 'miyo-ayisiyiniw nîya! {r} ê-atoskêyân!',
+        claim_not_with: 'namôya! namôya niwîcêwâw {p}!',
+        deny: 'namôya nîya! tâpwê nikî-ayân ôta {r}!',
+        deny_flee: 'namôya nitapasîn! ni-itohtân {r} atoskéwin!',
+        deny_vent: 'namôya nipîhtokwân wâti! {r} nikî-ayân!',
+        deny_room: 'namôya nikî-ayân {r}! nikî-ayân {r2}!',
+        deny_pass_through: 'piko nikî-pâskitên {r} isi {r2}!',
+        frame: '{p} maci-pimohtêw ôta {r}!',
+        claim_suspect: 'ni-itêyihtên {p} maci! ✕',
+        claim_lying: '{p} ê-kiyâskit! namôya tâpwêw!',
+        claim_saw_vent: 'niwâpamâw {p} wâti ahpô nipahâw!!',
+        claim_defend: 'miyo {p}! êkâya kipahik!',
+        ask_where: '{p}, tânitê kî-ayâyan?',
+        ask_with: '{p}, awîna kî-wîcêwat?',
+        ask_saw: '{p}, kî-wâpamâw cî awiyak?',
+        ask_evidence: 'pêho, tânitê kiskêyihtamowin {p}?',
+        ask_body_room: '{p} kî-ayâw cî ôta {r}?!',
+        corroborate_body: 'nîsta niwâpamâw {p} ôta {r}! maci!',
+        corroborate_safe: 'niwâpamâw {p} ôta {r}, wâhyaw.',
+        corroborate_flee: 'tâpwê! niwâpamâw {p} {r}!!',
+        corroborate_dir_flee: 'êha! niwâpamâw {p} {r} {d}!!',
+        corroborate_dir_go: 'êha, nîsta niwâpamâw {p} {r} {d}!',
+        counter_witness: 'pêho! {p} kî-ayâw ôta {r}!',
+        counter_dir: '{p} kî-ayâw kotaka {r}!',
+        counter_visual: 'pêho! {p} kî-ayâw {r}, namôya ê-nôkwan!',
+        counter_vouch: 'namôya, nitayân kiskêyihtamowin {p}!',
+        note_dir_flee: 'awiyak cî {d} kî-wâpamêw {p}?',
+        note_dir_go: 'miyo, {p} kî-itohtêw {d}.',
+        note_flee_to: 'awiyak cî {r} kî-wâpamêw {p}?',
+        note_heading_to: 'miyo, {p} kî-itohtêw {r}.',
+        agree_suspect: 'êha, nîsta {p} maci ni-itêyihtên!',
+        skip_suggest: 'namôya ê-kiskêyihtamahk, nakatâk!',
+        agree_skip: 'miyo, nakatâk mêkwâc!',
+        disagree_skip: 'namôya, {p} ôsâm maci! kâh-itwêtân!'
       }
     })
   };
