@@ -3135,6 +3135,84 @@ window.PBRenderer = (() => {
         drawEyes(ctx, r, mood, lookX, lookY, { yOffset: -0.12 });
         break;
 
+      case 'mongolia_ball':
+        drawFlagCircle(ctx, r, () => {
+          // Three equal vertical bands: crimson red, sky blue, crimson red
+          ctx.fillStyle = '#da2032'; ctx.fillRect(-r, -r, r * 0.67, r * 2);
+          ctx.fillStyle = '#0066b3'; ctx.fillRect(-r * 0.33, -r, r * 0.66, r * 2);
+          ctx.fillStyle = '#da2032'; ctx.fillRect(r * 0.33, -r, r * 0.67, r * 2);
+          // Golden Soyombo emblem centered vertically in left red band (clear of left eye at -0.33r)
+          ctx.save();
+          const sx = -r * 0.65;
+          ctx.fillStyle = '#ffd900';
+          // Top 3-tongued flame
+          ctx.beginPath();
+          ctx.moveTo(sx, -r * 0.44);
+          ctx.quadraticCurveTo(sx + r * 0.035, -r * 0.36, sx + r * 0.04, -r * 0.32);
+          ctx.quadraticCurveTo(sx + r * 0.075, -r * 0.38, sx + r * 0.085, -r * 0.40);
+          ctx.quadraticCurveTo(sx + r * 0.095, -r * 0.31, sx + r * 0.045, -r * 0.27);
+          ctx.lineTo(sx - r * 0.045, -r * 0.27);
+          ctx.quadraticCurveTo(sx - r * 0.095, -r * 0.31, sx - r * 0.085, -r * 0.40);
+          ctx.quadraticCurveTo(sx - r * 0.075, -r * 0.38, sx - r * 0.04, -r * 0.32);
+          ctx.quadraticCurveTo(sx - r * 0.035, -r * 0.36, sx, -r * 0.44);
+          ctx.closePath();
+          ctx.fill();
+          // Sun circle
+          ctx.beginPath();
+          ctx.arc(sx, -r * 0.20, r * 0.055, 0, Math.PI * 2);
+          ctx.fill();
+          // Upward crescent moon
+          ctx.beginPath();
+          ctx.arc(sx, -r * 0.14, r * 0.08, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx.arc(sx, -r * 0.165, r * 0.068, 0.88 * Math.PI, 0.12 * Math.PI, true);
+          ctx.closePath();
+          ctx.fill();
+          // Two vertical side pillars
+          ctx.fillRect(sx - r * 0.115, -r * 0.07, r * 0.03, r * 0.39);
+          ctx.fillRect(sx + r * 0.085, -r * 0.07, r * 0.03, r * 0.39);
+          // Top downward-pointing triangle
+          ctx.beginPath();
+          ctx.moveTo(sx - r * 0.07, -r * 0.07);
+          ctx.lineTo(sx + r * 0.07, -r * 0.07);
+          ctx.lineTo(sx, 0);
+          ctx.closePath();
+          ctx.fill();
+          // Top horizontal bar
+          ctx.fillRect(sx - r * 0.07, r * 0.02, r * 0.14, r * 0.028);
+          // Center yin-yang circle
+          ctx.beginPath();
+          ctx.arc(sx, r * 0.12, r * 0.065, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#da2032';
+          ctx.lineWidth = Math.max(0.8, r * 0.016);
+          ctx.beginPath();
+          ctx.arc(sx, r * 0.088, r * 0.032, Math.PI * 0.5, Math.PI * 1.5);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(sx, r * 0.152, r * 0.032, -Math.PI * 0.5, Math.PI * 0.5);
+          ctx.stroke();
+          ctx.fillStyle = '#da2032';
+          ctx.beginPath();
+          ctx.arc(sx, r * 0.088, r * 0.012, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(sx, r * 0.152, r * 0.012, 0, Math.PI * 2);
+          ctx.fill();
+          // Bottom horizontal bar
+          ctx.fillStyle = '#ffd900';
+          ctx.fillRect(sx - r * 0.07, r * 0.21, r * 0.14, r * 0.028);
+          // Bottom downward-pointing triangle
+          ctx.beginPath();
+          ctx.moveTo(sx - r * 0.07, r * 0.25);
+          ctx.lineTo(sx + r * 0.07, r * 0.25);
+          ctx.lineTo(sx, r * 0.32);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+        drawEyes(ctx, r, mood, lookX, lookY);
+        break;
+
       case 'australia_ball':
         drawFlagCircle(ctx, r, () => {
           ctx.fillStyle = '#012169'; ctx.fillRect(-r, -r, r * 2, r * 2);

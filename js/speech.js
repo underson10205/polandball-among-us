@@ -27,13 +27,16 @@
     canada_ball: { pitch: 0.98, rate: 1.44, voiceSlot: 4 },
     egypt_ball: { pitch: 0.90, rate: 1.50, voiceSlot: 5 },
     saudi_ball: { pitch: 0.76, rate: 1.42, voiceSlot: 6 },
-    iran_ball: { pitch: 1.06, rate: 1.56, voiceSlot: 7 }
+    iran_ball: { pitch: 1.06, rate: 1.56, voiceSlot: 7 },
+    mongolia_ball: { pitch: 0.74, rate: 1.48, voiceSlot: 0 }
   };
 
   var VOICE_NAME_HINTS = {
     ar: /arabic|العربية|majed|maged|tarik|laila|hamed|zariyah|naayf|salma|shakir/i,
     fa: /persian|farsi|فارسی/i,
-    ur: /urdu|اردو/i
+    ur: /urdu|اردو/i,
+    mn: /mongol|монгол/i,
+    kk: /kazakh|қазақ/i
   };
 
   var SCRIPT_COMPAT = {
@@ -42,7 +45,7 @@
     devanagari: ['hi', 'ne', 'mr'],
     bengali: ['bn'],
     gurmukhi: ['pa'],
-    cyrillic: ['ru', 'uk', 'bg', 'sr', 'be', 'kk', 'tt', 'ba', 'ce', 'cv', 'av', 'kbd'],
+    cyrillic: ['ru', 'uk', 'bg', 'sr', 'be', 'kk', 'tt', 'ba', 'ce', 'cv', 'av', 'kbd', 'mn', 'xal', 'bua', 'tyv'],
     greek: ['el'],
     armenian: ['hy'],
     thai: ['th'],
@@ -369,7 +372,7 @@
     'ә': 'a', 'ө': 'o', 'ү': 'u', 'ӳ': 'u', 'җ': 'j', 'ң': 'ng', 'һ': 'h',
     'ғ': 'gh', 'ҙ': 'dh', 'ҡ': 'q', 'ҫ': 's', 'ă': 'a', 'ĕ': 'e', 'ç': 's',
     'ӏ': '', 'і': 'i', 'ї': 'yi', 'є': 'ye', 'ў': 'u', 'қ': 'q',
-    'ҷ': 'j', 'ҳ': 'h', 'ä': 'a', 'ÿ': 'u',
+    'ҷ': 'j', 'ҳ': 'h', 'ұ': 'u', 'ä': 'a', 'ÿ': 'u',
     'А': 'A', 'Б': 'B', 'В': 'V', 'Г': 'G', 'Д': 'D', 'Е': 'E', 'Ё': 'Yo',
     'Ж': 'Zh', 'З': 'Z', 'И': 'I', 'Й': 'Y', 'К': 'K', 'Л': 'L', 'М': 'M',
     'Н': 'N', 'О': 'O', 'П': 'P', 'Р': 'R', 'С': 'S', 'Т': 'T', 'У': 'U',
@@ -377,7 +380,7 @@
     'Ъ': '', 'Ы': 'Y', 'Ь': '', 'Э': 'E', 'Ю': 'Yu', 'Я': 'Ya',
     'Ә': 'A', 'Ө': 'O', 'Ү': 'U', 'Ӳ': 'U', 'Җ': 'J', 'Ң': 'Ng', 'Һ': 'H',
     'Ғ': 'Gh', 'Ҙ': 'Dh', 'Ҡ': 'Q', 'Ҫ': 'S', 'Ӑ': 'A', 'Ӗ': 'E', 'Ç': 'S',
-    'Ӏ': '', 'І': 'I', 'Ї': 'Yi', 'Є': 'Ye', 'Ў': 'U', 'Қ': 'Q'
+    'Ӏ': '', 'І': 'I', 'Ї': 'Yi', 'Є': 'Ye', 'Ў': 'U', 'Қ': 'Q', 'Ұ': 'U'
   };
 
   var GREEK_MAP = {

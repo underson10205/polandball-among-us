@@ -85,8 +85,8 @@ async function saveShot(page, name) {
     await desk.ev("document.getElementById('btn-mode-solo').click()");
     await sleep(400);
     const countryCount = await desk.ev("document.querySelectorAll('#country-picker .country-tile').length");
-    if (countryCount !== 24) throw new Error('Expected 24 country tiles, got ' + countryCount);
-    const newTilesOk = await desk.ev("['china_ball','russia','north_korea','mexico_ball','canada_ball','egypt_ball','saudi_ball','iran_ball'].every(id => !!document.querySelector('#country-picker [data-country-id=\"' + id + '\"]'))");
+    if (countryCount !== 25) throw new Error('Expected 25 country tiles, got ' + countryCount);
+    const newTilesOk = await desk.ev("['china_ball','russia','north_korea','mexico_ball','canada_ball','egypt_ball','saudi_ball','iran_ball','mongolia_ball'].every(id => !!document.querySelector('#country-picker [data-country-id=\"' + id + '\"]'))");
     if (!newTilesOk) throw new Error('Missing expected new country tile in lobby');
 
     await desk.ev("document.querySelector('[data-country-id=\"japan\"]').click()");
@@ -263,12 +263,12 @@ async function saveShot(page, name) {
     const meetActive = await desk.ev("document.getElementById('screen-meeting').classList.contains('active')");
     if (!meetActive) throw new Error('Meeting screen did not open');
 
-    // Verify caller-first spotlight prompt & 1.5x distinct voice profiles across all 24 countries
+    // Verify caller-first spotlight prompt & 1.5x distinct voice profiles across all 25 countries
     const waitingCaller = await desk.ev("document.getElementById('meeting-spotlight').classList.contains('waiting-caller')");
     if (!waitingCaller) throw new Error('Expected waiting-caller spotlight when human opens meeting');
     const voiceCheck = await desk.ev(`(async () => {
       const profs = Object.values(PBAmongSpeech.VOICE_PROFILES);
-      const allFast = profs.length === 24 && profs.every(p => p.rate >= 1.35 && p.rate <= 1.75);
+      const allFast = profs.length === 25 && profs.every(p => p.rate >= 1.35 && p.rate <= 1.75);
       const p1 = PBAmongSpeech.getProfile('japan');
       const p2 = PBAmongSpeech.getProfile('usa');
       const cleaned = PBAmongSpeech.cleanText('武器庫（ぶきこ）で見た！') === '武器庫で見た！';
@@ -305,7 +305,7 @@ async function saveShot(page, name) {
         synth.cancel = origCancel;
       }
     })()`);
-    if (!voiceCheck) throw new Error('Expected 24 fast 1.5x voices, no furigana, and non-interrupting FIFO queue');
+    if (!voiceCheck) throw new Error('Expected 25 fast 1.5x voices, no furigana, and non-interrupting FIFO queue');
 
     // Advance speakers via "みんなに聞く / つぎの人へ" until CPUs speak & populate summary board
     let msgCountBefore = 0;

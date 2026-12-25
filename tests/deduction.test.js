@@ -605,6 +605,27 @@ function testCountryLanguageModeAndFallback() {
     assert.strictEqual(!!irP.spokenLang.rtl, expRtl, `Iran ${expected} rtl=${expRtl}`);
   }
 
+  // 10b. Added country: Mongolia (all 7 entries, LTR Cyrillic/CJK)
+  const mnP = st.players[6];
+  mnP.countryId = 'mongolia_ball'; mnP.role = 'crewmate'; mnP.alive = true;
+  const mnCases = [
+    [0.0, 'mn'],
+    [0.93, 'kk'],
+    [0.96, 'xal'],
+    [0.975, 'bua'],
+    [0.987, 'tyv'],
+    [0.992, 'zh'],
+    [0.998, 'ru']
+  ];
+  for (let i = 0; i < mnCases.length; i++) {
+    brain.humanStatementKeys = {};
+    brain.pendingReplies = [];
+    const [rv, expected] = mnCases[i];
+    const m = withFixedRandom(rv, () => Deduction.processHumanStatement(st, brain, mnP.id, { kind: 'ask_where', targetId: st.players[0].id }));
+    assert(m && m.langCode === expected && m.jaText && m.text && m.text !== m.jaText, `Mongolia rolls ${expected} at rng=${rv} (got ${m && m.langCode})`);
+    assert.strictEqual(!!mnP.spokenLang.rtl, false, `Mongolia ${expected} rtl=false`);
+  }
+
   // 11. Default ja mode produces plain Japanese without langCode/jaText
   st.settings.languageMode = 'ja';
   const jaModeMsg = Deduction.processHumanStatement(st, brain, st.players[0].id, { kind: 'skip_suggest' });

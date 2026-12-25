@@ -104,7 +104,7 @@ function testExhaustive77PacksAudit() {
   const keys = ['caller_body', 'alibi', 'contradiction', 'claim_suspect', 'ask_where', 'skip_suggest'];
   const nonLatinRe = /[\u0370-\u06FF\u0900-\u0E7F\uAC00-\uD7AF]/;
   const codes = Object.keys(Lang.LANG_PACKS);
-  assert(codes.length >= 77, `Expected >= 77 packs, got ${codes.length}`);
+  assert(codes.length >= 82, `Expected >= 82 packs, got ${codes.length}`);
 
   let checks = 0;
   for (const code of codes) {
@@ -197,11 +197,52 @@ async function testRuntimeOnerrorAutoRetry() {
   }
 }
 
+function testMongolianCyrillicPacks() {
+  const jpPcVoices = [
+    { name: 'Microsoft Ayumi', lang: 'ja-JP', voiceURI: 'ayumi' },
+    { name: 'Microsoft Zira', lang: 'en-US', voiceURI: 'zira' }
+  ];
+  const ruVoices = [
+    { name: 'Irina', lang: 'ru-RU', voiceURI: 'irina' },
+    { name: 'Microsoft Zira', lang: 'en-US', voiceURI: 'zira' }
+  ];
+  const dummyState = {
+    players: [{ id: 'p0', countryId: 'uk' }, { id: 'p1', countryId: 'mongolia_ball' }],
+    playersById: {
+      p0: { id: 'p0', countryId: 'uk' },
+      p1: { id: 'p1', countryId: 'mongolia_ball' }
+    }
+  };
+  const cases = [
+    ['mn', 'mn-MN'],
+    ['kk', 'kk-KZ'],
+    ['xal', 'xal-MN'],
+    ['bua', 'bua-RU'],
+    ['tyv', 'tyv-RU']
+  ];
+  for (const [code, sLang] of cases) {
+    const sample = Lang.formatUtterance(code, { key: 'saw_at', targetId: 'p0', roomId: 'cafeteria' }, dummyState);
+    const pEn = Speech.prepareSpeechPlan(sample, sLang, 'ru-RU', 0, { voices: jpPcVoices });
+    assert.strictEqual(pEn.usedPhoneticFallback, true, `${code} uses phonetic fallback without ru/mn/kk voice`);
+    assert.strictEqual(pEn.voice.lang, 'en-US', `${code} falls back to en-US voice`);
+    assert(!/[\u0400-\u04FF]/.test(pEn.text), `${code} leaked Cyrillic chars: ${pEn.text}`);
+    if (code === 'kk') {
+      assert(/Ulybritaniya/i.test(pEn.text), `Expected Kazakh Ұлыбритания -> Ulybritaniya, got: ${pEn.text}`);
+    }
+    const pRu = Speech.prepareSpeechPlan(sample, sLang, 'ru-RU', 0, { voices: ruVoices });
+    assert.strictEqual(pRu.usedNativeVoice, true, `${code} matches compatible ru-RU voice`);
+    assert.strictEqual(pRu.voice.lang, 'ru-RU', `${code} picked ru-RU voice`);
+    assert.strictEqual(pRu.text, sample, `${code} preserves Cyrillic for ru-RU voice`);
+  }
+  console.log('✓ Mongolia Cyrillic packs (mn, kk w/ Ұ, xal, bua, tyv) phonetic fallback and ru-RU voice matching verified');
+}
+
 (async () => {
   testArabicOnJapanesePcVoices();
   testArabicOnJapaneseOnlyVoices();
   testArabicNativeVoiceOnIpad();
   testPersianAndUrduNormalizationAndFallback();
+  testMongolianCyrillicPacks();
   testExhaustive77PacksAudit();
   await testRuntimeOnerrorAutoRetry();
   console.log('ALL SPEECH TESTS PASSED!');
