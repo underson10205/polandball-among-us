@@ -567,18 +567,18 @@ function testImpostorCpuPatienceAndWitnessAbort() {
 }
 
 function testConfigurableCpuCount() {
-  // Verify 26-player Cafeteria spawn ring is walkable & non-overlapping
-  const spawns26 = [];
-  for (let i = 0; i < 26; i++) {
-    const sp = MapMod.getCafeteriaSpawn(i, 26);
-    assert(MapMod.isWalkable(sp.x, sp.y), `26-player spawn ${i} walkable at (${sp.x},${sp.y})`);
-    spawns26.push(sp);
+  // Verify 27-player Cafeteria spawn ring is walkable & non-overlapping
+  const spawns27 = [];
+  for (let i = 0; i < 27; i++) {
+    const sp = MapMod.getCafeteriaSpawn(i, 27);
+    assert(MapMod.isWalkable(sp.x, sp.y), `27-player spawn ${i} walkable at (${sp.x},${sp.y})`);
+    spawns27.push(sp);
   }
-  for (let i = 0; i < 26; i++) {
-    const a = spawns26[i];
-    const b = spawns26[(i + 1) % 26];
+  for (let i = 0; i < 27; i++) {
+    const a = spawns27[i];
+    const b = spawns27[(i + 1) % 27];
     const d = Math.hypot(b.x - a.x, b.y - a.y);
-    assert(d >= 40, `26-player adjacent spawns ${i}/${(i + 1) % 26} spaced >= 40px (got ${d.toFixed(1)})`);
+    assert(d >= 40, `27-player adjacent spawns ${i}/${(i + 1) % 27} spaced >= 40px (got ${d.toFixed(1)})`);
   }
 
   // 1) Solo with cpuCount: 0 -> 1 player practice mode, 0 impostors, no premature gameover
@@ -615,8 +615,8 @@ function testConfigurableCpuCount() {
   assert.strictEqual(st2.phase, 'gameover', '1v1 kill ends match');
   assert.strictEqual(st2.winner, 'impostor', '1v1 kill gives impostor victory');
 
-  // 3) Solo cpuCount 5, 10, 15, 20, 25 -> exact total, unique countries, expected impostor counts
-  for (const n of [5, 10, 15, 20, 25]) {
+  // 3) Solo cpuCount 5, 10, 15, 20, 26 -> exact total, unique countries, expected impostor counts
+  for (const n of [5, 10, 15, 20, 26]) {
     const stN = Engine.createLobbyState('ホスト', 'japan');
     Engine.startMatch(stN, { cpuCount: n, impostorCount: 4, gracePeriodSec: 0 });
     assert.strictEqual(stN.players.length, 1 + n, `cpuCount:${n} creates ${1 + n} players`);
@@ -633,16 +633,16 @@ function testConfigurableCpuCount() {
   assert.strictEqual(stSmall.players.length, 4, 'cpuCount:3 -> total 4');
   assert.strictEqual(stSmall.players.filter((p) => p.role === 'impostor').length, 1, 'total 4 clamps impostors to 1');
 
-  // 5) 3 humans + cpuCount: 25 -> caps cleanly to 26 total (3 humans + 23 CPUs)
+  // 5) 3 humans + cpuCount: 26 -> caps cleanly to 27 total (3 humans + 24 CPUs)
   const stCap = Engine.createLobbyState('パパ', 'japan');
   Engine.addOrUpdateHuman(stCap, 1, '兄', 'usa');
   Engine.addOrUpdateHuman(stCap, 2, '弟', 'poland');
-  Engine.startMatch(stCap, { cpuCount: 25, impostorCount: 4 });
-  assert.strictEqual(stCap.players.length, 26, '3 humans + cpuCount:25 caps to 26');
-  assert.strictEqual(stCap.players.filter((p) => p.isCpu).length, 23, '23 CPUs after cap');
-  assert.strictEqual(new Set(stCap.players.map((p) => p.countryId)).size, 26, 'All 26 countries unique');
+  Engine.startMatch(stCap, { cpuCount: 26, impostorCount: 4 });
+  assert.strictEqual(stCap.players.length, 27, '3 humans + cpuCount:26 caps to 27');
+  assert.strictEqual(stCap.players.filter((p) => p.isCpu).length, 24, '24 CPUs after cap');
+  assert.strictEqual(new Set(stCap.players.map((p) => p.countryId)).size, 27, 'All 27 countries unique');
 
-  console.log('✓ Configurable CPU count (0, 3, 5, 10, 15, 20, 25), impostor clamp, 1P practice, 1v1, and 26-country cap verified');
+  console.log('✓ Configurable CPU count (0, 3, 5, 10, 15, 20, 26), impostor clamp, 1P practice, 1v1, and 27-country cap verified');
 }
 
 function testRandomCpuCountries() {
@@ -661,11 +661,12 @@ function testRandomCpuCountries() {
   // Changing human country removes newly chosen country & restores released country without duplicates
   const stSync = Engine.createLobbyState('ホスト', 'japan');
   const prevChoice = stSync.lobbyCpuCountries[0];
+  const swapTarget = prevChoice === 'france' ? 'germany' : 'france';
   Engine.addOrUpdateHuman(stSync, 1, 'ゲスト', prevChoice);
   assert(!stSync.lobbyCpuCountries.includes(prevChoice), 'Newly picked human country removed from CPU pool');
   assert.strictEqual(stSync.lobbyCpuCountries.length, totalCountries - 2, 'Pool shrinks to match 2 humans');
-  Engine.addOrUpdateHuman(stSync, 1, 'ゲスト', 'france');
-  assert(!stSync.lobbyCpuCountries.includes('france'), 'Updated human country removed');
+  Engine.addOrUpdateHuman(stSync, 1, 'ゲスト', swapTarget);
+  assert(!stSync.lobbyCpuCountries.includes(swapTarget), 'Updated human country removed');
   assert(stSync.lobbyCpuCountries.includes(prevChoice), 'Released country restored to CPU pool');
   assert.strictEqual(new Set(stSync.lobbyCpuCountries).size, totalCountries - 2, 'No duplicates after human swap');
 
@@ -690,7 +691,7 @@ function testRandomCpuCountries() {
   // randomizeLobbyCpuCountries re-rolls on demand
   Engine.randomizeLobbyCpuCountries(stSync);
   assert.strictEqual(stSync.lobbyCpuCountries.length, totalCountries - 2, 'randomizeLobbyCpuCountries keeps exact unused count');
-  assert(!stSync.lobbyCpuCountries.includes('japan') && !stSync.lobbyCpuCountries.includes('france'), 'Excludes all human countries');
+  assert(!stSync.lobbyCpuCountries.includes('japan') && !stSync.lobbyCpuCountries.includes(swapTarget), 'Excludes all human countries');
 
   console.log('✓ Random CPU country pool, human swap sync, snapshot parity, and reshuffle verified');
 }

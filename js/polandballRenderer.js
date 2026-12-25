@@ -3225,6 +3225,22 @@ window.PBRenderer = (() => {
         drawEyes(ctx, r, mood, lookX, lookY);
         break;
 
+      case 'uae_ball':
+        drawFlagCircle(ctx, r, () => {
+          // Right 3/4 horizontal tricolor: green, white, black
+          ctx.fillStyle = '#00732f';
+          ctx.fillRect(-r * 0.50, -r, r * 1.50, r * 0.67);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-r * 0.50, -r * 0.33, r * 1.50, r * 0.66);
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(-r * 0.50, r * 0.33, r * 1.50, r * 0.67);
+          // Left 1/4 vertical red hoist band
+          ctx.fillStyle = '#ff0000';
+          ctx.fillRect(-r, -r, r * 0.50, r * 2);
+        });
+        drawEyes(ctx, r, mood, lookX, lookY);
+        break;
+
       case 'australia_ball':
         drawFlagCircle(ctx, r, () => {
           ctx.fillStyle = '#012169'; ctx.fillRect(-r, -r, r * 2, r * 2);

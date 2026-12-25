@@ -104,7 +104,7 @@ function testExhaustive77PacksAudit() {
   const keys = ['caller_body', 'alibi', 'contradiction', 'claim_suspect', 'ask_where', 'skip_suggest'];
   const nonLatinRe = /[\u0370-\u06FF\u0900-\u0E7F\uAC00-\uD7AF]/;
   const codes = Object.keys(Lang.LANG_PACKS);
-  assert(codes.length >= 86, `Expected >= 86 packs, got ${codes.length}`);
+  assert(codes.length >= 89, `Expected >= 89 packs, got ${codes.length}`);
 
   let checks = 0;
   for (const code of codes) {
@@ -275,6 +275,61 @@ function testPalauMicronesianPacks() {
   console.log('✓ Palau Micronesian packs (pau, sov, tox, yap) Latin speech & id-ID fallback verified');
 }
 
+function testUaeNewScriptPacks() {
+  const jpPcVoices = [
+    { name: 'Microsoft Ayumi', lang: 'ja-JP', voiceURI: 'ayumi' },
+    { name: 'Microsoft Zira', lang: 'en-US', voiceURI: 'zira' }
+  ];
+  const jaOnly = [{ name: 'Microsoft Ayumi', lang: 'ja-JP', voiceURI: 'ayumi' }];
+  const mlVoices = [{ name: 'Sobhana', lang: 'ml-IN', voiceURI: 'sobhana' }];
+  const taVoices = [{ name: 'Pallavi', lang: 'ta-IN', voiceURI: 'pallavi' }];
+  const arOnlyIpad = [{ name: 'Majed', lang: 'ar-001', voiceURI: 'majed' }];
+
+  const dummyState = {
+    players: [{ id: 'p0', countryId: 'japan' }, { id: 'p1', countryId: 'uae_ball' }],
+    playersById: {
+      p0: { id: 'p0', countryId: 'japan' },
+      p1: { id: 'p1', countryId: 'uae_ball' }
+    }
+  };
+
+  // Malayalam (ml)
+  const mlText = Lang.formatUtterance('ml', { key: 'saw_at', targetId: 'p0', roomId: 'cafeteria' }, dummyState);
+  assert.strictEqual(Speech.detectPrimaryScript(mlText), 'malayalam', 'Detects Malayalam script');
+  const mlNat = Speech.prepareSpeechPlan(mlText, 'ml-IN', 'ml-IN', 2, { voices: mlVoices });
+  assert.strictEqual(mlNat.usedNativeVoice, true, 'ml uses native ml-IN voice when available');
+  assert.strictEqual(mlNat.voice.lang, 'ml-IN', 'ml picked ml-IN voice');
+  const mlEn = Speech.prepareSpeechPlan(mlText, 'ml-IN', 'ml-IN', 2, { voices: jpPcVoices });
+  assert.strictEqual(mlEn.usedPhoneticFallback, true, 'ml uses phonetic fallback on JP PC');
+  assert(!/[\u0D00-\u0D7F]/.test(mlEn.text), `ml leaked Malayalam chars: ${mlEn.text}`);
+  const mlJa = Speech.prepareSpeechPlan(mlText, 'ml-IN', 'ml-IN', 2, { voices: jaOnly });
+  assert(!/[\u0D00-\u0D7F]/.test(mlJa.text) && /[ァ-ヶー]/.test(mlJa.text), `ml Katakana fallback failed: ${mlJa.text}`);
+
+  // Tamil (ta)
+  const taText = Lang.formatUtterance('ta', { key: 'saw_at', targetId: 'p0', roomId: 'cafeteria' }, dummyState);
+  assert.strictEqual(Speech.detectPrimaryScript(taText), 'tamil', 'Detects Tamil script');
+  const taNat = Speech.prepareSpeechPlan(taText, 'ta-IN', 'ta-IN', 2, { voices: taVoices });
+  assert.strictEqual(taNat.usedNativeVoice, true, 'ta uses native ta-IN voice when available');
+  assert.strictEqual(taNat.voice.lang, 'ta-IN', 'ta picked ta-IN voice');
+  const taEn = Speech.prepareSpeechPlan(taText, 'ta-IN', 'ta-IN', 2, { voices: jpPcVoices });
+  assert.strictEqual(taEn.usedPhoneticFallback, true, 'ta uses phonetic fallback on JP PC');
+  assert(!/[\u0B80-\u0BFF]/.test(taEn.text), `ta leaked Tamil chars: ${taEn.text}`);
+  const taJa = Speech.prepareSpeechPlan(taText, 'ta-IN', 'ta-IN', 2, { voices: jaOnly });
+  assert(!/[\u0B80-\u0BFF]/.test(taJa.text) && /[ァ-ヶー]/.test(taJa.text), `ta Katakana fallback failed: ${taJa.text}`);
+
+  // Pashto (ps)
+  const psSample = 'ټول واورئ! څه ځای کې ډېر ړوند ږغ ښه ګڼلې ۍ';
+  const psAr = Speech.prepareSpeechPlan(psSample, 'ps-AF', 'ar-SA', 2, { voices: arOnlyIpad });
+  assert.strictEqual(psAr.usedNativeVoice, true, 'ps falls back to compatible ar-001');
+  assert(!/[ټڅځډړږښګڼېۍۀ\u200C]/.test(psAr.text), `ps non-Arabic glyphs must be normalized: ${psAr.text}`);
+  const psText = Lang.formatUtterance('ps', { key: 'saw_at', targetId: 'p0', roomId: 'cafeteria' }, dummyState);
+  const psEn = Speech.prepareSpeechPlan(psText, 'ps-AF', 'ar-SA', 2, { voices: jpPcVoices });
+  assert.strictEqual(psEn.usedPhoneticFallback, true, 'ps uses phonetic fallback on JP PC');
+  assert(!/[\u0600-\u06FF]/.test(psEn.text), `ps leaked Perso-Arabic chars: ${psEn.text}`);
+
+  console.log('✓ UAE packs (ml Malayalam, ta Tamil, ps Pashto) script detection, native/ar-001 norm, Latin & Katakana fallback verified');
+}
+
 (async () => {
   testArabicOnJapanesePcVoices();
   testArabicOnJapaneseOnlyVoices();
@@ -282,6 +337,7 @@ function testPalauMicronesianPacks() {
   testPersianAndUrduNormalizationAndFallback();
   testMongolianCyrillicPacks();
   testPalauMicronesianPacks();
+  testUaeNewScriptPacks();
   testExhaustive77PacksAudit();
   await testRuntimeOnerrorAutoRetry();
   console.log('ALL SPEECH TESTS PASSED!');

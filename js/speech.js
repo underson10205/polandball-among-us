@@ -29,23 +29,29 @@
     saudi_ball: { pitch: 0.76, rate: 1.42, voiceSlot: 6 },
     iran_ball: { pitch: 1.06, rate: 1.56, voiceSlot: 7 },
     mongolia_ball: { pitch: 0.74, rate: 1.48, voiceSlot: 0 },
-    palau_ball: { pitch: 1.26, rate: 1.54, voiceSlot: 1 }
+    palau_ball: { pitch: 1.26, rate: 1.54, voiceSlot: 1 },
+    uae_ball: { pitch: 0.86, rate: 1.46, voiceSlot: 2 }
   };
 
   var VOICE_NAME_HINTS = {
     ar: /arabic|العربية|majed|maged|tarik|laila|hamed|zariyah|naayf|salma|shakir/i,
     fa: /persian|farsi|فارسی/i,
     ur: /urdu|اردو/i,
+    ps: /pashto|پښتو|latifa|gul\s*nawaz/i,
+    ml: /malayalam|മലയാളം|sobhana|midhun/i,
+    ta: /tamil|தமிழ்|pallavi|valluvar|vani/i,
     mn: /mongol|монгол/i,
     kk: /kazakh|қазақ/i
   };
 
   var SCRIPT_COMPAT = {
-    arabic: ['ar', 'fa', 'ur'],
+    arabic: ['ar', 'fa', 'ur', 'ps'],
     hebrew: ['he', 'iw', 'yi'],
     devanagari: ['hi', 'ne', 'mr'],
     bengali: ['bn'],
     gurmukhi: ['pa'],
+    malayalam: ['ml'],
+    tamil: ['ta'],
     cyrillic: ['ru', 'uk', 'bg', 'sr', 'be', 'kk', 'tt', 'ba', 'ce', 'cv', 'av', 'kbd', 'mn', 'xal', 'bua', 'tyv'],
     greek: ['el'],
     armenian: ['hy'],
@@ -55,7 +61,7 @@
     ja: ['ja']
   };
 
-  var PERSO_ARABIC_NORM_RE = /[پچژگکیہٹڈڑںےھ]/;
+  var PERSO_ARABIC_NORM_RE = /[پچژگکیہٹڈڑںےھټڅځډړږښګڼېۍۀ\u200C]/;
   var PERSO_ARABIC_NORM_MAP = {
     'پ': 'ب',
     'چ': 'ج',
@@ -69,7 +75,20 @@
     'ڈ': 'د',
     'ڑ': 'ر',
     'ں': 'ن',
-    'ھ': 'ه'
+    'ھ': 'ه',
+    'ټ': 'ت',
+    'څ': 'س',
+    'ځ': 'ز',
+    'ډ': 'د',
+    'ړ': 'ر',
+    'ږ': 'ز',
+    'ښ': 'ش',
+    'ګ': 'ك',
+    'ڼ': 'ن',
+    'ې': 'ي',
+    'ۍ': 'ي',
+    'ۀ': 'ه',
+    '\u200C': ' '
   };
 
   // Dedicated phonetic map covering Arabic (ar), Egyptian Arabic (ar_eg), plus common Persian/Urdu tokens
@@ -299,7 +318,9 @@
     'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': 'a', 'غ': 'gh', 'ف': 'f', 'ق': 'q', 'ك': 'k',
     'ک': 'k', 'گ': 'g', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ں': 'n', 'ه': 'h', 'ہ': 'h',
     'ھ': 'h', 'ة': 'a', 'و': 'oo', 'ي': 'ee', 'ی': 'ee', 'ى': 'a', 'ے': 'e',
-    'ٹ': 't', 'ڈ': 'd', 'ڑ': 'r'
+    'ٹ': 't', 'ڈ': 'd', 'ڑ': 'r',
+    'ټ': 't', 'څ': 'ts', 'ځ': 'dz', 'ډ': 'd', 'ړ': 'r', 'ږ': 'zh',
+    'ښ': 'sh', 'ګ': 'g', 'ڼ': 'n', 'ې': 'e', 'ۍ': 'ay', 'ۀ': 'e'
   };
 
   var HEBREW_LETTERS = {
@@ -362,6 +383,39 @@
     'ਪ': 'p', 'ਫ': 'ph', 'ਬ': 'b', 'ਭ': 'bh', 'ਮ': 'm',
     'ਯ': 'y', 'ਰ': 'r', 'ਲ': 'l', 'ਵ': 'v', 'ਸ਼': 'sh', 'ਸ': 's', 'ਹ': 'h',
     'ਖ਼': 'kh', 'ਗ਼': 'gh', 'ਜ਼': 'z', 'ਫ਼': 'f', 'ਲ਼': 'l', 'ੜ': 'r'
+  };
+
+  var MALAYALAM_VOWELS = {
+    'അ': 'a', 'ആ': 'aa', 'ഇ': 'i', 'ഈ': 'ee', 'ഉ': 'u', 'ഊ': 'oo', 'ഋ': 'ri',
+    'എ': 'e', 'ഏ': 'ee', 'ഐ': 'ai', 'ഒ': 'o', 'ഓ': 'oo', 'ഔ': 'au'
+  };
+  var MALAYALAM_MATRAS = {
+    'ാ': 'aa', 'ി': 'i', 'ീ': 'ee', 'ു': 'u', 'ൂ': 'oo', 'ൃ': 'ri', 'ൄ': 'ri',
+    'െ': 'e', 'േ': 'ee', 'ൈ': 'ai', 'ൊ': 'o', 'ോ': 'oo', 'ൌ': 'au', 'ൗ': 'au'
+  };
+  var MALAYALAM_CONS = {
+    'ക': 'k', 'ഖ': 'kh', 'ഗ': 'g', 'ഘ': 'gh', 'ങ': 'ng',
+    'ച': 'ch', 'ഛ': 'chh', 'ജ': 'j', 'ഝ': 'jh', 'ഞ': 'ny',
+    'ട': 't', 'ഠ': 'th', 'ഡ': 'd', 'ഢ': 'dh', 'ണ': 'n',
+    'ത': 't', 'ഥ': 'th', 'ദ': 'd', 'ധ': 'dh', 'ന': 'n', 'ഩ': 'n',
+    'പ': 'p', 'ഫ': 'ph', 'ബ': 'b', 'ഭ': 'bh', 'മ': 'm',
+    'യ': 'y', 'ര': 'r', 'റ': 'r', 'ല': 'l', 'ള': 'l', 'ഴ': 'zh', 'വ': 'v',
+    'ശ': 'sh', 'ഷ': 'sh', 'സ': 's', 'ഹ': 'h'
+  };
+
+  var TAMIL_VOWELS = {
+    'அ': 'a', 'ஆ': 'aa', 'இ': 'i', 'ஈ': 'ee', 'உ': 'u', 'ஊ': 'oo',
+    'எ': 'e', 'ஏ': 'ee', 'ஐ': 'ai', 'ஒ': 'o', 'ஓ': 'oo', 'ஔ': 'au'
+  };
+  var TAMIL_MATRAS = {
+    'ா': 'aa', 'ி': 'i', 'ீ': 'ee', 'ு': 'u', 'ூ': 'oo',
+    'ெ': 'e', 'ே': 'ee', 'ை': 'ai', 'ொ': 'o', 'ோ': 'oo', 'ௌ': 'au', 'ௗ': 'au'
+  };
+  var TAMIL_CONS = {
+    'க': 'k', 'ங': 'ng', 'ச': 'ch', 'ஞ': 'ny', 'ட': 't', 'ண': 'n',
+    'த': 't', 'ந': 'n', 'ன': 'n', 'ப': 'p', 'ம': 'm', 'ய': 'y',
+    'ர': 'r', 'ற': 'r', 'ல': 'l', 'ள': 'l', 'ழ': 'zh', 'வ': 'v',
+    'ஜ': 'j', 'ஷ': 'sh', 'ஸ': 's', 'ஹ': 'h'
   };
 
   var CYRILLIC_MAP = {
@@ -531,6 +585,8 @@
       devanagari: 0,
       bengali: 0,
       gurmukhi: 0,
+      malayalam: 0,
+      tamil: 0,
       cyrillic: 0,
       greek: 0,
       armenian: 0,
@@ -545,6 +601,8 @@
       else if (c >= 0x0900 && c <= 0x097F) counts.devanagari++;
       else if (c >= 0x0980 && c <= 0x09FF) counts.bengali++;
       else if (c >= 0x0A00 && c <= 0x0A7F) counts.gurmukhi++;
+      else if (c >= 0x0D00 && c <= 0x0D7F) counts.malayalam++;
+      else if (c >= 0x0B80 && c <= 0x0BFF) counts.tamil++;
       else if (c >= 0x0400 && c <= 0x04FF) counts.cyrillic++;
       else if (c >= 0x0370 && c <= 0x03FF) counts.greek++;
       else if (c >= 0x0530 && c <= 0x058F) counts.armenian++;
@@ -699,7 +757,7 @@
         out += matras[ch];
       } else if (Object.prototype.hasOwnProperty.call(nasalMap, ch)) {
         out += nasalMap[ch];
-      } else if (ch === virama || ch === '\u0A71' || ch === '\u093C' || ch === '\u09BC' || ch === '\u0A3C') {
+      } else if (ch === virama || ch === '\u0A71' || ch === '\u093C' || ch === '\u09BC' || ch === '\u0A3C' || ch === '\u200C' || ch === '\u200D') {
         // skip combining marks
       } else {
         out += ch;
@@ -816,6 +874,10 @@
       out = transliterateIndic(s, BENGALI_VOWELS, BENGALI_MATRAS, BENGALI_CONS, '\u09CD', { 'ং': 'ng', 'ঁ': 'n', 'ঃ': 'h' });
     } else if (sc === 'gurmukhi') {
       out = transliterateIndic(s, GURMUKHI_VOWELS, GURMUKHI_MATRAS, GURMUKHI_CONS, '\u0A4D', { 'ਂ': 'n', 'ੰ': 'n', 'ਃ': 'h' });
+    } else if (sc === 'malayalam') {
+      out = transliterateIndic(s, MALAYALAM_VOWELS, MALAYALAM_MATRAS, MALAYALAM_CONS, '\u0D4D', { 'ം': 'm', 'ഃ': 'h', 'ൺ': 'n', 'ൻ': 'n', 'ർ': 'r', 'ൽ': 'l', 'ൾ': 'l', 'ൿ': 'k' });
+    } else if (sc === 'tamil') {
+      out = transliterateIndic(s, TAMIL_VOWELS, TAMIL_MATRAS, TAMIL_CONS, '\u0BCD', { 'ஃ': 'h', 'ஂ': 'm' });
     } else if (sc === 'cyrillic') {
       out = transliterateCyrillic(s);
     } else if (sc === 'greek') {
@@ -834,6 +896,8 @@
     out = transliterateIndic(out, DEVANAGARI_VOWELS, DEVANAGARI_MATRAS, DEVANAGARI_CONS, '\u094D', { 'ं': 'n', 'ँ': 'n', 'ः': 'h' });
     out = transliterateIndic(out, BENGALI_VOWELS, BENGALI_MATRAS, BENGALI_CONS, '\u09CD', { 'ং': 'ng', 'ঁ': 'n', 'ঃ': 'h' });
     out = transliterateIndic(out, GURMUKHI_VOWELS, GURMUKHI_MATRAS, GURMUKHI_CONS, '\u0A4D', { 'ਂ': 'n', 'ੰ': 'n', 'ਃ': 'h' });
+    out = transliterateIndic(out, MALAYALAM_VOWELS, MALAYALAM_MATRAS, MALAYALAM_CONS, '\u0D4D', { 'ം': 'm', 'ഃ': 'h', 'ൺ': 'n', 'ൻ': 'n', 'ർ': 'r', 'ൽ': 'l', 'ൾ': 'l', 'ൿ': 'k' });
+    out = transliterateIndic(out, TAMIL_VOWELS, TAMIL_MATRAS, TAMIL_CONS, '\u0BCD', { 'ஃ': 'h', 'ஂ': 'm' });
     out = transliterateCyrillic(out);
     out = transliterateGreek(out);
     out = transliterateArmenian(out);

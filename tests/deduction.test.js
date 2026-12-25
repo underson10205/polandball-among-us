@@ -652,6 +652,30 @@ function testCountryLanguageModeAndFallback() {
     assert.strictEqual(!!pwP.spokenLang.rtl, false, `Palau ${expected} rtl=false`);
   }
 
+  // 10d. Added country: UAE (all 10 entries, mixed RTL/LTR)
+  const aeP = st.players[4];
+  aeP.countryId = 'uae_ball'; aeP.role = 'crewmate'; aeP.alive = true;
+  const aeCases = [
+    [0.0, 'ar', true],
+    [0.30, 'hi', false],
+    [0.45, 'ml', false],
+    [0.58, 'ta', false],
+    [0.67, 'ur', true],
+    [0.73, 'pa', false],
+    [0.79, 'ps', true],
+    [0.85, 'bn', false],
+    [0.92, 'tl', false],
+    [0.98, 'fa', true]
+  ];
+  for (let i = 0; i < aeCases.length; i++) {
+    brain.humanStatementKeys = {};
+    brain.pendingReplies = [];
+    const [rv, expected, expRtl] = aeCases[i];
+    const m = withFixedRandom(rv, () => Deduction.processHumanStatement(st, brain, aeP.id, { kind: 'ask_where', targetId: st.players[0].id }));
+    assert(m && m.langCode === expected && m.jaText && m.text && m.text !== m.jaText, `UAE rolls ${expected} at rng=${rv} (got ${m && m.langCode})`);
+    assert.strictEqual(!!aeP.spokenLang.rtl, expRtl, `UAE ${expected} rtl=${expRtl}`);
+  }
+
   // 11. Default ja mode produces plain Japanese without langCode/jaText
   st.settings.languageMode = 'ja';
   const jaModeMsg = Deduction.processHumanStatement(st, brain, st.players[0].id, { kind: 'skip_suggest' });
