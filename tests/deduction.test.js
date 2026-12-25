@@ -676,6 +676,25 @@ function testCountryLanguageModeAndFallback() {
     assert.strictEqual(!!aeP.spokenLang.rtl, expRtl, `UAE ${expected} rtl=${expRtl}`);
   }
 
+  // 10e. Added country: Singapore (all 5 entries, LTR)
+  const sgP = st.players[3];
+  sgP.countryId = 'singapore_ball'; sgP.role = 'crewmate'; sgP.alive = true;
+  const sgCases = [
+    [0.0, 'en'],
+    [0.70, 'zh'],
+    [0.90, 'ms'],
+    [0.95, 'nan'],
+    [0.99, 'ta']
+  ];
+  for (let i = 0; i < sgCases.length; i++) {
+    brain.humanStatementKeys = {};
+    brain.pendingReplies = [];
+    const [rv, expected] = sgCases[i];
+    const m = withFixedRandom(rv, () => Deduction.processHumanStatement(st, brain, sgP.id, { kind: 'ask_where', targetId: st.players[0].id }));
+    assert(m && m.langCode === expected && m.jaText && m.text && m.text !== m.jaText, `Singapore rolls ${expected} at rng=${rv} (got ${m && m.langCode})`);
+    assert.strictEqual(!!sgP.spokenLang.rtl, false, `Singapore ${expected} rtl=false`);
+  }
+
   // 11. Default ja mode produces plain Japanese without langCode/jaText
   st.settings.languageMode = 'ja';
   const jaModeMsg = Deduction.processHumanStatement(st, brain, st.players[0].id, { kind: 'skip_suggest' });

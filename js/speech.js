@@ -30,7 +30,8 @@
     iran_ball: { pitch: 1.06, rate: 1.56, voiceSlot: 7 },
     mongolia_ball: { pitch: 0.74, rate: 1.48, voiceSlot: 0 },
     palau_ball: { pitch: 1.26, rate: 1.54, voiceSlot: 1 },
-    uae_ball: { pitch: 0.86, rate: 1.46, voiceSlot: 2 }
+    uae_ball: { pitch: 0.86, rate: 1.46, voiceSlot: 2 },
+    singapore_ball: { pitch: 1.30, rate: 1.58, voiceSlot: 3 }
   };
 
   var VOICE_NAME_HINTS = {
@@ -40,6 +41,7 @@
     ps: /pashto|پښتو|latifa|gul\s*nawaz/i,
     ml: /malayalam|മലയാളം|sobhana|midhun/i,
     ta: /tamil|தமிழ்|pallavi|valluvar|vani/i,
+    ms: /malay|melayu|yasmin|osman/i,
     mn: /mongol|монгол/i,
     kk: /kazakh|қазақ/i
   };
@@ -57,7 +59,7 @@
     armenian: ['hy'],
     thai: ['th'],
     hangul: ['ko'],
-    han: ['zh', 'yue', 'ja'],
+    han: ['zh', 'yue', 'nan', 'ja'],
     ja: ['ja']
   };
 

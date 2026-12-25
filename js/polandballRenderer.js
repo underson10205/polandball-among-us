@@ -3241,6 +3241,64 @@ window.PBRenderer = (() => {
         drawEyes(ctx, r, mood, lookX, lookY);
         break;
 
+      case 'singapore_ball': {
+        // Authentic Polandball Tringapore (equilateral triangle)
+        const triPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.96);
+          ctx.lineTo(r * 0.96, r * 0.86);
+          ctx.lineTo(-r * 0.96, r * 0.86);
+          ctx.closePath();
+        };
+        ctx.save();
+        triPath();
+        ctx.clip();
+        // Top red half & bottom white half
+        ctx.fillStyle = '#ef3340';
+        ctx.fillRect(-r, -r, r * 2, r * 1.00);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-r, 0, r * 2, r * 1.00);
+        // Subtle lower-edge shading for depth
+        const sgShade = ctx.createLinearGradient(0, r * 0.42, 0, r * 0.86);
+        sgShade.addColorStop(0, 'rgba(0,0,0,0)');
+        sgShade.addColorStop(1, 'rgba(0,0,0,0.10)');
+        ctx.fillStyle = sgShade;
+        ctx.fillRect(-r, r * 0.42, r * 2, r * 0.48);
+        // White crescent moon in upper red section
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-r * 0.11, -r * 0.28, r * 0.13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ef3340';
+        ctx.beginPath();
+        ctx.arc(-r * 0.065, -r * 0.28, r * 0.105, 0, Math.PI * 2);
+        ctx.fill();
+        // 5 small white stars arranged in a pentagon beside the crescent
+        for (let si = 0; si < 5; si++) {
+          const sa = -Math.PI / 2 + (si * Math.PI * 2) / 5;
+          drawStar(
+            ctx,
+            r * 0.11 + Math.cos(sa) * r * 0.085,
+            -r * 0.28 + Math.sin(sa) * r * 0.085,
+            5,
+            r * 0.036,
+            r * 0.015,
+            '#ffffff'
+          );
+        }
+        ctx.restore();
+        // Rounded ink outline around Tringapore body
+        ctx.save();
+        triPath();
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = Math.max(2, r * 0.1);
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+        drawEyes(ctx, r, mood, lookX, lookY, { yOffset: 0.28, spacing: 0.29, rx: 0.16, ry: 0.20 });
+        break;
+      }
+
       case 'australia_ball':
         drawFlagCircle(ctx, r, () => {
           ctx.fillStyle = '#012169'; ctx.fillRect(-r, -r, r * 2, r * 2);

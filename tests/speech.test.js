@@ -104,7 +104,7 @@ function testExhaustive77PacksAudit() {
   const keys = ['caller_body', 'alibi', 'contradiction', 'claim_suspect', 'ask_where', 'skip_suggest'];
   const nonLatinRe = /[\u0370-\u06FF\u0900-\u0E7F\uAC00-\uD7AF]/;
   const codes = Object.keys(Lang.LANG_PACKS);
-  assert(codes.length >= 89, `Expected >= 89 packs, got ${codes.length}`);
+  assert(codes.length >= 91, `Expected >= 91 packs, got ${codes.length}`);
 
   let checks = 0;
   for (const code of codes) {
@@ -330,6 +330,49 @@ function testUaeNewScriptPacks() {
   console.log('✓ UAE packs (ml Malayalam, ta Tamil, ps Pashto) script detection, native/ar-001 norm, Latin & Katakana fallback verified');
 }
 
+function testSingaporePacks() {
+  const jpPcVoices = [
+    { name: 'Microsoft Ayumi', lang: 'ja-JP', voiceURI: 'ayumi' },
+    { name: 'Microsoft Zira', lang: 'en-US', voiceURI: 'zira' }
+  ];
+  const msVoices = [{ name: 'Yasmin', lang: 'ms-MY', voiceURI: 'yasmin' }];
+  const idVoices = [{ name: 'Damayanti', lang: 'id-ID', voiceURI: 'damayanti' }];
+  const twVoices = [{ name: 'Meijia', lang: 'zh-TW', voiceURI: 'meijia' }];
+
+  const dummyState = {
+    players: [{ id: 'p0', countryId: 'japan' }, { id: 'p1', countryId: 'singapore_ball' }],
+    playersById: {
+      p0: { id: 'p0', countryId: 'japan' },
+      p1: { id: 'p1', countryId: 'singapore_ball' }
+    }
+  };
+  const nonLatinRe = /[\u0370-\u06FF\u0900-\u0E7F\uAC00-\uD7AF]/;
+
+  // Malay (ms)
+  const msText = Lang.formatUtterance('ms', { key: 'saw_at', targetId: 'p0', roomId: 'cafeteria' }, dummyState);
+  const msNat = Speech.prepareSpeechPlan(msText, 'ms-MY', 'id-ID', 3, { voices: msVoices });
+  assert.strictEqual(msNat.usedNativeVoice, true, 'ms uses native ms-MY voice');
+  assert.strictEqual(msNat.voice.lang, 'ms-MY', 'ms picked ms-MY voice');
+  const msId = Speech.prepareSpeechPlan(msText, 'ms-MY', 'id-ID', 3, { voices: idVoices });
+  assert.strictEqual(msId.usedNativeVoice, true, 'ms falls back to compatible id-ID voice');
+  assert.strictEqual(msId.voice.lang, 'id-ID', 'ms picked id-ID voice');
+  const msEn = Speech.prepareSpeechPlan(msText, 'ms-MY', 'id-ID', 3, { voices: jpPcVoices });
+  assert.strictEqual(msEn.voice.lang, 'en-US', 'ms falls back to en-US on JP PC');
+  assert(!nonLatinRe.test(msEn.text), `ms leaked non-Latin chars: ${msEn.text}`);
+
+  // Hokkien / Min Nan (nan)
+  const nanText = Lang.formatUtterance('nan', { key: 'saw_at', targetId: 'p0', roomId: 'cafeteria' }, dummyState);
+  assert.strictEqual(Speech.detectPrimaryScript(nanText), 'han', 'Detects Han script for nan');
+  const nanTw = Speech.prepareSpeechPlan(nanText, 'nan-SG', 'zh-TW', 3, { voices: twVoices });
+  assert.strictEqual(nanTw.usedNativeVoice, true, 'nan uses compatible zh-TW voice when available');
+  assert.strictEqual(nanTw.voice.lang, 'zh-TW', 'nan picked zh-TW voice');
+  const nanJp = Speech.prepareSpeechPlan(nanText, 'nan-SG', 'zh-TW', 3, { voices: jpPcVoices });
+  assert.strictEqual(nanJp.voice.lang, 'ja-JP', 'nan falls back cleanly to ja-JP on JP PC');
+  assert(nanJp.text && nanJp.text.trim().length > 0, 'nan speech text is non-empty');
+
+  console.log('✓ Singapore packs (ms Malay, nan Hokkien/Min Nan) voice matching & fallbacks verified');
+}
+
 (async () => {
   testArabicOnJapanesePcVoices();
   testArabicOnJapaneseOnlyVoices();
@@ -338,6 +381,7 @@ function testUaeNewScriptPacks() {
   testMongolianCyrillicPacks();
   testPalauMicronesianPacks();
   testUaeNewScriptPacks();
+  testSingaporePacks();
   testExhaustive77PacksAudit();
   await testRuntimeOnerrorAutoRetry();
   console.log('ALL SPEECH TESTS PASSED!');
