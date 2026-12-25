@@ -183,7 +183,7 @@
         ? Number(settings.cpuCount)
         : 9;
       if (isNaN(rawCpu)) rawCpu = 9;
-      requestedCpu = Math.max(0, Math.min(20, Math.floor(rawCpu)));
+      requestedCpu = Math.max(0, Math.min(maxPlayers - 1, Math.floor(rawCpu)));
       var maxCpu = Math.max(0, maxPlayers - hCount);
       effectiveCpu = Math.min(requestedCpu, maxCpu);
       total = hCount + effectiveCpu;

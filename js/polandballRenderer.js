@@ -1394,7 +1394,7 @@ window.PBRenderer = (() => {
         ctx.roundRect(-r * 0.78, -r * 1.12, r * 1.56, r * 0.26, r * 0.12);
         ctx.fill(); ctx.stroke();
         ctx.restore();
-        drawEyes(ctx, r, 'angry', lookX, lookY, { yOffset: -0.14 });
+        drawEyes(ctx, r, mood, lookX, lookY, { yOffset: -0.14 });
         break;
       }
 
@@ -3053,6 +3053,86 @@ window.PBRenderer = (() => {
           drawStar(ctx, -r * 0.32, 0, 5, r * 0.30, r * 0.12, '#ed1c27');
         });
         drawEyes(ctx, r, mood, lookX, lookY);
+        break;
+
+      case 'egypt_ball':
+        drawFlagCircle(ctx, r, () => {
+          ctx.fillStyle = '#ce1126'; ctx.fillRect(-r, -r, r * 2, r * 0.67);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(-r, -r * 0.33, r * 2, r * 0.66);
+          ctx.fillStyle = '#000000'; ctx.fillRect(-r, r * 0.33, r * 2, r * 0.67);
+          // Stylized golden Eagle of Saladin centered in white band below eyes
+          ctx.save();
+          ctx.translate(0, r * 0.14);
+          ctx.fillStyle = '#c09300';
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.09, -r * 0.10);
+          ctx.quadraticCurveTo(-r * 0.24, -r * 0.14, -r * 0.23, r * 0.09);
+          ctx.lineTo(-r * 0.12, r * 0.05);
+          ctx.lineTo(-r * 0.07, r * 0.14);
+          ctx.lineTo(r * 0.07, r * 0.14);
+          ctx.lineTo(r * 0.12, r * 0.05);
+          ctx.lineTo(r * 0.23, r * 0.09);
+          ctx.quadraticCurveTo(r * 0.24, -r * 0.14, r * 0.09, -r * 0.10);
+          ctx.closePath();
+          ctx.fill();
+          // Central shield
+          ctx.fillStyle = '#eab308';
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.08, -r * 0.06);
+          ctx.lineTo(r * 0.08, -r * 0.06);
+          ctx.lineTo(r * 0.06, r * 0.08);
+          ctx.lineTo(0, r * 0.13);
+          ctx.lineTo(-r * 0.06, r * 0.08);
+          ctx.closePath();
+          ctx.fill();
+          // Tiny eagle head & pedestal bar
+          ctx.fillStyle = '#c09300';
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.13, r * 0.05, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(-r * 0.11, r * 0.14, r * 0.22, r * 0.04);
+          ctx.restore();
+        });
+        drawEyes(ctx, r, mood, lookX, lookY, { yOffset: -0.12 });
+        break;
+
+      case 'iran_ball':
+        drawFlagCircle(ctx, r, () => {
+          ctx.fillStyle = '#239f40'; ctx.fillRect(-r, -r, r * 2, r * 0.67);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(-r, -r * 0.33, r * 2, r * 0.66);
+          ctx.fillStyle = '#da0000'; ctx.fillRect(-r, r * 0.33, r * 2, r * 0.67);
+          // Subtle white Kufic takbir ticks along stripe seams
+          ctx.fillStyle = '#ffffff';
+          for (let k = -4; k <= 4; k++) {
+            const tx = k * r * 0.20;
+            ctx.fillRect(tx - r * 0.05, -r * 0.36, r * 0.10, r * 0.04);
+            ctx.fillRect(tx - r * 0.05, r * 0.32, r * 0.10, r * 0.04);
+          }
+          // Stylized red national emblem (crescent-tulip + center sword) below eyes
+          ctx.save();
+          ctx.translate(0, r * 0.14);
+          ctx.strokeStyle = '#da0000';
+          ctx.lineWidth = Math.max(1.8, r * 0.065);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(-r * 0.03, 0, r * 0.16, Math.PI * 0.62, Math.PI * 1.48);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(r * 0.03, 0, r * 0.16, -Math.PI * 0.48, Math.PI * 0.38);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, r * 0.01, r * 0.10, Math.PI * 0.72, Math.PI * 1.28);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, r * 0.01, r * 0.10, -Math.PI * 0.28, Math.PI * 0.28);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.18);
+          ctx.lineTo(0, r * 0.16);
+          ctx.stroke();
+          ctx.restore();
+        });
+        drawEyes(ctx, r, mood, lookX, lookY, { yOffset: -0.12 });
         break;
 
       case 'australia_ball':

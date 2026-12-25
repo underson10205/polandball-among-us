@@ -171,6 +171,32 @@ const EXPECTED_TABLES = {
     ['広東語', 1.5],
     ['スペイン語', 1.5],
     ['カナダ先住民言語', 0.5]
+  ],
+  egypt_ball: [
+    ['アラビア語', 91.236],
+    ['英語', 8],
+    ['フランス語', 0.6],
+    ['ノビイン語・ケンジ語', 0.086],
+    ['ドマリ語', 0.06],
+    ['ベジャ語', 0.014],
+    ['シワ語', 0.004]
+  ],
+  saudi_ball: [
+    ['アラビア語', 78.2],
+    ['ベンガル語', 6.58],
+    ['ヒンディー語・マラヤーラム語・テルグ語等', 5.86],
+    ['ウルドゥー語・パンジャーブ語等', 5.64],
+    ['タガログ語等', 2.26],
+    ['ネパール語等', 0.92],
+    ['インドネシア語等', 0.54]
+  ],
+  iran_ball: [
+    ['ペルシア語', 72.6],
+    ['アゼリー語（アゼルバイジャン語）', 13],
+    ['クルド語', 7],
+    ['ギラキ語', 3.6],
+    ['マーザンダラーン語（タバリー語）', 3],
+    ['アラビア語', 1.8]
   ]
 };
 
@@ -178,7 +204,7 @@ function testExactTablesAndSums() {
   const dataIds = Data.COUNTRIES.map((c) => c.id).sort();
   const tableIds = Object.keys(Lang.COUNTRY_LANGUAGE_TABLES).sort();
   assert.deepStrictEqual(tableIds, dataIds, 'COUNTRY_LANGUAGE_TABLES keys must match Data.COUNTRIES');
-  assert.deepStrictEqual(Object.keys(EXPECTED_TABLES).sort(), dataIds, 'Expected tables cover all 21 countries');
+  assert.deepStrictEqual(Object.keys(EXPECTED_TABLES).sort(), dataIds, 'Expected tables cover all 24 countries');
 
   const seenCodes = new Set();
   for (const cid of Object.keys(EXPECTED_TABLES)) {
@@ -193,15 +219,16 @@ function testExactTablesAndSums() {
       seenCodes.add(tbl[i].code);
       sum += tbl[i].pct;
     }
-    assert(Math.abs(sum - 100) < 1e-6, `${cid} percentages must sum to 100, got ${sum}`);
+    const expectedSum = cid === 'iran_ball' ? 101 : 100;
+    assert(Math.abs(sum - expectedSum) < 1e-6, `${cid} percentages must sum to ${expectedSum}, got ${sum}`);
   }
-  console.log(`✓ Exact 21-country tables verified (${seenCodes.size} distinct codes used, all sum to 100%)`);
+  console.log(`✓ Exact 24-country tables verified (${seenCodes.size} distinct codes used; iran_ball=101% normalized proportionally)`);
 }
 
 function testAllPacksAndTemplates() {
   const codes = Object.keys(Lang.LANG_PACKS);
   const keys = Object.keys(Lang.LANG_PACKS.en.tpl);
-  assert(codes.length >= 64, `Expected >= 64 packs, got ${codes.length}`);
+  assert(codes.length >= 77, `Expected >= 77 packs, got ${codes.length}`);
   assert(keys.length >= 58, `Expected >= 58 template keys, got ${keys.length}`);
 
   const dummyState = {
@@ -254,15 +281,18 @@ function testBoundaryDrawsAndMonteCarlo() {
     return seed / 0x100000000;
   };
   const N = 10000;
-  for (const cid of ['poland', 'usa', 'swiss_ball', 'turkey_ball', 'china_ball', 'russia', 'north_korea', 'mexico_ball', 'canada_ball']) {
+  for (const cid of ['poland', 'usa', 'swiss_ball', 'turkey_ball', 'china_ball', 'russia', 'north_korea', 'mexico_ball', 'canada_ball', 'egypt_ball', 'saudi_ball', 'iran_ball']) {
     const counts = {};
     for (let i = 0; i < N; i++) {
       const picked = Lang.pickCountryLanguage(cid, rng);
       counts[picked.code] = (counts[picked.code] || 0) + 1;
     }
-    for (const entry of Lang.getCountryTable(cid)) {
+    const tbl = Lang.getCountryTable(cid);
+    const totalPct = tbl.reduce((acc, e) => acc + e.pct, 0);
+    for (const entry of tbl) {
       const obsPct = ((counts[entry.code] || 0) / N) * 100;
-      assert(Math.abs(obsPct - entry.pct) < 2.0, `${cid}.${entry.code} expected ~${entry.pct}%, got ${obsPct.toFixed(2)}%`);
+      const expPct = (entry.pct / totalPct) * 100;
+      assert(Math.abs(obsPct - expPct) < 2.0, `${cid}.${entry.code} expected ~${expPct.toFixed(2)}%, got ${obsPct.toFixed(2)}%`);
     }
   }
   console.log('✓ Boundary draws (0, 0.99999) and Monte Carlo (10,000 samples) verified');

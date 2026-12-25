@@ -545,7 +545,67 @@ function testCountryLanguageModeAndFallback() {
     assert(m && m.langCode === expected && m.jaText && m.text && m.text !== m.jaText, `Canada rolls ${expected} at rng=${rv} (got ${m && m.langCode})`);
   }
 
-  // 10. Default ja mode produces plain Japanese without langCode/jaText
+  // 10. Added countries: Egypt, Saudi Arabia, and Iran (with RTL flags)
+  const egP = st.players[7];
+  const saP = st.players[8];
+  const irP = st.players[9];
+  egP.countryId = 'egypt_ball'; egP.role = 'crewmate'; egP.alive = true;
+  saP.countryId = 'saudi_ball'; saP.role = 'crewmate'; saP.alive = true;
+  irP.countryId = 'iran_ball'; irP.role = 'crewmate'; irP.alive = true;
+
+  const egCases = [
+    [0.0, 'ar_eg', true],
+    [0.95, 'en', false],
+    [0.995, 'fr', false],
+    [0.9988, 'fia', false],
+    [0.9995, 'rmt', false],
+    [0.9999, 'bej', false],
+    [0.99999, 'siz', false]
+  ];
+  for (let i = 0; i < egCases.length; i++) {
+    brain.humanStatementKeys = {};
+    brain.pendingReplies = [];
+    const [rv, expected, expRtl] = egCases[i];
+    const m = withFixedRandom(rv, () => Deduction.processHumanStatement(st, brain, egP.id, { kind: 'ask_where', targetId: st.players[0].id }));
+    assert(m && m.langCode === expected && m.jaText && m.text && m.text !== m.jaText, `Egypt rolls ${expected} at rng=${rv} (got ${m && m.langCode})`);
+    assert.strictEqual(!!egP.spokenLang.rtl, expRtl, `Egypt ${expected} rtl=${expRtl}`);
+  }
+
+  const saCases = [
+    [0.0, 'ar'],
+    [0.81, 'bn'],
+    [0.88, 'hi'],
+    [0.93, 'ur'],
+    [0.97, 'tl'],
+    [0.99, 'ne'],
+    [0.998, 'id']
+  ];
+  for (let i = 0; i < saCases.length; i++) {
+    brain.humanStatementKeys = {};
+    brain.pendingReplies = [];
+    const [rv, expected] = saCases[i];
+    const m = withFixedRandom(rv, () => Deduction.processHumanStatement(st, brain, saP.id, { kind: 'ask_where', targetId: st.players[0].id }));
+    assert(m && m.langCode === expected && m.jaText && m.text && m.text !== m.jaText, `Saudi rolls ${expected} at rng=${rv} (got ${m && m.langCode})`);
+  }
+
+  const irCases = [
+    [0.0, 'fa', true],
+    [0.78, 'az', false],
+    [0.88, 'ku', false],
+    [0.935, 'glk', true],
+    [0.965, 'mzn', true],
+    [0.995, 'ar', true]
+  ];
+  for (let i = 0; i < irCases.length; i++) {
+    brain.humanStatementKeys = {};
+    brain.pendingReplies = [];
+    const [rv, expected, expRtl] = irCases[i];
+    const m = withFixedRandom(rv, () => Deduction.processHumanStatement(st, brain, irP.id, { kind: 'ask_where', targetId: st.players[0].id }));
+    assert(m && m.langCode === expected && m.jaText && m.text && m.text !== m.jaText, `Iran rolls ${expected} at rng=${rv} (got ${m && m.langCode})`);
+    assert.strictEqual(!!irP.spokenLang.rtl, expRtl, `Iran ${expected} rtl=${expRtl}`);
+  }
+
+  // 11. Default ja mode produces plain Japanese without langCode/jaText
   st.settings.languageMode = 'ja';
   const jaModeMsg = Deduction.processHumanStatement(st, brain, st.players[0].id, { kind: 'skip_suggest' });
   assert(jaModeMsg && !jaModeMsg.langCode && !jaModeMsg.jaText && jaModeMsg.text.indexOf('スキップ') !== -1, 'Default ja mode unaffected');
