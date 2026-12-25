@@ -695,6 +695,60 @@ function testCountryLanguageModeAndFallback() {
     assert.strictEqual(!!sgP.spokenLang.rtl, false, `Singapore ${expected} rtl=false`);
   }
 
+  // 10f. Added countries: Philippines (14 entries, all LTR) & Finland (13 entries, 100.5% normalized, ar/fa RTL)
+  const phP = st.players[2];
+  phP.countryId = 'philippines_ball'; phP.role = 'crewmate'; phP.alive = true;
+  const phCases = [
+    [0.0, 'tl'],
+    [0.45, 'vis'],
+    [0.60, 'hil'],
+    [0.67, 'ilo'],
+    [0.74, 'ceb'],
+    [0.79, 'bcl'],
+    [0.825, 'boh'],
+    [0.855, 'tsg'],
+    [0.88, 'mrw'],
+    [0.91, 'cbk'],
+    [0.935, 'war'],
+    [0.96, 'pam'],
+    [0.98, 'mdh'],
+    [0.995, 'pag']
+  ];
+  for (let i = 0; i < phCases.length; i++) {
+    brain.humanStatementKeys = {};
+    brain.pendingReplies = [];
+    const [rv, expected] = phCases[i];
+    const m = withFixedRandom(rv, () => Deduction.processHumanStatement(st, brain, phP.id, { kind: 'ask_where', targetId: st.players[0].id }));
+    assert(m && m.langCode === expected && m.jaText && m.text && m.text !== m.jaText, `Philippines rolls ${expected} at rng=${rv} (got ${m && m.langCode})`);
+    assert.strictEqual(!!phP.spokenLang.rtl, false, `Philippines ${expected} rtl=false`);
+  }
+
+  const fiP = st.players[1];
+  fiP.countryId = 'finland_ball'; fiP.role = 'crewmate'; fiP.alive = true;
+  const fiCases = [
+    [0.0, 'fi', false],
+    [0.90, 'sv', false],
+    [0.93045, 'se', false],
+    [0.94, 'ru', false],
+    [0.953, 'et', false],
+    [0.961, 'uk', false],
+    [0.969, 'ar', true],
+    [0.977, 'en', false],
+    [0.983, 'so', false],
+    [0.9875, 'fa', true],
+    [0.9915, 'zh', false],
+    [0.995, 'sq', false],
+    [0.9985, 'ku', false]
+  ];
+  for (let i = 0; i < fiCases.length; i++) {
+    brain.humanStatementKeys = {};
+    brain.pendingReplies = [];
+    const [rv, expected, expRtl] = fiCases[i];
+    const m = withFixedRandom(rv, () => Deduction.processHumanStatement(st, brain, fiP.id, { kind: 'ask_where', targetId: st.players[0].id }));
+    assert(m && m.langCode === expected && m.jaText && m.text && m.text !== m.jaText, `Finland rolls ${expected} at rng=${rv} (got ${m && m.langCode})`);
+    assert.strictEqual(!!fiP.spokenLang.rtl, expRtl, `Finland ${expected} rtl=${expRtl}`);
+  }
+
   // 11. Default ja mode produces plain Japanese without langCode/jaText
   st.settings.languageMode = 'ja';
   const jaModeMsg = Deduction.processHumanStatement(st, brain, st.players[0].id, { kind: 'skip_suggest' });

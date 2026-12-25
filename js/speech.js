@@ -31,7 +31,9 @@
     mongolia_ball: { pitch: 0.74, rate: 1.48, voiceSlot: 0 },
     palau_ball: { pitch: 1.26, rate: 1.54, voiceSlot: 1 },
     uae_ball: { pitch: 0.86, rate: 1.46, voiceSlot: 2 },
-    singapore_ball: { pitch: 1.30, rate: 1.58, voiceSlot: 3 }
+    singapore_ball: { pitch: 1.30, rate: 1.58, voiceSlot: 3 },
+    philippines_ball: { pitch: 1.22, rate: 1.60, voiceSlot: 4 },
+    finland_ball: { pitch: 0.70, rate: 1.40, voiceSlot: 5 }
   };
 
   var VOICE_NAME_HINTS = {
@@ -42,6 +44,9 @@
     ml: /malayalam|മലയാളം|sobhana|midhun/i,
     ta: /tamil|தமிழ்|pallavi|valluvar|vani/i,
     ms: /malay|melayu|yasmin|osman/i,
+    uk: /ukrain|україн|ostap|polina/i,
+    et: /eston|eesti|anu|kert/i,
+    fil: /filipino|tagalog|blessica|angelo/i,
     mn: /mongol|монгол/i,
     kk: /kazakh|қазақ/i
   };
@@ -429,7 +434,7 @@
     'ә': 'a', 'ө': 'o', 'ү': 'u', 'ӳ': 'u', 'җ': 'j', 'ң': 'ng', 'һ': 'h',
     'ғ': 'gh', 'ҙ': 'dh', 'ҡ': 'q', 'ҫ': 's', 'ă': 'a', 'ĕ': 'e', 'ç': 's',
     'ӏ': '', 'і': 'i', 'ї': 'yi', 'є': 'ye', 'ў': 'u', 'қ': 'q',
-    'ҷ': 'j', 'ҳ': 'h', 'ұ': 'u', 'ä': 'a', 'ÿ': 'u',
+    'ҷ': 'j', 'ҳ': 'h', 'ұ': 'u', 'ґ': 'g', 'ä': 'a', 'ÿ': 'u',
     'А': 'A', 'Б': 'B', 'В': 'V', 'Г': 'G', 'Д': 'D', 'Е': 'E', 'Ё': 'Yo',
     'Ж': 'Zh', 'З': 'Z', 'И': 'I', 'Й': 'Y', 'К': 'K', 'Л': 'L', 'М': 'M',
     'Н': 'N', 'О': 'O', 'П': 'P', 'Р': 'R', 'С': 'S', 'Т': 'T', 'У': 'U',
@@ -437,7 +442,7 @@
     'Ъ': '', 'Ы': 'Y', 'Ь': '', 'Э': 'E', 'Ю': 'Yu', 'Я': 'Ya',
     'Ә': 'A', 'Ө': 'O', 'Ү': 'U', 'Ӳ': 'U', 'Җ': 'J', 'Ң': 'Ng', 'Һ': 'H',
     'Ғ': 'Gh', 'Ҙ': 'Dh', 'Ҡ': 'Q', 'Ҫ': 'S', 'Ӑ': 'A', 'Ӗ': 'E', 'Ç': 'S',
-    'Ӏ': '', 'І': 'I', 'Ї': 'Yi', 'Є': 'Ye', 'Ў': 'U', 'Қ': 'Q', 'Ұ': 'U'
+    'Ӏ': '', 'І': 'I', 'Ї': 'Yi', 'Є': 'Ye', 'Ў': 'U', 'Қ': 'Q', 'Ұ': 'U', 'Ґ': 'G'
   };
 
   var GREEK_MAP = {

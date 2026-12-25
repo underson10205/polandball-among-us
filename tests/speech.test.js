@@ -104,7 +104,7 @@ function testExhaustive77PacksAudit() {
   const keys = ['caller_body', 'alibi', 'contradiction', 'claim_suspect', 'ask_where', 'skip_suggest'];
   const nonLatinRe = /[\u0370-\u06FF\u0900-\u0E7F\uAC00-\uD7AF]/;
   const codes = Object.keys(Lang.LANG_PACKS);
-  assert(codes.length >= 91, `Expected >= 91 packs, got ${codes.length}`);
+  assert(codes.length >= 108, `Expected >= 108 packs, got ${codes.length}`);
 
   let checks = 0;
   for (const code of codes) {
@@ -373,6 +373,64 @@ function testSingaporePacks() {
   console.log('✓ Singapore packs (ms Malay, nan Hokkien/Min Nan) voice matching & fallbacks verified');
 }
 
+function testPhilippinesAndFinlandPacks() {
+  const jpPcVoices = [
+    { name: 'Microsoft Ayumi', lang: 'ja-JP', voiceURI: 'ayumi' },
+    { name: 'Microsoft Zira', lang: 'en-US', voiceURI: 'zira' }
+  ];
+  const ukVoices = [{ name: 'Ostap', lang: 'uk-UA', voiceURI: 'ostap' }];
+  const ruVoices = [{ name: 'Irina', lang: 'ru-RU', voiceURI: 'irina' }];
+  const fiVoices = [{ name: 'Harri', lang: 'fi-FI', voiceURI: 'harri' }];
+  const filVoices = [{ name: 'Blessica', lang: 'fil-PH', voiceURI: 'blessica' }];
+  const esVoices = [{ name: 'Helena', lang: 'es-ES', voiceURI: 'helena' }];
+  const msVoices = [{ name: 'Yasmin', lang: 'ms-MY', voiceURI: 'yasmin' }];
+
+  const dummyState = {
+    players: [{ id: 'p0', countryId: 'philippines_ball' }, { id: 'p1', countryId: 'finland_ball' }],
+    playersById: {
+      p0: { id: 'p0', countryId: 'philippines_ball' },
+      p1: { id: 'p1', countryId: 'finland_ball' }
+    }
+  };
+  const nonLatinRe = /[\u0370-\u06FF\u0900-\u0E7F\uAC00-\uD7AF]/;
+
+  // Ukrainian (uk) incl. ґ/Ґ
+  const ukText = Lang.formatUtterance('uk', { key: 'saw_at', targetId: 'p0', roomId: 'cafeteria' }, dummyState) + ' ґудзик Ґ';
+  const ukNat = Speech.prepareSpeechPlan(ukText, 'uk-UA', 'ru-RU', 5, { voices: ukVoices });
+  assert.strictEqual(ukNat.usedNativeVoice, true, 'uk uses native uk-UA voice');
+  const ukRu = Speech.prepareSpeechPlan(ukText, 'uk-UA', 'ru-RU', 5, { voices: ruVoices });
+  assert.strictEqual(ukRu.usedNativeVoice, true, 'uk falls back to ru-RU');
+  const ukEn = Speech.prepareSpeechPlan(ukText, 'uk-UA', 'ru-RU', 5, { voices: jpPcVoices });
+  assert(!/[\u0400-\u04FF]/.test(ukEn.text), `uk leaked Cyrillic chars: ${ukEn.text}`);
+  assert(/gudzik g/i.test(ukEn.text), `uk ґ should transliterate to g: ${ukEn.text}`);
+
+  // Northern Sámi (se) & Estonian (et) -> fi-FI fallback & en-US on JP PC
+  for (const [code, sLang] of [['se', 'se-FI'], ['et', 'et-EE']]) {
+    const t = Lang.formatUtterance(code, { key: 'saw_at', targetId: 'p0', roomId: 'cafeteria' }, dummyState);
+    const pFi = Speech.prepareSpeechPlan(t, sLang, 'fi-FI', 5, { voices: fiVoices });
+    assert.strictEqual(pFi.voice.lang, 'fi-FI', `${code} falls back to fi-FI`);
+    const pEn = Speech.prepareSpeechPlan(t, sLang, 'fi-FI', 5, { voices: jpPcVoices });
+    assert.strictEqual(pEn.voice.lang, 'en-US', `${code} falls back to en-US on JP PC`);
+    assert(!nonLatinRe.test(pEn.text), `${code} leaked non-Latin chars: ${pEn.text}`);
+  }
+
+  // Sample Philippine packs (vis -> fil-PH, cbk -> es-ES, tsg -> ms-MY)
+  for (const [code, sLang, fbLang, voices] of [
+    ['vis', 'vis-PH', 'fil-PH', filVoices],
+    ['cbk', 'cbk-PH', 'es-ES', esVoices],
+    ['tsg', 'tsg-PH', 'ms-MY', msVoices]
+  ]) {
+    const t = Lang.formatUtterance(code, { key: 'saw_at', targetId: 'p1', roomId: 'cafeteria' }, dummyState);
+    const pFb = Speech.prepareSpeechPlan(t, sLang, fbLang, 4, { voices });
+    assert.strictEqual(pFb.voice.lang, fbLang, `${code} falls back to ${fbLang}`);
+    const pEn = Speech.prepareSpeechPlan(t, sLang, fbLang, 4, { voices: jpPcVoices });
+    assert.strictEqual(pEn.voice.lang, 'en-US', `${code} falls back to en-US on JP PC`);
+    assert(!nonLatinRe.test(pEn.text), `${code} leaked non-Latin chars: ${pEn.text}`);
+  }
+
+  console.log('✓ Philippines & Finland packs (uk w/ ґ, se, et, vis, cbk, tsg) verified');
+}
+
 (async () => {
   testArabicOnJapanesePcVoices();
   testArabicOnJapaneseOnlyVoices();
@@ -382,6 +440,7 @@ function testSingaporePacks() {
   testPalauMicronesianPacks();
   testUaeNewScriptPacks();
   testSingaporePacks();
+  testPhilippinesAndFinlandPacks();
   testExhaustive77PacksAudit();
   await testRuntimeOnerrorAutoRetry();
   console.log('ALL SPEECH TESTS PASSED!');

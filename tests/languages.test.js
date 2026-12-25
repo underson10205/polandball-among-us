@@ -235,6 +235,37 @@ const EXPECTED_TABLES = {
     ['マレー語', 7],
     ['中国語諸方言', 5],
     ['タミル語', 2]
+  ],
+  philippines_ball: [
+    ['タガログ語', 40.3],
+    ['ビサヤ語', 16],
+    ['ヒリガイノン語', 7.3],
+    ['イロカノ語', 7.1],
+    ['セブアノ語', 6.5],
+    ['ビコール語', 3.9],
+    ['ボホラノ語', 2.8],
+    ['タウスグ語', 2.8],
+    ['マラナオ語', 2.8],
+    ['チャバカノ語', 2.8],
+    ['ワライ語', 2.6],
+    ['カパンパンガン語', 2.4],
+    ['マギンダナオ語', 1.4],
+    ['パンガシナン語', 1.3]
+  ],
+  finland_ball: [
+    ['フィンランド語', 88.49],
+    ['スウェーデン語', 5],
+    ['サーミ諸語', 0.04],
+    ['ロシア語', 1.82],
+    ['エストニア語', 0.86],
+    ['ウクライナ語', 0.83],
+    ['アラビア語', 0.8],
+    ['英語', 0.69],
+    ['ソマリ語', 0.5],
+    ['ペルシア語', 0.43],
+    ['中国語', 0.36],
+    ['アルバニア語', 0.35],
+    ['クルド語', 0.33]
   ]
 };
 
@@ -242,7 +273,7 @@ function testExactTablesAndSums() {
   const dataIds = Data.COUNTRIES.map((c) => c.id).sort();
   const tableIds = Object.keys(Lang.COUNTRY_LANGUAGE_TABLES).sort();
   assert.deepStrictEqual(tableIds, dataIds, 'COUNTRY_LANGUAGE_TABLES keys must match Data.COUNTRIES');
-  assert.deepStrictEqual(Object.keys(EXPECTED_TABLES).sort(), dataIds, 'Expected tables cover all 28 countries');
+  assert.deepStrictEqual(Object.keys(EXPECTED_TABLES).sort(), dataIds, 'Expected tables cover all 30 countries');
 
   const seenCodes = new Set();
   for (const cid of Object.keys(EXPECTED_TABLES)) {
@@ -257,16 +288,16 @@ function testExactTablesAndSums() {
       seenCodes.add(tbl[i].code);
       sum += tbl[i].pct;
     }
-    const expectedSum = cid === 'iran_ball' ? 101 : 100;
+    const expectedSum = cid === 'iran_ball' ? 101 : (cid === 'finland_ball' ? 100.5 : 100);
     assert(Math.abs(sum - expectedSum) < 1e-6, `${cid} percentages must sum to ${expectedSum}, got ${sum}`);
   }
-  console.log(`✓ Exact 28-country tables verified (${seenCodes.size} distinct codes used; iran_ball=101% normalized proportionally)`);
+  console.log(`✓ Exact 30-country tables verified (${seenCodes.size} distinct codes used; iran_ball=101%, finland_ball=100.5% normalized proportionally)`);
 }
 
 function testAllPacksAndTemplates() {
   const codes = Object.keys(Lang.LANG_PACKS);
   const keys = Object.keys(Lang.LANG_PACKS.en.tpl);
-  assert(codes.length >= 91, `Expected >= 91 packs, got ${codes.length}`);
+  assert(codes.length >= 108, `Expected >= 108 packs, got ${codes.length}`);
   assert(keys.length >= 58, `Expected >= 58 template keys, got ${keys.length}`);
 
   const dummyState = {
@@ -319,7 +350,7 @@ function testBoundaryDrawsAndMonteCarlo() {
     return seed / 0x100000000;
   };
   const N = 10000;
-  for (const cid of ['poland', 'usa', 'swiss_ball', 'turkey_ball', 'china_ball', 'russia', 'north_korea', 'mexico_ball', 'canada_ball', 'egypt_ball', 'saudi_ball', 'iran_ball', 'mongolia_ball', 'palau_ball', 'uae_ball', 'singapore_ball']) {
+  for (const cid of ['poland', 'usa', 'swiss_ball', 'turkey_ball', 'china_ball', 'russia', 'north_korea', 'mexico_ball', 'canada_ball', 'egypt_ball', 'saudi_ball', 'iran_ball', 'mongolia_ball', 'palau_ball', 'uae_ball', 'singapore_ball', 'philippines_ball', 'finland_ball']) {
     const counts = {};
     for (let i = 0; i < N; i++) {
       const picked = Lang.pickCountryLanguage(cid, rng);

@@ -3299,6 +3299,46 @@ window.PBRenderer = (() => {
         break;
       }
 
+      case 'philippines_ball':
+        drawFlagCircle(ctx, r, () => {
+          // Top royal blue, bottom crimson red
+          ctx.fillStyle = '#0038a8';
+          ctx.fillRect(-r, -r, r * 2, r);
+          ctx.fillStyle = '#ce1126';
+          ctx.fillRect(-r, 0, r * 2, r);
+          // Left white hoist triangle
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-r, -r);
+          ctx.lineTo(-r * 0.02, 0);
+          ctx.lineTo(-r, r);
+          ctx.closePath();
+          ctx.fill();
+          // Golden 8-rayed sun at (-0.54r, 0)
+          const sunX = -r * 0.54;
+          ctx.fillStyle = '#fcd116';
+          for (let k = 0; k < 8; k++) {
+            const ang = (k * Math.PI) / 4;
+            const pAng1 = ang - 0.16;
+            const pAng2 = ang + 0.16;
+            ctx.beginPath();
+            ctx.moveTo(sunX + Math.cos(pAng1) * r * 0.12, Math.sin(pAng1) * r * 0.12);
+            ctx.lineTo(sunX + Math.cos(ang) * r * 0.25, Math.sin(ang) * r * 0.25);
+            ctx.lineTo(sunX + Math.cos(pAng2) * r * 0.12, Math.sin(pAng2) * r * 0.12);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.beginPath();
+          ctx.arc(sunX, 0, r * 0.13, 0, Math.PI * 2);
+          ctx.fill();
+          // Three golden 5-pointed stars
+          drawStar(ctx, -r * 0.72, -r * 0.42, 5, r * 0.062, r * 0.026, '#fcd116');
+          drawStar(ctx, -r * 0.72, r * 0.42, 5, r * 0.062, r * 0.026, '#fcd116');
+          drawStar(ctx, -r * 0.18, 0, 5, r * 0.062, r * 0.026, '#fcd116');
+        });
+        drawEyes(ctx, r, mood, lookX, lookY);
+        break;
+
       case 'australia_ball':
         drawFlagCircle(ctx, r, () => {
           ctx.fillStyle = '#012169'; ctx.fillRect(-r, -r, r * 2, r * 2);
