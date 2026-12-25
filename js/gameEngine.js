@@ -52,6 +52,7 @@
       ejection: null,
       winner: null,
       winReason: null,
+      initialImpostorCount: 0,
       lieLog: [],
       worldTruth: { roomHistory: {}, kills: [], vents: [] },
       obsAccum: 0,
@@ -88,7 +89,7 @@
       }
     }
 
-    if (state.humans.length >= state.settings.totalPlayers) return null;
+    if (state.humans.length >= Data.COUNTRIES.length) return null;
     var entry = {
       peerPid: peerPid,
       name: String(name || ('ゲスト' + (peerPid + 1))).slice(0, 14),
@@ -156,13 +157,62 @@
     return out;
   }
 
+  function maxImpostorsForTotal(total) {
+    if (total <= 1) return 0;
+    if (total <= 5) return 1;
+    if (total <= 11) return 2;
+    if (total <= 15) return 3;
+    return 4;
+  }
+
+  function resolvePlayerCounts(humansCount, settings, rawCustomSettings) {
+    var maxPlayers = Data.COUNTRIES.length;
+    var hCount = Math.max(1, Math.min(maxPlayers, humansCount || 1));
+    var legacyTotalOnly = !!(rawCustomSettings &&
+      rawCustomSettings.totalPlayers !== undefined &&
+      rawCustomSettings.cpuCount === undefined);
+    var requestedCpu;
+    var effectiveCpu;
+    var total;
+    if (legacyTotalOnly) {
+      total = Math.max(hCount, Math.min(maxPlayers, Math.floor(Number(rawCustomSettings.totalPlayers) || 10)));
+      effectiveCpu = Math.max(0, total - hCount);
+      requestedCpu = effectiveCpu;
+    } else {
+      var rawCpu = (settings && settings.cpuCount !== undefined && settings.cpuCount !== null)
+        ? Number(settings.cpuCount)
+        : 9;
+      if (isNaN(rawCpu)) rawCpu = 9;
+      requestedCpu = Math.max(0, Math.min(20, Math.floor(rawCpu)));
+      var maxCpu = Math.max(0, maxPlayers - hCount);
+      effectiveCpu = Math.min(requestedCpu, maxCpu);
+      total = hCount + effectiveCpu;
+    }
+    var maxImp = maxImpostorsForTotal(total);
+    var requestedImp = (settings && settings.impostorCount !== undefined) ? Math.floor(Number(settings.impostorCount) || 2) : 2;
+    var effectiveImp = maxImp === 0 ? 0 : Math.max(1, Math.min(maxImp, requestedImp));
+    return {
+      humans: hCount,
+      requestedCpu: requestedCpu,
+      effectiveCpu: effectiveCpu,
+      total: total,
+      capped: effectiveCpu < requestedCpu,
+      maxPlayers: maxPlayers,
+      maxImpostors: maxImp,
+      requestedImpostors: requestedImp,
+      effectiveImpostors: effectiveImp
+    };
+  }
+
   function startMatch(state, customSettings) {
     if (customSettings) {
       state.settings = Data.cloneSettings(customSettings);
     }
-    var total = Math.max(4, Math.min(10, state.settings.totalPlayers || 10));
-    var impCount = Math.max(1, Math.min(2, state.settings.impostorCount || 2));
-    if (total < 6 && impCount > 1) impCount = 1;
+    var counts = resolvePlayerCounts(state.humans.length, state.settings, customSettings);
+    var total = counts.total;
+    var impCount = counts.effectiveImpostors;
+    state.settings.totalPlayers = total;
+    state.initialImpostorCount = impCount;
 
     var usedCountries = {};
     var players = [];
@@ -183,7 +233,7 @@
     for (i = 0; i < total; i++) {
       var spawn = MapMod.getCafeteriaSpawn(i, total);
       var human = i < state.humans.length ? state.humans[i] : null;
-      var cId = human ? human.countryId : availableCountries.shift().id;
+      var cId = human ? human.countryId : (availableCountries.length ? availableCountries.shift().id : Data.COUNTRIES[i % Data.COUNTRIES.length].id);
       var cInfo = Data.getCountry(cId);
       var pers = Data.PERSONALITY_IDS[i % Data.PERSONALITY_IDS.length];
       var spokenLang = LangMod
@@ -221,18 +271,20 @@
     }
 
     // Assign impostor roles
-    var candidateIndices = [];
-    for (i = 0; i < total; i++) {
-      if (state.settings.humanRoleMode === 'crew_only' && !players[i].isCpu) continue;
-      candidateIndices.push(i);
-    }
-    if (candidateIndices.length < impCount) {
-      candidateIndices = [];
-      for (i = 0; i < total; i++) candidateIndices.push(i);
-    }
-    candidateIndices = shuffle(candidateIndices);
-    for (i = 0; i < impCount; i++) {
-      players[candidateIndices[i]].role = 'impostor';
+    if (impCount > 0) {
+      var candidateIndices = [];
+      for (i = 0; i < total; i++) {
+        if (state.settings.humanRoleMode === 'crew_only' && !players[i].isCpu) continue;
+        candidateIndices.push(i);
+      }
+      if (candidateIndices.length < impCount) {
+        candidateIndices = [];
+        for (i = 0; i < total; i++) candidateIndices.push(i);
+      }
+      candidateIndices = shuffle(candidateIndices);
+      for (i = 0; i < impCount; i++) {
+        players[candidateIndices[i]].role = 'impostor';
+      }
     }
 
     // Assign tasks to crewmates (and decoy list to impostors for fake visuals)
@@ -307,7 +359,10 @@
       else aliveCrew++;
     }
 
-    if (aliveImp === 0) {
+    var initImp = state.initialImpostorCount !== undefined ? state.initialImpostorCount : 1;
+    var initPlayers = state.players.length;
+
+    if (initImp > 0 && aliveImp === 0) {
       state.phase = 'gameover';
       state.winner = 'crewmate';
       state.winReason = 'ejected_all';
@@ -324,12 +379,15 @@
       return true;
     }
 
-    if (aliveImp >= aliveCrew) {
-      state.phase = 'gameover';
-      state.winner = 'impostor';
-      state.winReason = 'outnumbered';
-      state.events.push({ type: 'gameover', winner: 'impostor' });
-      return true;
+    if (aliveImp > 0) {
+      var impOutnumbered = (initPlayers <= 2) ? (aliveCrew === 0) : (aliveImp >= aliveCrew);
+      if (impOutnumbered) {
+        state.phase = 'gameover';
+        state.winner = 'impostor';
+        state.winReason = 'outnumbered';
+        state.events.push({ type: 'gameover', winner: 'impostor' });
+        return true;
+      }
     }
 
     return false;
@@ -1149,6 +1207,8 @@
     addOrUpdateHuman: addOrUpdateHuman,
     removeHumanFromLobby: removeHumanFromLobby,
     handlePlayerDisconnect: handlePlayerDisconnect,
+    maxImpostorsForTotal: maxImpostorsForTotal,
+    resolvePlayerCounts: resolvePlayerCounts,
     startMatch: startMatch,
     getPlayerByPeerPid: getPlayerByPeerPid,
     getTaskProgress: getTaskProgress,

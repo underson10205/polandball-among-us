@@ -57,7 +57,16 @@ window.PBAmongApp = (function () {
   }
 
   function readSettingsFromDom() {
+    var cpuEl = document.getElementById('set-cpu-count');
+    var cpuCount = cpuEl ? Number(cpuEl.value) : 9;
+    var humansCount = hostState ? hostState.humans.length : 1;
+    var counts = Engine.resolvePlayerCounts(humansCount, {
+      cpuCount: cpuCount,
+      impostorCount: Number(document.getElementById('set-impostors').value)
+    });
     return Data.cloneSettings({
+      cpuCount: counts.requestedCpu,
+      totalPlayers: counts.total,
       difficulty: document.getElementById('set-difficulty').value,
       impostorCount: Number(document.getElementById('set-impostors').value),
       humanRoleMode: document.getElementById('set-human-role').value,
@@ -73,6 +82,8 @@ window.PBAmongApp = (function () {
 
   function syncSettingsToDom(settings) {
     if (!settings) return;
+    var cpuEl = document.getElementById('set-cpu-count');
+    if (cpuEl) cpuEl.value = String(settings.cpuCount !== undefined ? settings.cpuCount : 9);
     document.getElementById('set-difficulty').value = settings.difficulty;
     document.getElementById('set-impostors').value = String(settings.impostorCount);
     document.getElementById('set-human-role').value = settings.humanRoleMode;
@@ -87,7 +98,7 @@ window.PBAmongApp = (function () {
   }
 
   function setSettingsDisabled(disabled) {
-    var ids = ['set-difficulty', 'set-impostors', 'set-human-role', 'set-grace', 'set-tasks', 'set-discuss', 'set-vote', 'set-language-mode', 'set-easy-jp', 'set-confirm-eject', 'btn-start-match'];
+    var ids = ['set-cpu-count', 'set-difficulty', 'set-impostors', 'set-human-role', 'set-grace', 'set-tasks', 'set-discuss', 'set-vote', 'set-language-mode', 'set-easy-jp', 'set-confirm-eject', 'btn-start-match'];
     for (var i = 0; i < ids.length; i++) {
       var el = document.getElementById(ids[i]);
       if (el) el.disabled = !!disabled;
@@ -143,16 +154,38 @@ window.PBAmongApp = (function () {
       }
     });
 
-    UI.renderLobbyRoster(humans, snap.settings.totalPlayers, easy);
+    var counts = Engine.resolvePlayerCounts(humans.length, snap.settings);
+    UI.renderLobbyRoster(humans, counts.total, easy);
+
+    var startBtn = document.getElementById('btn-start-match');
+    if (startBtn) {
+      startBtn.textContent = counts.total === 1
+        ? '🚀 1人で練習スタート！（CPU 0人）'
+        : ('🚀 宇宙へしゅっぱつ！（全' + counts.total + '人）');
+    }
+
+    var impLbl = document.getElementById('lbl-set-impostors');
+    if (impLbl) {
+      if (counts.total <= 1) {
+        impLbl.textContent = '😈 インポスターの人数（1人練習モード：0人）';
+      } else if (counts.effectiveImpostors < counts.requestedImpostors) {
+        impLbl.textContent = '😈 インポスターの人数（全' + counts.total + '人中 → ' + counts.effectiveImpostors + '人に自動調整）';
+      } else {
+        impLbl.textContent = '😈 インポスターの人数（全' + counts.total + '人中：クルー' + (counts.total - counts.effectiveImpostors) + '人）';
+      }
+    }
+
     if (!Net.isHost()) {
       syncSettingsToDom(snap.settings);
       setSettingsDisabled(true);
-      document.getElementById('room-status-text').textContent = 'ホストの開始を待っています...（参加人間: ' + humans.length + '人）';
+      document.getElementById('room-status-text').textContent = 'ホストの開始を待っています...（人間 ' + humans.length + '人 ＋ CPU ' + counts.effectiveCpu + '人 = 全' + counts.total + '人）';
     } else {
       setSettingsDisabled(false);
       document.getElementById('room-status-text').textContent = isSolo
-        ? '1人＋CPU9人でいつでも出発OK！'
-        : ('参加人間: ' + humans.length + '人 ＋ CPU ' + (10 - humans.length) + '人');
+        ? (counts.effectiveCpu === 0
+            ? '1人（CPU 0人・マップ練習モード）で出発OK！'
+            : ('あなた1人 ＋ CPU ' + counts.effectiveCpu + '人（全' + counts.total + '人）で出発OK！'))
+        : ('参加人間: ' + humans.length + '人 ＋ CPU ' + counts.effectiveCpu + '人（全' + counts.total + '人）' + (counts.capped ? (' ※全' + counts.maxPlayers + 'か国上限') : ''));
     }
   }
 
@@ -1008,6 +1041,7 @@ window.PBAmongApp = (function () {
       hostState = Engine.createLobbyState(getInputName(), myCountryId);
       viewSnapshot = Engine.buildPublicSnapshot(hostState, false);
       enterLobbyRoomView(false, '');
+      syncSettingsToDom(hostState.settings);
       refreshLobbyView();
     };
 
@@ -1021,6 +1055,7 @@ window.PBAmongApp = (function () {
         hostState = Engine.createLobbyState(getInputName(), myCountryId);
         viewSnapshot = Engine.buildPublicSnapshot(hostState, false);
         enterLobbyRoomView(true, res.roomCode);
+        syncSettingsToDom(hostState.settings);
         refreshLobbyView();
       });
     };
@@ -1055,7 +1090,7 @@ window.PBAmongApp = (function () {
     };
 
     // Host settings change sync
-    var setIds = ['set-difficulty', 'set-impostors', 'set-human-role', 'set-grace', 'set-tasks', 'set-discuss', 'set-vote', 'set-language-mode', 'set-easy-jp', 'set-confirm-eject'];
+    var setIds = ['set-cpu-count', 'set-difficulty', 'set-impostors', 'set-human-role', 'set-grace', 'set-tasks', 'set-discuss', 'set-vote', 'set-language-mode', 'set-easy-jp', 'set-confirm-eject'];
     setIds.forEach(function (id) {
       document.getElementById(id).onchange = function () {
         if (!hostState) return;

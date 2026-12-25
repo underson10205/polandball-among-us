@@ -236,6 +236,7 @@
   var PERSONALITY_IDS = ['detective', 'cautious', 'forgetful', 'talkative'];
 
   var DEFAULT_SETTINGS = {
+    cpuCount: 9,
     totalPlayers: 10,
     impostorCount: 2,
     difficulty: 'normal', // 'easy' | 'normal' | 'hard'

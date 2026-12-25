@@ -87,7 +87,12 @@ window.PBAmongUI = (function () {
     if (!el) return;
     el.innerHTML = '';
 
-    var total = totalPlayers || 10;
+    var total = (totalPlayers !== undefined && totalPlayers !== null) ? Math.max(1, totalPlayers) : 10;
+    var heading = document.getElementById('lobby-roster-heading');
+    if (heading) {
+      var cpuN = Math.max(0, total - humans.length);
+      heading.textContent = '👥 参加者リスト（全' + total + '人：人間' + humans.length + '人' + (cpuN > 0 ? ('＋CPU' + cpuN + '人') : '・CPUなし') + '）';
+    }
     var used = {};
     var i;
     for (i = 0; i < humans.length; i++) used[humans[i].countryId] = true;
@@ -101,7 +106,7 @@ window.PBAmongUI = (function () {
       var chip = document.createElement('div');
       var h = i < humans.length ? humans[i] : null;
       chip.className = 'roster-chip' + (h ? ' human' : '');
-      var cInfo = h ? Data.getCountry(h.countryId) : cpuPool.shift();
+      var cInfo = h ? Data.getCountry(h.countryId) : (cpuPool.length ? cpuPool.shift() : Data.COUNTRIES[i % Data.COUNTRIES.length]);
 
       var icon = document.createElement('span');
       icon.textContent = cInfo ? cInfo.emoji : '🌍';
@@ -1739,6 +1744,10 @@ window.PBAmongUI = (function () {
     }
 
     // Final Roster
+    var rTitle = document.getElementById('gameover-roster-title');
+    if (rTitle) {
+      rTitle.textContent = '👥 全' + snapshot.players.length + '人の 正体と性格';
+    }
     var rBox = document.getElementById('gameover-roster');
     if (rBox) {
       var isCountryMode = !!(snapshot.settings && snapshot.settings.languageMode === 'country');

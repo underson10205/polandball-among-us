@@ -98,6 +98,34 @@ async function saveShot(page, name) {
     await desk.ev("document.getElementById('set-discuss').dispatchEvent(new Event('change'))");
     const timerSettingsOk = await desk.ev("PBAmongApp.getHostState().settings.meetingDiscussSec === 90 && PBAmongApp.getHostState().settings.meetingVoteSec === 15");
     if (!timerSettingsOk) throw new Error('Discuss/vote lobby settings did not sync');
+
+    // Verify dynamic CPU count selector updates roster, start button, and impostor label
+    const cpuUiCheck = await desk.ev(`(() => {
+      const sel = document.getElementById('set-cpu-count');
+      const results = {};
+      for (const val of ['0', '5', '20', '9']) {
+        sel.value = val;
+        sel.dispatchEvent(new Event('change'));
+        results[val] = {
+          roster: document.querySelectorAll('#lobby-roster .roster-chip').length,
+          startText: document.getElementById('btn-start-match').textContent,
+          impLabel: document.getElementById('lbl-set-impostors').textContent
+        };
+      }
+      return results;
+    })()`);
+    if (
+      cpuUiCheck['0'].roster !== 1 ||
+      cpuUiCheck['0'].startText.indexOf('1人で練習') === -1 ||
+      cpuUiCheck['0'].impLabel.indexOf('0人') === -1 ||
+      cpuUiCheck['5'].roster !== 6 ||
+      cpuUiCheck['5'].startText.indexOf('全6人') === -1 ||
+      cpuUiCheck['20'].roster !== 21 ||
+      cpuUiCheck['20'].startText.indexOf('全21人') === -1 ||
+      cpuUiCheck['9'].roster !== 10
+    ) {
+      throw new Error('Dynamic CPU count lobby check failed: ' + JSON.stringify(cpuUiCheck));
+    }
     await saveShot(desk, '01_lobby.png');
 
     // Start 10-player match
@@ -798,8 +826,91 @@ async function saveShot(page, name) {
     }
     console.log('✓ Country language mode E2E, per-utterance switching (rm->fr), badges, rare highlights, RTL dir=auto & subtitle toggle passed');
 
+    // ==================== 5. CPU COUNT 20 (21 PLAYERS) & CPU COUNT 0 (SOLO PRACTICE) E2E ====================
+    const cpu20Tab = await createCdpSession(9345, 1280, 900);
+    await cpu20Tab.send('Page.navigate', { url: 'http://localhost:8789/index.html' });
+    await sleep(900);
+    await cpu20Tab.ev("document.getElementById('btn-mode-solo').click()");
+    await sleep(350);
+    await cpu20Tab.ev(`(() => {
+      const c = document.getElementById('set-cpu-count');
+      c.value = '20';
+      c.dispatchEvent(new Event('change'));
+      const imp = document.getElementById('set-impostors');
+      imp.value = '4';
+      imp.dispatchEvent(new Event('change'));
+      const g = document.getElementById('set-grace');
+      g.value = '0';
+      g.dispatchEvent(new Event('change'));
+    })()`);
+    await sleep(300);
+    await saveShot(cpu20Tab, '10_lobby_20cpu.png');
+    await cpu20Tab.ev("document.getElementById('btn-start-match').click()");
+    let cpu20Playing = false;
+    for (let w = 0; w < 30; w++) {
+      await sleep(250);
+      cpu20Playing = await cpu20Tab.ev("document.getElementById('screen-play').classList.contains('active')");
+      if (cpu20Playing) break;
+    }
+    if (!cpu20Playing) throw new Error('20-CPU match did not enter gameplay');
+    const cpu20Info = await cpu20Tab.ev(`(() => {
+      const st = PBAmongApp.getHostState();
+      return {
+        total: st.players.length,
+        cpus: st.players.filter(p => p.isCpu).length,
+        imps: st.players.filter(p => p.role === 'impostor').length
+      };
+    })()`);
+    if (cpu20Info.total !== 21 || cpu20Info.cpus !== 20 || cpu20Info.imps !== 4) {
+      throw new Error('Unexpected 20-CPU match counts: ' + JSON.stringify(cpu20Info));
+    }
+    await cpu20Tab.ev(`(() => {
+      const st = PBAmongApp.getHostState();
+      st.emergencyCooldown = 0;
+      st.players[0].x = PBAmongMap.EMERGENCY_BUTTON.x;
+      st.players[0].y = PBAmongMap.EMERGENCY_BUTTON.y + 15;
+      PBAmongEngine.tryEmergency(st, 'p0');
+    })()`);
+    await sleep(400);
+    const meet21 = await cpu20Tab.ev(`({
+      cards: document.querySelectorAll('#meeting-player-grid .m-player-card').length,
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 2
+    })`);
+    if (meet21.cards !== 21 || meet21.overflow) {
+      throw new Error('21-player meeting check failed: ' + JSON.stringify(meet21));
+    }
+    await saveShot(cpu20Tab, '11_meeting_21players.png');
+
+    // Solo practice: cpuCount = 0
+    const cpu0Tab = await createCdpSession(9345, 1280, 800);
+    await cpu0Tab.send('Page.navigate', { url: 'http://localhost:8789/index.html' });
+    await sleep(800);
+    await cpu0Tab.ev("document.getElementById('btn-mode-solo').click()");
+    await sleep(300);
+    await cpu0Tab.ev(`(() => {
+      const c = document.getElementById('set-cpu-count');
+      c.value = '0';
+      c.dispatchEvent(new Event('change'));
+    })()`);
+    await sleep(200);
+    await cpu0Tab.ev("document.getElementById('btn-start-match').click()");
+    await sleep(4200);
+    const cpu0Check = await cpu0Tab.ev(`(() => {
+      const st = PBAmongApp.getHostState();
+      return {
+        playActive: document.getElementById('screen-play').classList.contains('active'),
+        gameoverActive: document.getElementById('screen-gameover').classList.contains('active'),
+        total: st.players.length,
+        imps: st.players.filter(p => p.role === 'impostor').length
+      };
+    })()`);
+    if (!cpu0Check.playActive || cpu0Check.gameoverActive || cpu0Check.total !== 1 || cpu0Check.imps !== 0) {
+      throw new Error('0-CPU solo practice E2E check failed: ' + JSON.stringify(cpu0Check));
+    }
+    console.log('✓ Configurable CPU count E2E (20 CPUs / 21 players meeting & 0-CPU solo practice) passed');
+
     // Verify zero console/runtime errors across all sessions
-    const allErrors = [...desk.errors, ...mob.errors, ...hostTab.errors, ...guestTab.errors, ...langTab.errors];
+    const allErrors = [...desk.errors, ...mob.errors, ...hostTab.errors, ...guestTab.errors, ...langTab.errors, ...cpu20Tab.errors, ...cpu0Tab.errors];
     if (allErrors.length) {
       throw new Error('Browser errors detected:\n' + allErrors.join('\n'));
     }

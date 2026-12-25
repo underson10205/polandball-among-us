@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ポーランドボール アモングアス — 親子で10人推理ゲーム</title>
+  <title>ポーランドボール アモングアス — 親子で推理ゲーム</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23ffffff' stroke='%231a1d26' stroke-width='4'/%3E%3Cpath d='M4 32a28 28 0 0 1 56 0z' fill='%23dc143c'/%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%231a1d26' stroke-width='4'/%3E%3Cellipse cx='22' cy='30' rx='6' ry='7.5' fill='%23fff' stroke='%231a1d26' stroke-width='3'/%3E%3Cellipse cx='42' cy='30' rx='6' ry='7.5' fill='%23fff' stroke='%231a1d26' stroke-width='3'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,7 +17,7 @@
       <header class="hero-header">
         <div class="hero-balls" id="hero-balls"></div>
         <div class="hero-title-wrap">
-          <span class="hero-badge">🚀 親子・兄弟＋CPUで全10人対戦！</span>
+          <span class="hero-badge">🚀 親子・兄弟＋CPUで対戦！（最大21人）</span>
           <h1>🌍 ポーランドボール アモングアス</h1>
           <p class="hero-sub">正直なクルーと、嘘をつくインポスター！行動メモとアリバイマップでウソを見破ろう！</p>
         </div>
@@ -33,7 +33,7 @@
         <div class="mode-grid">
           <button id="btn-mode-solo" class="mode-btn primary">
             <span class="mode-ico">🤖</span>
-            <strong>1人で遊ぶ（あなた＋CPU9人）</strong>
+            <strong>1人で遊ぶ（CPU人数えらべる！）</strong>
             <small>すぐに練習・CPUの嘘つき推理を試せます</small>
           </button>
           <button id="btn-mode-host" class="mode-btn accent">
@@ -68,7 +68,7 @@
             <div id="room-status-text" class="room-status-text">しゅっぱつ準備中...</div>
             <div class="room-actions-top">
               <button id="btn-leave-room" class="btn sm secondary">← もどる</button>
-              <button id="btn-start-match" class="btn primary lg">🚀 宇宙へしゅっぱつ！（10人）</button>
+              <button id="btn-start-match" class="btn primary lg">🚀 宇宙へしゅっぱつ！（全10人）</button>
             </div>
           </div>
         </div>
@@ -79,7 +79,7 @@
             <h2>🏳️ 好きな国のポーランドボールをえらぶ</h2>
             <div id="country-picker" class="country-grid"></div>
 
-            <h3 class="sub-heading">👥 参加者リスト（のこり枠はCPUが自動で参加！）</h3>
+            <h3 id="lobby-roster-heading" class="sub-heading">👥 参加者リスト（全10人：人間1人＋CPU9人）</h3>
             <div id="lobby-roster" class="roster-list"></div>
           </div>
 
@@ -87,6 +87,19 @@
           <div class="card-panel" id="host-settings-panel">
             <h2>⚙️ やさしいゲーム設定（ホスト変更可）</h2>
             <div class="settings-form">
+              <label class="setting-item">
+                <span>🤖 CPUの数</span>
+                <select id="set-cpu-count">
+                  <option value="0">0人（人間だけ / 1人練習）</option>
+                  <option value="3">3人（少人数）</option>
+                  <option value="5">5人</option>
+                  <option value="9" selected>9人（1人で全10人・おすすめ）</option>
+                  <option value="10">10人</option>
+                  <option value="15">15人（にぎやか大人数）</option>
+                  <option value="20">20人（全キャラ大集合！）</option>
+                </select>
+              </label>
+
               <label class="setting-item">
                 <span>🧠 CPUの推理・ウソのつよさ</span>
                 <select id="set-difficulty">
@@ -97,10 +110,12 @@
               </label>
 
               <label class="setting-item">
-                <span>😈 インポスターの人数（全10人中）</span>
+                <span id="lbl-set-impostors">😈 インポスターの人数（全10人中）</span>
                 <select id="set-impostors">
-                  <option value="1">1人（クルー9人）</option>
-                  <option value="2" selected>2人（クルー8人・標準）</option>
+                  <option value="1">1人</option>
+                  <option value="2" selected>2人（標準）</option>
+                  <option value="3">3人（12人以上向け）</option>
+                  <option value="4">4人（16人以上向け）</option>
                 </select>
               </label>
 
@@ -366,7 +381,7 @@
         </section>
 
         <section class="card-panel">
-          <h2>👥 全10人の 正体と性格</h2>
+          <h2 id="gameover-roster-title">👥 全員の 正体と性格</h2>
           <div id="gameover-roster" class="gameover-roster"></div>
         </section>
       </div>
@@ -382,18 +397,18 @@
   <script src="lib/peerjs.min.js"></script>
   <script src="lib/qrcode.min.js"></script>
   <script src="js/polandballRenderer.js?v=8"></script>
-  <script src="js/data.js?v=8"></script>
+  <script src="js/data.js?v=9"></script>
   <script src="js/languages.js?v=8"></script>
-  <script src="js/map.js"></script>
+  <script src="js/map.js?v=9"></script>
   <script src="js/memoryAndDeduction.js?v=6"></script>
   <script src="js/cpuController.js"></script>
-  <script src="js/gameEngine.js?v=5"></script>
-  <script src="js/network.js"></script>
+  <script src="js/gameEngine.js?v=9"></script>
+  <script src="js/network.js?v=9"></script>
   <script src="js/audio.js"></script>
   <script src="js/speech.js?v=8"></script>
   <script src="js/tasks.js"></script>
-  <script src="js/renderer.js?v=5"></script>
-  <script src="js/ui.js?v=6"></script>
-  <script src="js/main.js?v=5"></script>
+  <script src="js/renderer.js?v=9"></script>
+  <script src="js/ui.js?v=9"></script>
+  <script src="js/main.js?v=9"></script>
 </body>
 </html>

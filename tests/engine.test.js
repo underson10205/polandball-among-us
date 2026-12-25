@@ -566,6 +566,85 @@ function testImpostorCpuPatienceAndWitnessAbort() {
   console.log('✓ Impostor CPU patience, witness check, and hunt abort verified');
 }
 
+function testConfigurableCpuCount() {
+  // Verify 21-player Cafeteria spawn ring is walkable & non-overlapping
+  const spawns21 = [];
+  for (let i = 0; i < 21; i++) {
+    const sp = MapMod.getCafeteriaSpawn(i, 21);
+    assert(MapMod.isWalkable(sp.x, sp.y), `21-player spawn ${i} walkable at (${sp.x},${sp.y})`);
+    spawns21.push(sp);
+  }
+  for (let i = 0; i < 21; i++) {
+    const a = spawns21[i];
+    const b = spawns21[(i + 1) % 21];
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    assert(d >= 40, `21-player adjacent spawns ${i}/${(i + 1) % 21} spaced >= 40px (got ${d.toFixed(1)})`);
+  }
+
+  // 1) Solo with cpuCount: 0 -> 1 player practice mode, 0 impostors, no premature gameover
+  const st0 = Engine.createLobbyState('ソロ練習', 'japan');
+  Engine.startMatch(st0, { cpuCount: 0, impostorCount: 2, gracePeriodSec: 0 });
+  assert.strictEqual(st0.players.length, 1, 'cpuCount: 0 solo creates 1 player');
+  assert.strictEqual(st0.players.filter((p) => p.isCpu).length, 0, '0 CPUs');
+  assert.strictEqual(st0.players.filter((p) => p.role === 'impostor').length, 0, '0 impostors in solo practice');
+  for (let i = 0; i < 50; i++) Engine.step(st0, 0.1);
+  assert.strictEqual(st0.phase, 'playing', 'Solo 0-CPU practice stays playing (no premature gameover)');
+  for (const tk of st0.players[0].tasks) {
+    assert(Engine.completeTask(st0, st0.players[0].id, tk.spotId), 'Solo practice task completes');
+  }
+  assert.strictEqual(st0.phase, 'gameover', 'Completing all solo tasks ends practice');
+  assert.strictEqual(st0.winner, 'crewmate', 'Solo practice wins as crewmate');
+  assert.strictEqual(st0.winReason, 'tasks_complete', 'Solo practice winReason is tasks_complete');
+
+  // 2) 2 humans + cpuCount: 0 -> addOrUpdateHuman succeeds despite cpuCount: 0; 1v1 stays playing until kill
+  const st2 = Engine.createLobbyState('パパ', 'poland');
+  st2.settings.cpuCount = 0;
+  const h2 = Engine.addOrUpdateHuman(st2, 1, 'こども', 'usa');
+  assert(h2 !== null, 'Second human can join lobby even when cpuCount is 0');
+  Engine.startMatch(st2, { cpuCount: 0, impostorCount: 2, gracePeriodSec: 0, killCooldownSec: 0 });
+  assert.strictEqual(st2.players.length, 2, '2 humans + 0 CPU = 2 players');
+  assert.strictEqual(st2.players.filter((p) => p.role === 'impostor').length, 1, '1v1 clamps to 1 impostor');
+  for (let i = 0; i < 40; i++) Engine.step(st2, 0.1);
+  assert.strictEqual(st2.phase, 'playing', '2-player 1v1 stays playing after role reveal');
+  const imp2 = st2.players.find((p) => p.role === 'impostor');
+  const crew2 = st2.players.find((p) => p.role === 'crewmate');
+  imp2.killCooldown = 0;
+  crew2.x = imp2.x + 15;
+  crew2.y = imp2.y;
+  assert(Engine.tryKill(st2, imp2.id, crew2.id), 'Impostor kills sole crewmate in 1v1');
+  assert.strictEqual(st2.phase, 'gameover', '1v1 kill ends match');
+  assert.strictEqual(st2.winner, 'impostor', '1v1 kill gives impostor victory');
+
+  // 3) Solo cpuCount 5, 10, 15, 20 -> exact total, unique countries, expected impostor counts
+  for (const n of [5, 10, 15, 20]) {
+    const stN = Engine.createLobbyState('ホスト', 'japan');
+    Engine.startMatch(stN, { cpuCount: n, impostorCount: 4, gracePeriodSec: 0 });
+    assert.strictEqual(stN.players.length, 1 + n, `cpuCount:${n} creates ${1 + n} players`);
+    assert.strictEqual(stN.players.filter((p) => p.isCpu).length, n, `cpuCount:${n} has ${n} CPUs`);
+    const uniqueCountries = new Set(stN.players.map((p) => p.countryId));
+    assert.strictEqual(uniqueCountries.size, 1 + n, `cpuCount:${n} uses unique countries`);
+    const expectedImp = Engine.maxImpostorsForTotal(1 + n);
+    assert.strictEqual(stN.players.filter((p) => p.role === 'impostor').length, expectedImp, `cpuCount:${n} impostor count=${expectedImp}`);
+  }
+
+  // 4) Low count impostor clamp (cpuCount: 3 -> total 4, impostorCount: 4 -> clamps to 1)
+  const stSmall = Engine.createLobbyState('ホスト', 'japan');
+  Engine.startMatch(stSmall, { cpuCount: 3, impostorCount: 4 });
+  assert.strictEqual(stSmall.players.length, 4, 'cpuCount:3 -> total 4');
+  assert.strictEqual(stSmall.players.filter((p) => p.role === 'impostor').length, 1, 'total 4 clamps impostors to 1');
+
+  // 5) 3 humans + cpuCount: 20 -> caps cleanly to 21 total (3 humans + 18 CPUs)
+  const stCap = Engine.createLobbyState('パパ', 'japan');
+  Engine.addOrUpdateHuman(stCap, 1, '兄', 'usa');
+  Engine.addOrUpdateHuman(stCap, 2, '弟', 'poland');
+  Engine.startMatch(stCap, { cpuCount: 20, impostorCount: 4 });
+  assert.strictEqual(stCap.players.length, 21, '3 humans + cpuCount:20 caps to 21');
+  assert.strictEqual(stCap.players.filter((p) => p.isCpu).length, 18, '18 CPUs after cap');
+  assert.strictEqual(new Set(stCap.players.map((p) => p.countryId)).size, 21, 'All 21 countries unique');
+
+  console.log('✓ Configurable CPU count (0, 3, 5, 10, 15, 20), impostor clamp, 1P practice, 1v1, and 21-country cap verified');
+}
+
 testMapAndVents();
 testLobbyAndRoles();
 testGraceKillReportMeetingEjectionAndWin();
@@ -577,4 +656,5 @@ testCpuBodyReportDoesNotFreeze();
 testTaskFinishedCpuFollowsBuddy();
 testCorridorBodyLocationAndExactCoords();
 testImpostorCpuPatienceAndWitnessAbort();
+testConfigurableCpuCount();
 console.log('ALL ENGINE TESTS PASSED!');

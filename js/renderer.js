@@ -792,13 +792,19 @@ window.PBAmongRenderer = (function () {
       var room = MapMod.ROOM_MAP[rid];
       if (!room) continue;
       var list = byRoom[rid];
+      var cols = Math.min(4, list.length);
+      var rows = Math.ceil(list.length / 4);
       for (i = 0; i < list.length; i++) {
         var pl = pMap[list[i]];
         if (!pl) continue;
-        var offsetX = (i - (list.length - 1) / 2) * 28;
+        var col = i % 4;
+        var row = Math.floor(i / 4);
+        var rowCount = (row === rows - 1 && list.length % 4 !== 0) ? (list.length % 4) : cols;
+        var offsetX = (col - (rowCount - 1) / 2) * 24;
+        var offsetY = (row - (rows - 1) / 2) * 22;
         var cx = room.center.x * sx + offsetX;
-        var cy = (room.center.y + 18) * sy;
-        window.PBRenderer.drawBall(ctx, cx, cy, 12, pl.countryId, {
+        var cy = (room.center.y + 18) * sy + offsetY;
+        window.PBRenderer.drawBall(ctx, cx, cy, 11, pl.countryId, {
           cached: true,
           ghost: !pl.alive
         });
