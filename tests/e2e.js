@@ -293,8 +293,12 @@ async function saveShot(page, name) {
         const secondStartedAfterEnd = spoken.length === 2;
         spoken[1].onend();
         const doneNotSpeaking = PBAmongSpeech.isSpeaking() === false;
+        const arPlan = PBAmongSpeech.prepareSpeechPlan('كنت في الكافتيريا أنجز المهام!', 'ar-SA', 'ar-SA', 6, {
+          voices: [{ name: 'Zira', lang: 'en-US' }, { name: 'Ayumi', lang: 'ja-JP' }]
+        });
+        const arFallbackOk = !!(arPlan && arPlan.usedPhoneticFallback && arPlan.voice.lang === 'en-US' && !/[\u0600-\u06FF]/.test(arPlan.text));
         return allFast && p1.pitch !== p2.pitch && cleaned && noRoomParens &&
-          noMidCancel && firstOnlyStarted && secondStartedAfterEnd && doneNotSpeaking;
+          noMidCancel && firstOnlyStarted && secondStartedAfterEnd && doneNotSpeaking && arFallbackOk;
       } finally {
         PBAmongSpeech.stop();
         synth.speak = origSpeak;

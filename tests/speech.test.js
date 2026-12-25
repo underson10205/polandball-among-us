@@ -1,0 +1,208 @@
+const assert = require('assert');
+const Lang = require('../js/languages.js');
+const Speech = require('../js/speech.js');
+
+function testArabicOnJapanesePcVoices() {
+  const jpPcVoices = [
+    { name: 'Microsoft Ayumi', lang: 'ja-JP', voiceURI: 'ayumi' },
+    { name: 'Microsoft Zira', lang: 'en-US', voiceURI: 'zira' }
+  ];
+
+  // Standard Arabic (ar)
+  const arText = 'كنت في الكافتيريا أنجز المهام!';
+  const pAr = Speech.prepareSpeechPlan(arText, 'ar-SA', 'ar-SA', 6, { voices: jpPcVoices });
+  assert.strictEqual(pAr.usedNativeVoice, false, 'No native Arabic voice on JP PC');
+  assert.strictEqual(pAr.usedPhoneticFallback, true, 'Must use phonetic fallback');
+  assert.strictEqual(pAr.voice.lang, 'en-US', 'Prefers en-US voice for phonetic Latin');
+  assert(!/[\u0600-\u06FF]/.test(pAr.text), `Zero Arabic chars allowed in en-US fallback: ${pAr.text}`);
+  assert(/kuntu/i.test(pAr.text) && /al-kafitiriya/i.test(pAr.text), `Expected phonetic Arabic words, got: ${pAr.text}`);
+
+  // Egyptian Arabic (ar_eg)
+  const egText = 'يا جماعة! لقيت مصر في الكافتيريا! مفيش دليل لسه، فين؟';
+  const pEg = Speech.prepareSpeechPlan(egText, 'ar-EG', 'ar-SA', 5, { voices: jpPcVoices });
+  assert.strictEqual(pEg.usedPhoneticFallback, true, 'Egyptian Arabic uses phonetic fallback');
+  assert.strictEqual(pEg.voice.lang, 'en-US', 'Uses en-US voice');
+  assert(!/[\u0600-\u06FF]/.test(pEg.text), `Zero Arabic chars allowed: ${pEg.text}`);
+  assert(/gamaa/i.test(pEg.text) && /mafeesh/i.test(pEg.text), `Expected Egyptian phonetic tokens, got: ${pEg.text}`);
+
+  // Arabic wajadtu
+  const bodyText = 'وجدت بولندا ملقى في الممر قرب الأسلحة!';
+  const pBody = Speech.prepareSpeechPlan(bodyText, 'ar-SA', 'ar-SA', 0, { voices: jpPcVoices });
+  assert(/wajadtu/i.test(pBody.text) && !/[\u0600-\u06FF]/.test(pBody.text), `Expected wajadtu phonetic output: ${pBody.text}`);
+
+  console.log('✓ Arabic & Egyptian Arabic phonetic fallback on JP PC ([ja-JP, en-US]) verified');
+}
+
+function testArabicOnJapaneseOnlyVoices() {
+  const jaOnly = [{ name: 'Microsoft Ayumi', lang: 'ja-JP', voiceURI: 'ayumi' }];
+  const p = Speech.prepareSpeechPlan('كنت في الكافتيريا أنجز المهام!', 'ar-SA', 'ar-SA', 6, { voices: jaOnly });
+  assert.strictEqual(p.usedPhoneticFallback, true, 'Must use phonetic fallback on ja-only device');
+  assert.strictEqual(p.voice.lang, 'ja-JP', 'Uses ja-JP voice');
+  assert(!/[\u0600-\u06FF]/.test(p.text), `Zero Arabic chars allowed in ja-JP fallback: ${p.text}`);
+  assert(/[ァ-ヶー]/.test(p.text), `Expected Katakana output for ja-only device, got: ${p.text}`);
+  console.log('✓ Arabic Katakana fallback on ja-JP-only device verified:', p.text);
+}
+
+function testArabicNativeVoiceOnIpad() {
+  const ipadVoices = [
+    { name: 'Majed', lang: 'ar-001', voiceURI: 'majed' },
+    { name: 'Kyoko', lang: 'ja-JP', voiceURI: 'kyoko' }
+  ];
+  const arText = 'كنت في الكافتيريا أنجز المهام!';
+  const p = Speech.prepareSpeechPlan(arText, 'ar-SA', 'ar-SA', 6, { voices: ipadVoices });
+  assert.strictEqual(p.usedNativeVoice, true, 'Should use native Apple Arabic voice ar-001');
+  assert.strictEqual(p.usedPhoneticFallback, false, 'Should not transliterate when native voice exists');
+  assert.strictEqual(p.voice.lang, 'ar-001', 'Picked ar-001 voice');
+  assert.strictEqual(p.text, arText, 'Preserves original Arabic text for native voice');
+  console.log('✓ Native Arabic voice (ar-001) selected and preserved on iPad-like device');
+}
+
+function testPersianAndUrduNormalizationAndFallback() {
+  const arOnlyIpad = [{ name: 'Majed', lang: 'ar-001', voiceURI: 'majed' }];
+  const faSample = 'مشکوک! این‌جا پیش کی بودی؟ گپ چپ';
+  const pFa = Speech.prepareSpeechPlan(faSample, 'fa-IR', 'ar-SA', 0, { voices: arOnlyIpad });
+  assert.strictEqual(pFa.usedNativeVoice, true, 'fa falls back to compatible ar-001');
+  assert.strictEqual(pFa.voice.lang, 'ar-001', 'Picked ar-001');
+  assert(!/[پچژگکیہٹڈڑںےھ]/.test(pFa.text), `Non-Arabic Perso-Arabic glyphs must be normalized: ${pFa.text}`);
+
+  const urSample = 'مجھے کہاں تھا؟ کچھ نہیں پتا گڑبڑ';
+  const pUr = Speech.prepareSpeechPlan(urSample, 'ur-PK', 'ar-SA', 0, { voices: arOnlyIpad });
+  assert.strictEqual(pUr.usedNativeVoice, true, 'ur falls back to compatible ar-001');
+  assert(!/[پچژگکیہٹڈڑںےھ]/.test(pUr.text), `Non-Arabic Urdu glyphs must be normalized: ${pUr.text}`);
+
+  const jpPcVoices = [
+    { name: 'Microsoft Ayumi', lang: 'ja-JP', voiceURI: 'ayumi' },
+    { name: 'Microsoft Zira', lang: 'en-US', voiceURI: 'zira' }
+  ];
+  for (const [code, sLang] of [['fa', 'fa-IR'], ['glk', 'fa-IR'], ['mzn', 'fa-IR'], ['ur', 'ur-PK']]) {
+    const sample = Lang.formatUtterance(code, { key: 'alibi', roomId: 'cafeteria' }, {
+      players: [{ id: 'p0', countryId: 'iran_ball' }],
+      playersById: { p0: { id: 'p0', countryId: 'iran_ball' } }
+    });
+    const plan = Speech.prepareSpeechPlan(sample, sLang, 'ar-SA', 0, { voices: jpPcVoices });
+    assert.strictEqual(plan.usedPhoneticFallback, true, `${code} must use phonetic fallback when no ar/fa/ur voice`);
+    assert(!/[\u0600-\u06FF]/.test(plan.text), `${code} leaked Arabic-block chars: ${plan.text}`);
+  }
+  console.log('✓ Persian (fa/glk/mzn) & Urdu (ur) ar-001 normalization and JP PC phonetic fallback verified');
+}
+
+function testExhaustive77PacksAudit() {
+  const jpPcVoices = [
+    { name: 'Microsoft Ayumi', lang: 'ja-JP', voiceURI: 'ayumi' },
+    { name: 'Microsoft Zira', lang: 'en-US', voiceURI: 'zira' }
+  ];
+  const dummyState = {
+    players: [
+      { id: 'p0', countryId: 'poland' },
+      { id: 'p1', countryId: 'egypt_ball' }
+    ],
+    playersById: {
+      p0: { id: 'p0', countryId: 'poland' },
+      p1: { id: 'p1', countryId: 'egypt_ball' }
+    }
+  };
+  const keys = ['caller_body', 'alibi', 'contradiction', 'claim_suspect', 'ask_where', 'skip_suggest'];
+  const nonLatinRe = /[\u0370-\u06FF\u0900-\u0E7F\uAC00-\uD7AF]/;
+  const codes = Object.keys(Lang.LANG_PACKS);
+  assert(codes.length >= 77, `Expected >= 77 packs, got ${codes.length}`);
+
+  let checks = 0;
+  for (const code of codes) {
+    const pk = Lang.getLanguagePack(code);
+    for (const key of keys) {
+      const raw = Lang.formatUtterance(code, {
+        key,
+        targetId: 'p0',
+        witnessId: 'p1',
+        roomId: 'cafeteria',
+        roomId2: 'weapons',
+        dir: 'right',
+        bodyInCorridor: key === 'caller_body'
+      }, dummyState);
+      const isForeign = pk.speechLang.toLowerCase().indexOf('ja') !== 0;
+      const body = Speech.cleanText(raw, isForeign);
+      const plan = Speech.prepareSpeechPlan(body, pk.speechLang, pk.fallbackSpeechLang, 0, { voices: jpPcVoices });
+      assert(plan.text && plan.text.trim().length > 0, `${code}.${key} produced empty speech text`);
+      if (plan.voice && plan.voice.lang === 'en-US') {
+        assert(!nonLatinRe.test(plan.text), `${code}.${key} leaked non-Latin chars into en-US voice: ${plan.text}`);
+      }
+      checks++;
+    }
+  }
+  console.log(`✓ Exhaustive ${codes.length}-pack x ${keys.length}-template speech audit passed (${checks} checks, 0 leaked non-Latin glyphs)`);
+}
+
+async function testRuntimeOnerrorAutoRetry() {
+  const calls = [];
+  const voices = [
+    { name: 'Broken Arabic', lang: 'ar-SA', voiceURI: 'broken-ar' },
+    { name: 'Microsoft Zira', lang: 'en-US', voiceURI: 'zira' }
+  ];
+
+  const prevWindow = globalThis.window;
+  function FakeUtterance(text) {
+    this.text = text;
+    this.lang = '';
+    this.voice = null;
+    this.pitch = 1;
+    this.rate = 1;
+    this.onstart = null;
+    this.onend = null;
+    this.onerror = null;
+  }
+  const fakeSynth = {
+    getVoices: () => voices,
+    speaking: false,
+    pending: false,
+    onvoiceschanged: null,
+    cancel: () => {},
+    speak: (utt) => {
+      calls.push({ text: utt.text, lang: utt.lang, voice: utt.voice && utt.voice.name });
+      if (utt.lang === 'ar-SA') {
+        if (utt.onerror) utt.onerror();
+      } else {
+        if (utt.onstart) utt.onstart();
+        if (utt.onend) utt.onend();
+      }
+    }
+  };
+
+  // Re-require speech.js with mocked window so hasSynth() detects fakeSynth cleanly
+  delete require.cache[require.resolve('../js/speech.js')];
+  globalThis.window = {
+    speechSynthesis: fakeSynth,
+    SpeechSynthesisUtterance: FakeUtterance
+  };
+  try {
+    const MockSpeech = require('../js/speech.js');
+    MockSpeech.resetFailedVoices();
+    MockSpeech.stop();
+    MockSpeech.speakMessage({
+      id: 'retry_ar_1',
+      senderId: 'p1',
+      text: 'كنت في الكافتيريا أنجز المهام!',
+      speechLang: 'ar-SA',
+      fallbackSpeechLang: 'ar-SA'
+    }, 'saudi_ball', 'サウジアラビア');
+
+    assert.strictEqual(calls.length, 2, `Expected 2 calls (ar-SA fail -> en-US retry), got ${JSON.stringify(calls)}`);
+    assert.strictEqual(calls[0].lang, 'ar-SA', 'First attempt used ar-SA');
+    assert.strictEqual(calls[1].lang, 'en-US', 'Retry automatically switched to en-US');
+    assert(!/[\u0600-\u06FF]/.test(calls[1].text), `Retry text must be phonetic ASCII: ${calls[1].text}`);
+    assert.strictEqual(MockSpeech.isSpeaking(), false, 'Queue finishes cleanly after retry');
+    console.log('✓ Runtime onerror auto-retry (ar-SA -> en-US phonetic fallback) verified');
+  } finally {
+    globalThis.window = prevWindow;
+    delete require.cache[require.resolve('../js/speech.js')];
+  }
+}
+
+(async () => {
+  testArabicOnJapanesePcVoices();
+  testArabicOnJapaneseOnlyVoices();
+  testArabicNativeVoiceOnIpad();
+  testPersianAndUrduNormalizationAndFallback();
+  testExhaustive77PacksAudit();
+  await testRuntimeOnerrorAutoRetry();
+  console.log('ALL SPEECH TESTS PASSED!');
+})();
