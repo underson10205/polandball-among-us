@@ -155,7 +155,12 @@ window.PBAmongApp = (function () {
     });
 
     var counts = Engine.resolvePlayerCounts(humans.length, snap.settings);
-    UI.renderLobbyRoster(humans, counts.total, easy);
+    UI.renderLobbyRoster(humans, counts.total, easy, snap.lobbyCpuCountries);
+
+    var shuffleBtn = document.getElementById('btn-shuffle-cpu');
+    if (shuffleBtn) {
+      shuffleBtn.classList.toggle('hidden', !Net.isHost() || counts.effectiveCpu <= 0);
+    }
 
     var startBtn = document.getElementById('btn-start-match');
     if (startBtn) {
@@ -1100,6 +1105,13 @@ window.PBAmongApp = (function () {
       };
     });
 
+    document.getElementById('btn-shuffle-cpu').onclick = function () {
+      if (!Net.isHost() || !hostState) return;
+      Engine.randomizeLobbyCpuCountries(hostState);
+      broadcastStateNow();
+      refreshLobbyView();
+    };
+
     document.getElementById('btn-start-match').onclick = function () {
       if (!hostState) return;
       Audio.unlock();
@@ -1147,6 +1159,7 @@ window.PBAmongApp = (function () {
     document.getElementById('btn-hud-exit').onclick = function () {
       if (hostState) {
         hostState.phase = 'lobby';
+        Engine.randomizeLobbyCpuCountries(hostState);
         broadcastStateNow();
       } else {
         Net.cleanup();
@@ -1254,6 +1267,7 @@ window.PBAmongApp = (function () {
     document.getElementById('btn-play-again').onclick = function () {
       if (Net.isHost() && hostState) {
         hostState.phase = 'lobby';
+        Engine.randomizeLobbyCpuCountries(hostState);
         broadcastStateNow();
         applySnapshotAndScreen(Engine.buildPublicSnapshot(hostState, false));
       } else {

@@ -126,13 +126,35 @@ async function saveShot(page, name) {
     ) {
       throw new Error('Dynamic CPU count lobby check failed: ' + JSON.stringify(cpuUiCheck));
     }
+
+    // Verify CPU country shuffle button updates lobby roster without duplicates
+    const shuffleCheck = await desk.ev(`(() => {
+      const btn = document.getElementById('btn-shuffle-cpu');
+      if (!btn || btn.classList.contains('hidden')) return { ok: false, reason: 'shuffle button missing or hidden' };
+      const getCpuIds = () => Array.from(document.querySelectorAll('#lobby-roster .roster-chip:not(.human)')).map(el => el.getAttribute('data-country-id'));
+      const before = getCpuIds();
+      let changed = false;
+      let after = before;
+      for (let i = 0; i < 3; i++) {
+        btn.click();
+        after = getCpuIds();
+        if (after.join(',') !== before.join(',')) { changed = true; break; }
+      }
+      const uniqueOk = new Set(after).size === after.length && after.indexOf('japan') === -1;
+      return { ok: changed && uniqueOk && after.length === 9, changed, uniqueOk, before, after };
+    })()`);
+    if (!shuffleCheck.ok) throw new Error('CPU shuffle lobby check failed: ' + JSON.stringify(shuffleCheck));
     await saveShot(desk, '01_lobby.png');
 
-    // Start 10-player match
+    // Start 10-player match and verify match CPU countries match the randomized lobby roster
     await desk.ev("document.getElementById('btn-start-match').click()");
     await sleep(600);
     const revActive = await desk.ev("document.getElementById('screen-reveal').classList.contains('active')");
     if (!revActive) throw new Error('Expected reveal screen active');
+    const matchCpuIds = await desk.ev("PBAmongApp.getHostState().players.filter(p => p.isCpu).map(p => p.countryId)");
+    if (JSON.stringify(matchCpuIds) !== JSON.stringify(shuffleCheck.after)) {
+      throw new Error('Match CPU countries did not match lobby roster: ' + JSON.stringify({ lobby: shuffleCheck.after, match: matchCpuIds }));
+    }
 
     // Wait for gameplay phase
     await sleep(3500);

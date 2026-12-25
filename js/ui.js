@@ -82,7 +82,7 @@ window.PBAmongUI = (function () {
     }
   }
 
-  function renderLobbyRoster(humans, totalPlayers, easyMode) {
+  function renderLobbyRoster(humans, totalPlayers, easyMode, lobbyCpuCountries) {
     var el = document.getElementById('lobby-roster');
     if (!el) return;
     el.innerHTML = '';
@@ -94,12 +94,37 @@ window.PBAmongUI = (function () {
       heading.textContent = '👥 参加者リスト（全' + total + '人：人間' + humans.length + '人' + (cpuN > 0 ? ('＋CPU' + cpuN + '人') : '・CPUなし') + '）';
     }
     var used = {};
+    var added = {};
     var i;
     for (i = 0; i < humans.length; i++) used[humans[i].countryId] = true;
 
     var cpuPool = [];
+    if (Array.isArray(lobbyCpuCountries)) {
+      for (i = 0; i < lobbyCpuCountries.length; i++) {
+        var cid = lobbyCpuCountries[i];
+        if (used[cid] || added[cid]) continue;
+        var info = Data.getCountry(cid);
+        if (info && info.id === cid) {
+          added[cid] = true;
+          cpuPool.push(info);
+        }
+      }
+    }
+    var leftover = [];
     for (i = 0; i < Data.COUNTRIES.length; i++) {
-      if (!used[Data.COUNTRIES[i].id]) cpuPool.push(Data.COUNTRIES[i]);
+      var cObj = Data.COUNTRIES[i];
+      if (!used[cObj.id] && !added[cObj.id]) {
+        leftover.push(cObj);
+      }
+    }
+    for (i = leftover.length - 1; i > 0; i--) {
+      var rj = Math.floor(Math.random() * (i + 1));
+      var tmpC = leftover[i];
+      leftover[i] = leftover[rj];
+      leftover[rj] = tmpC;
+    }
+    for (i = 0; i < leftover.length; i++) {
+      cpuPool.push(leftover[i]);
     }
 
     for (i = 0; i < total; i++) {
@@ -107,6 +132,7 @@ window.PBAmongUI = (function () {
       var h = i < humans.length ? humans[i] : null;
       chip.className = 'roster-chip' + (h ? ' human' : '');
       var cInfo = h ? Data.getCountry(h.countryId) : (cpuPool.length ? cpuPool.shift() : Data.COUNTRIES[i % Data.COUNTRIES.length]);
+      if (cInfo && cInfo.id) chip.setAttribute('data-country-id', cInfo.id);
 
       var icon = document.createElement('span');
       icon.textContent = cInfo ? cInfo.emoji : '🌍';

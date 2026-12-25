@@ -18,6 +18,59 @@
     return a;
   }
 
+  function randomizeLobbyCpuCountries(state) {
+    var used = {};
+    var i;
+    for (i = 0; i < state.humans.length; i++) {
+      used[state.humans[i].countryId] = true;
+    }
+    var pool = [];
+    for (i = 0; i < Data.COUNTRIES.length; i++) {
+      if (!used[Data.COUNTRIES[i].id]) {
+        pool.push(Data.COUNTRIES[i].id);
+      }
+    }
+    state.lobbyCpuCountries = shuffle(pool);
+    state._lobbyCpuReady = true;
+    return state.lobbyCpuCountries;
+  }
+
+  function syncLobbyCpuCountries(state) {
+    if (!Array.isArray(state.lobbyCpuCountries) || state.lobbyCpuCountries.length === 0) {
+      return randomizeLobbyCpuCountries(state);
+    }
+    var used = {};
+    var valid = {};
+    var i;
+    for (i = 0; i < state.humans.length; i++) {
+      used[state.humans[i].countryId] = true;
+    }
+    for (i = 0; i < Data.COUNTRIES.length; i++) {
+      valid[Data.COUNTRIES[i].id] = true;
+    }
+    var next = [];
+    var seen = {};
+    for (i = 0; i < state.lobbyCpuCountries.length; i++) {
+      var cid = state.lobbyCpuCountries[i];
+      if (!valid[cid] || used[cid] || seen[cid]) continue;
+      seen[cid] = true;
+      next.push(cid);
+    }
+    var missing = [];
+    for (i = 0; i < Data.COUNTRIES.length; i++) {
+      var id = Data.COUNTRIES[i].id;
+      if (!used[id] && !seen[id]) missing.push(id);
+    }
+    missing = shuffle(missing);
+    for (i = 0; i < missing.length; i++) {
+      var pos = Math.floor(Math.random() * (next.length + 1));
+      next.splice(pos, 0, missing[i]);
+    }
+    state.lobbyCpuCountries = next;
+    state._lobbyCpuReady = true;
+    return state.lobbyCpuCountries;
+  }
+
   function createLobbyState(hostName, hostCountryId) {
     var settings = Data.cloneSettings();
     var state = {
@@ -31,6 +84,8 @@
           ready: true
         }
       ],
+      lobbyCpuCountries: [],
+      _lobbyCpuReady: false,
       players: [],
       playersById: {},
       bodies: [],
@@ -59,6 +114,7 @@
       inputs: {}, // playerId -> { dx, dy }
       events: []  // transient sound/UI events drained by host/clients
     };
+    randomizeLobbyCpuCountries(state);
     return state;
   }
 
@@ -85,6 +141,7 @@
       if (state.humans[i].peerPid === peerPid) {
         if (name) state.humans[i].name = String(name).slice(0, 14);
         if (chosenCountry) state.humans[i].countryId = chosenCountry;
+        syncLobbyCpuCountries(state);
         return state.humans[i];
       }
     }
@@ -97,6 +154,7 @@
       ready: true
     };
     state.humans.push(entry);
+    syncLobbyCpuCountries(state);
     return entry;
   }
 
@@ -104,6 +162,7 @@
     for (var i = 0; i < state.humans.length; i++) {
       if (state.humans[i].peerPid === peerPid) {
         state.humans.splice(i, 1);
+        syncLobbyCpuCountries(state);
         return true;
       }
     }
@@ -222,18 +281,42 @@
       usedCountries[state.humans[i].countryId] = true;
     }
 
-    var availableCountries = [];
+    var availableCountryIds = [];
+    var seenAvail = {};
+    var validCountry = {};
     for (i = 0; i < Data.COUNTRIES.length; i++) {
-      if (!usedCountries[Data.COUNTRIES[i].id]) {
-        availableCountries.push(Data.COUNTRIES[i]);
-      }
+      validCountry[Data.COUNTRIES[i].id] = true;
     }
-    availableCountries = shuffle(availableCountries);
+    if (state._lobbyCpuReady && Array.isArray(state.lobbyCpuCountries) && state.lobbyCpuCountries.length > 0) {
+      for (i = 0; i < state.lobbyCpuCountries.length; i++) {
+        var lcid = state.lobbyCpuCountries[i];
+        if (!validCountry[lcid] || usedCountries[lcid] || seenAvail[lcid]) continue;
+        seenAvail[lcid] = true;
+        availableCountryIds.push(lcid);
+      }
+      var remainingIds = [];
+      for (i = 0; i < Data.COUNTRIES.length; i++) {
+        var rid = Data.COUNTRIES[i].id;
+        if (!usedCountries[rid] && !seenAvail[rid]) remainingIds.push(rid);
+      }
+      remainingIds = shuffle(remainingIds);
+      for (i = 0; i < remainingIds.length; i++) {
+        availableCountryIds.push(remainingIds[i]);
+      }
+      state._lobbyCpuReady = false;
+    } else {
+      for (i = 0; i < Data.COUNTRIES.length; i++) {
+        if (!usedCountries[Data.COUNTRIES[i].id]) {
+          availableCountryIds.push(Data.COUNTRIES[i].id);
+        }
+      }
+      availableCountryIds = shuffle(availableCountryIds);
+    }
 
     for (i = 0; i < total; i++) {
       var spawn = MapMod.getCafeteriaSpawn(i, total);
       var human = i < state.humans.length ? state.humans[i] : null;
-      var cId = human ? human.countryId : (availableCountries.length ? availableCountries.shift().id : Data.COUNTRIES[i % Data.COUNTRIES.length].id);
+      var cId = human ? human.countryId : (availableCountryIds.length ? availableCountryIds.shift() : Data.COUNTRIES[i % Data.COUNTRIES.length].id);
       var cInfo = Data.getCountry(cId);
       var pers = Data.PERSONALITY_IDS[i % Data.PERSONALITY_IDS.length];
       var spokenLang = LangMod
@@ -1185,6 +1268,7 @@
       phase: state.phase,
       settings: state.settings,
       humans: state.humans,
+      lobbyCpuCountries: Array.isArray(state.lobbyCpuCountries) ? state.lobbyCpuCountries.slice() : [],
       players: players,
       bodies: state.bodies,
       sabotage: state.sabotage,
@@ -1204,6 +1288,8 @@
 
   var api = {
     createLobbyState: createLobbyState,
+    randomizeLobbyCpuCountries: randomizeLobbyCpuCountries,
+    syncLobbyCpuCountries: syncLobbyCpuCountries,
     addOrUpdateHuman: addOrUpdateHuman,
     removeHumanFromLobby: removeHumanFromLobby,
     handlePlayerDisconnect: handlePlayerDisconnect,

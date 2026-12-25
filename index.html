@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- ==================== SCREEN 1: LOBBY ==================== -->
@@ -79,7 +79,10 @@
             <h2>🏳️ 好きな国のポーランドボールをえらぶ</h2>
             <div id="country-picker" class="country-grid"></div>
 
-            <h3 id="lobby-roster-heading" class="sub-heading">👥 参加者リスト（全10人：人間1人＋CPU9人）</h3>
+            <div class="roster-header-row">
+              <h3 id="lobby-roster-heading" class="sub-heading">👥 参加者リスト（全10人：人間1人＋CPU9人）</h3>
+              <button id="btn-shuffle-cpu" class="btn sm secondary" type="button">🎲 CPUの国をシャッフル</button>
+            </div>
             <div id="lobby-roster" class="roster-list"></div>
           </div>
 
@@ -403,13 +406,13 @@
   <script src="js/map.js?v=10"></script>
   <script src="js/memoryAndDeduction.js?v=6"></script>
   <script src="js/cpuController.js"></script>
-  <script src="js/gameEngine.js?v=10"></script>
+  <script src="js/gameEngine.js?v=11"></script>
   <script src="js/network.js?v=12"></script>
   <script src="js/audio.js"></script>
   <script src="js/speech.js?v=13"></script>
   <script src="js/tasks.js"></script>
   <script src="js/renderer.js?v=9"></script>
-  <script src="js/ui.js?v=9"></script>
-  <script src="js/main.js?v=9"></script>
+  <script src="js/ui.js?v=10"></script>
+  <script src="js/main.js?v=10"></script>
 </body>
 </html>

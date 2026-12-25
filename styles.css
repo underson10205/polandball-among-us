@@ -259,6 +259,15 @@ button,
 
 .lobby-two-col h2 { margin: 0 0 10px; font-size: 17px; }
 .sub-heading { margin: 14px 0 8px; font-size: 15px; color: #cbd5e1; }
+.roster-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0 8px;
+}
+.roster-header-row .sub-heading { margin: 0; }
 
 .country-grid {
   display: grid;

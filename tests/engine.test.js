@@ -645,6 +645,56 @@ function testConfigurableCpuCount() {
   console.log('✓ Configurable CPU count (0, 3, 5, 10, 15, 20, 25), impostor clamp, 1P practice, 1v1, and 26-country cap verified');
 }
 
+function testRandomCpuCountries() {
+  const totalCountries = Data.COUNTRIES.length;
+  const lineups = new Set();
+  for (let i = 0; i < 10; i++) {
+    const st = Engine.createLobbyState('ホスト', 'japan');
+    assert(Array.isArray(st.lobbyCpuCountries), 'lobbyCpuCountries is initialized as array');
+    assert.strictEqual(st.lobbyCpuCountries.length, totalCountries - 1, 'Contains all unused countries');
+    assert.strictEqual(new Set(st.lobbyCpuCountries).size, totalCountries - 1, 'Zero duplicate CPU countries');
+    assert(!st.lobbyCpuCountries.includes('japan'), 'Excludes host country');
+    lineups.add(st.lobbyCpuCountries.slice(0, 9).join(','));
+  }
+  assert(lineups.size > 1, `Expected varied random CPU lineups across 10 lobbies, got ${lineups.size}`);
+
+  // Changing human country removes newly chosen country & restores released country without duplicates
+  const stSync = Engine.createLobbyState('ホスト', 'japan');
+  const prevChoice = stSync.lobbyCpuCountries[0];
+  Engine.addOrUpdateHuman(stSync, 1, 'ゲスト', prevChoice);
+  assert(!stSync.lobbyCpuCountries.includes(prevChoice), 'Newly picked human country removed from CPU pool');
+  assert.strictEqual(stSync.lobbyCpuCountries.length, totalCountries - 2, 'Pool shrinks to match 2 humans');
+  Engine.addOrUpdateHuman(stSync, 1, 'ゲスト', 'france');
+  assert(!stSync.lobbyCpuCountries.includes('france'), 'Updated human country removed');
+  assert(stSync.lobbyCpuCountries.includes(prevChoice), 'Released country restored to CPU pool');
+  assert.strictEqual(new Set(stSync.lobbyCpuCountries).size, totalCountries - 2, 'No duplicates after human swap');
+
+  // Public snapshot exposes lobbyCpuCountries
+  const snap = Engine.buildPublicSnapshot(stSync, false);
+  assert.deepStrictEqual(snap.lobbyCpuCountries, stSync.lobbyCpuCountries, 'Snapshot exposes lobbyCpuCountries');
+
+  // startMatch uses the exact lobby roster order shown to players
+  const expectedCpuOrder = stSync.lobbyCpuCountries.slice(0, 9);
+  Engine.startMatch(stSync, { cpuCount: 9, impostorCount: 2, gracePeriodSec: 0 });
+  const actualCpuOrder = stSync.players.filter((p) => p.isCpu).map((p) => p.countryId);
+  assert.deepStrictEqual(actualCpuOrder, expectedCpuOrder, 'startMatch matches randomized lobby CPU roster');
+
+  // Direct second startMatch without re-entering lobby re-shuffles freshly
+  const reRolled = new Set([actualCpuOrder.join(',')]);
+  for (let i = 0; i < 8; i++) {
+    Engine.startMatch(stSync, { cpuCount: 9, impostorCount: 2, gracePeriodSec: 0 });
+    reRolled.add(stSync.players.filter((p) => p.isCpu).map((p) => p.countryId).join(','));
+  }
+  assert(reRolled.size > 1, 'Direct subsequent startMatch re-shuffles CPU countries');
+
+  // randomizeLobbyCpuCountries re-rolls on demand
+  Engine.randomizeLobbyCpuCountries(stSync);
+  assert.strictEqual(stSync.lobbyCpuCountries.length, totalCountries - 2, 'randomizeLobbyCpuCountries keeps exact unused count');
+  assert(!stSync.lobbyCpuCountries.includes('japan') && !stSync.lobbyCpuCountries.includes('france'), 'Excludes all human countries');
+
+  console.log('✓ Random CPU country pool, human swap sync, snapshot parity, and reshuffle verified');
+}
+
 testMapAndVents();
 testLobbyAndRoles();
 testGraceKillReportMeetingEjectionAndWin();
@@ -657,4 +707,5 @@ testTaskFinishedCpuFollowsBuddy();
 testCorridorBodyLocationAndExactCoords();
 testImpostorCpuPatienceAndWitnessAbort();
 testConfigurableCpuCount();
+testRandomCpuCountries();
 console.log('ALL ENGINE TESTS PASSED!');
