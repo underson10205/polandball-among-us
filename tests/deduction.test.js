@@ -626,6 +626,32 @@ function testCountryLanguageModeAndFallback() {
     assert.strictEqual(!!mnP.spokenLang.rtl, false, `Mongolia ${expected} rtl=false`);
   }
 
+  // 10c. Added country: Palau (all 8 entries, LTR)
+  const pwP = st.players[5];
+  pwP.countryId = 'palau_ball'; pwP.role = 'crewmate'; pwP.alive = true;
+  const pwCases = [
+    [0.0, 'pau'],
+    [0.70, 'en'],
+    [0.88, 'tl'],
+    [0.955, 'ja'],
+    [0.975, 'zh'],
+    [0.985, 'sov'],
+    [0.991, 'tox'],
+    [0.997, 'yap']
+  ];
+  for (let i = 0; i < pwCases.length; i++) {
+    brain.humanStatementKeys = {};
+    brain.pendingReplies = [];
+    const [rv, expected] = pwCases[i];
+    const m = withFixedRandom(rv, () => Deduction.processHumanStatement(st, brain, pwP.id, { kind: 'ask_where', targetId: st.players[0].id }));
+    if (expected === 'ja') {
+      assert(m && m.langCode === 'ja' && m.text, `Palau rolls ja at rng=${rv} (got ${m && m.langCode})`);
+    } else {
+      assert(m && m.langCode === expected && m.jaText && m.text && m.text !== m.jaText, `Palau rolls ${expected} at rng=${rv} (got ${m && m.langCode})`);
+    }
+    assert.strictEqual(!!pwP.spokenLang.rtl, false, `Palau ${expected} rtl=false`);
+  }
+
   // 11. Default ja mode produces plain Japanese without langCode/jaText
   st.settings.languageMode = 'ja';
   const jaModeMsg = Deduction.processHumanStatement(st, brain, st.players[0].id, { kind: 'skip_suggest' });

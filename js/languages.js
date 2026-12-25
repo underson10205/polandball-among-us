@@ -206,6 +206,16 @@
       { code: 'tyv', label: 'トゥバ語', shortLabel: 'トゥバ語', pct: 0.6 },
       { code: 'zh', label: '中国語', shortLabel: '中国語', pct: 0.5 },
       { code: 'ru', label: 'ロシア語', shortLabel: 'ロシア語', pct: 0.5 }
+    ],
+    palau_ball: [
+      { code: 'pau', label: 'パラオ語', shortLabel: 'パラオ語', pct: 65.2 },
+      { code: 'en', label: '英語', shortLabel: '英語', pct: 19.1 },
+      { code: 'tl', label: 'フィリピン諸語', shortLabel: 'フィリピン諸語', pct: 9.9 },
+      { code: 'ja', label: '日本語', shortLabel: '日本語', pct: 2.7 },
+      { code: 'zh', label: '中国語', shortLabel: '中国語', pct: 1.3 },
+      { code: 'sov', label: 'ソンソロル語', shortLabel: 'ソンソロル語', pct: 0.6 },
+      { code: 'tox', label: 'トビ語', shortLabel: 'トビ語', pct: 0.6 },
+      { code: 'yap', label: 'ヤップ語', shortLabel: 'ヤップ語', pct: 0.6 }
     ]
   };
 
@@ -249,7 +259,8 @@
     egypt_ball: 'Egypt',
     saudi_ball: 'Saudi Arabia',
     iran_ball: 'Iran',
-    mongolia_ball: 'Mongolia'
+    mongolia_ball: 'Mongolia',
+    palau_ball: 'Palau'
   };
 
   function makePack(speechLang, fallbackSpeechLang, opts) {
@@ -360,7 +371,7 @@
         greece_ball: 'ギリシャ', turkey_ball: 'トルコ', argentina_ball: 'アルゼンチン', portugal: 'ポルトガル',
         china_ball: '中国', russia: 'ロシア', north_korea: '北朝鮮',
         mexico_ball: 'メキシコ', canada_ball: 'カナダ',
-        egypt_ball: 'エジプト', saudi_ball: 'サウジアラビア', iran_ball: 'イラン', mongolia_ball: 'モンゴル'
+        egypt_ball: 'エジプト', saudi_ball: 'サウジアラビア', iran_ball: 'イラン', mongolia_ball: 'モンゴル', palau_ball: 'パラオ'
       },
       dirs: { up: '上（北）方向', down: '下（南）方向', left: '左（西）方向', right: '右（東）方向' },
       corridorFmt: '{r}近くの通路',
@@ -441,7 +452,7 @@
         greece_ball: 'Grecja', turkey_ball: 'Turcja', argentina_ball: 'Argentyna', portugal: 'Portugalia',
         china_ball: 'Chiny', russia: 'Rosja', north_korea: 'Korea Północna',
         mexico_ball: 'Meksyk', canada_ball: 'Kanada',
-        egypt_ball: 'Egipt', saudi_ball: 'Arabia Saudyjska', iran_ball: 'Iran', mongolia_ball: 'Mongolia'
+        egypt_ball: 'Egipt', saudi_ball: 'Arabia Saudyjska', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau'
       },
       dirs: { up: 'północ (góra)', down: 'południe (dół)', left: 'zachód (lewo)', right: 'wschód (prawo)' },
       corridorFmt: 'korytarz koło {r}',
@@ -550,7 +561,7 @@
         greece_ball: 'Griechenland', turkey_ball: 'Türkei', argentina_ball: 'Argentinien', portugal: 'Portugal',
         china_ball: 'China', russia: 'Russland', north_korea: 'Nordkorea',
         mexico_ball: 'Mexiko', canada_ball: 'Kanada',
-        egypt_ball: 'Ägypten', saudi_ball: 'Saudi-Arabien', iran_ball: 'Iran', mongolia_ball: 'Mongolei'
+        egypt_ball: 'Ägypten', saudi_ball: 'Saudi-Arabien', iran_ball: 'Iran', mongolia_ball: 'Mongolei', palau_ball: 'Palau'
       },
       dirs: { up: 'Norden (oben)', down: 'Süden (unten)', left: 'Westen (links)', right: 'Osten (rechts)' },
       corridorFmt: 'Gang bei {r}',
@@ -659,7 +670,7 @@
         greece_ball: 'Grèce', turkey_ball: 'Turquie', argentina_ball: 'Argentine', portugal: 'Portugal',
         china_ball: 'Chine', russia: 'Russie', north_korea: 'Corée du Nord',
         mexico_ball: 'Mexique', canada_ball: 'Canada',
-        egypt_ball: 'Égypte', saudi_ball: 'Arabie saoudite', iran_ball: 'Iran', mongolia_ball: 'Mongolie'
+        egypt_ball: 'Égypte', saudi_ball: 'Arabie saoudite', iran_ball: 'Iran', mongolia_ball: 'Mongolie', palau_ball: 'Palaos'
       },
       dirs: { up: 'le nord (haut)', down: 'le sud (bas)', left: 'l’ouest (gauche)', right: 'l’est (droite)' },
       corridorFmt: 'couloir près de {r}',
@@ -740,7 +751,7 @@
         greece_ball: 'Grecia', turkey_ball: 'Turquía', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'China', russia: 'Rusia', north_korea: 'Corea del Norte',
         mexico_ball: 'México', canada_ball: 'Canadá',
-        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia'
+        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia', palau_ball: 'Palaos'
       },
       dirs: { up: 'norte (arriba)', down: 'sur (abajo)', left: 'oeste (izquierda)', right: 'este (derecha)' },
       corridorFmt: 'pasillo cerca de {r}',
@@ -831,7 +842,7 @@
         greece_ball: 'Grecia', turkey_ball: 'Turchia', argentina_ball: 'Argentina', portugal: 'Portogallo',
         china_ball: 'Cina', russia: 'Russia', north_korea: 'Corea del Nord',
         mexico_ball: 'Messico', canada_ball: 'Canada',
-        egypt_ball: 'Egitto', saudi_ball: 'Arabia Saudita', iran_ball: 'Iran', mongolia_ball: 'Mongolia'
+        egypt_ball: 'Egitto', saudi_ball: 'Arabia Saudita', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau'
       },
       dirs: { up: 'nord (su)', down: 'sud (giù)', left: 'ovest (sinistra)', right: 'est (destra)' },
       corridorFmt: 'corridoio vicino a {r}',
@@ -921,7 +932,7 @@
         greece_ball: 'Grécia', turkey_ball: 'Turquia', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'China', russia: 'Rússia', north_korea: 'Coreia do Norte',
         mexico_ball: 'México', canada_ball: 'Canadá',
-        egypt_ball: 'Egito', saudi_ball: 'Arábia Saudita', iran_ball: 'Irã', mongolia_ball: 'Mongólia'
+        egypt_ball: 'Egito', saudi_ball: 'Arábia Saudita', iran_ball: 'Irã', mongolia_ball: 'Mongólia', palau_ball: 'Palau'
       },
       dirs: { up: 'norte (cima)', down: 'sul (baixo)', left: 'oeste (esquerda)', right: 'leste (direita)' },
       corridorFmt: 'corredor perto de {r}',
@@ -1015,7 +1026,7 @@
         greece_ball: '希腊', turkey_ball: '土耳其', argentina_ball: '阿根廷', portugal: '葡萄牙',
         china_ball: '中国', russia: '俄罗斯', north_korea: '朝鲜',
         mexico_ball: '墨西哥', canada_ball: '加拿大',
-        egypt_ball: '埃及', saudi_ball: '沙特阿拉伯', iran_ball: '伊朗', mongolia_ball: '蒙古'
+        egypt_ball: '埃及', saudi_ball: '沙特阿拉伯', iran_ball: '伊朗', mongolia_ball: '蒙古', palau_ball: '帕劳'
       },
       dirs: { up: '北边(上)', down: '南边(下)', left: '西边(左)', right: '东边(右)' },
       corridorFmt: '{r}附近的走廊',
@@ -1096,7 +1107,7 @@
         greece_ball: '그리스', turkey_ball: '튀르키예', argentina_ball: '아르헨티나', portugal: '포르투갈',
         china_ball: '중국', russia: '러시아', north_korea: '북한',
         mexico_ball: '멕시코', canada_ball: '캐나다',
-        egypt_ball: '이집트', saudi_ball: '사우디아라비아', iran_ball: '이란', mongolia_ball: '몽골'
+        egypt_ball: '이집트', saudi_ball: '사우디아라비아', iran_ball: '이란', mongolia_ball: '몽골', palau_ball: '팔라우'
       },
       dirs: { up: '북쪽(위)', down: '남쪽(아래)', left: '서쪽(왼쪽)', right: '동쪽(오른쪽)' },
       corridorFmt: '{r} 근처 통로',
@@ -1177,7 +1188,7 @@
         greece_ball: 'Hy Lạp', turkey_ball: 'Thổ Nhĩ Kỳ', argentina_ball: 'Argentina', portugal: 'Bồ Đào Nha',
         china_ball: 'Trung Quốc', russia: 'Nga', north_korea: 'Triều Tiên',
         mexico_ball: 'Mexico', canada_ball: 'Canada',
-        egypt_ball: 'Ai Cập', saudi_ball: 'Ả Rập Xê Út', iran_ball: 'Iran', mongolia_ball: 'Mông Cổ'
+        egypt_ball: 'Ai Cập', saudi_ball: 'Ả Rập Xê Út', iran_ball: 'Iran', mongolia_ball: 'Mông Cổ', palau_ball: 'Palau'
       },
       dirs: { up: 'hướng Bắc (trên)', down: 'hướng Nam (dưới)', left: 'hướng Tây (trái)', right: 'hướng Đông (phải)' },
       corridorFmt: 'hành lang gần {r}',
@@ -1258,7 +1269,7 @@
         greece_ball: 'Gresya', turkey_ball: 'Turkiya', argentina_ball: 'Arhentina', portugal: 'Portugal',
         china_ball: 'Tsina', russia: 'Rusya', north_korea: 'Hilagang Korea',
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
-        egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran', mongolia_ball: 'Mongolia'
+        egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau'
       },
       dirs: { up: 'Hilaga (taas)', down: 'Timog (baba)', left: 'Kanluran (kaliwa)', right: 'Silangan (kanan)' },
       corridorFmt: 'daanan malapit sa {r}',
@@ -1340,7 +1351,7 @@
         greece_ball: 'اليونان', turkey_ball: 'تركيا', argentina_ball: 'الأرجنتين', portugal: 'البرتغال',
         china_ball: 'الصين', russia: 'روسيا', north_korea: 'كوريا الشمالية',
         mexico_ball: 'المكسيك', canada_ball: 'كندا',
-        egypt_ball: 'مصر', saudi_ball: 'السعودية', iran_ball: 'إيران', mongolia_ball: 'منغوليا'
+        egypt_ball: 'مصر', saudi_ball: 'السعودية', iran_ball: 'إيران', mongolia_ball: 'منغوليا', palau_ball: 'بالاو'
       },
       dirs: { up: 'الشمال (فوق)', down: 'الجنوب (تحت)', left: 'الغرب (يسار)', right: 'الشرق (يمين)' },
       corridorFmt: 'الممر قرب {r}',
@@ -1421,7 +1432,7 @@
         greece_ball: 'Grecia', turkey_ball: 'Turcia', argentina_ball: 'Argentina', portugal: 'Portugalia',
         china_ball: 'China', russia: 'Rusia', north_korea: 'Coreea de Nord',
         mexico_ball: 'Mexic', canada_ball: 'Canada',
-        egypt_ball: 'Egipt', saudi_ball: 'Arabia Saudită', iran_ball: 'Iran', mongolia_ball: 'Mongolia'
+        egypt_ball: 'Egipt', saudi_ball: 'Arabia Saudită', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau'
       },
       dirs: { up: 'nord (sus)', down: 'sud (jos)', left: 'vest (stânga)', right: 'est (dreapta)' },
       corridorFmt: 'hol lângă {r}',
@@ -1502,7 +1513,7 @@
         greece_ball: 'ਗ੍ਰੀਸ', turkey_ball: 'ਤੁਰਕੀ', argentina_ball: 'ਅਰਜਨਟੀਨਾ', portugal: 'ਪੁਰਤਗਾਲ',
         china_ball: 'ਚੀਨ', russia: 'ਰੂਸ', north_korea: 'ਉੱਤਰੀ ਕੋਰੀਆ',
         mexico_ball: 'ਮੈਕਸੀਕੋ', canada_ball: 'ਕੈਨੇਡਾ',
-        egypt_ball: 'ਮਿਸਰ', saudi_ball: 'ਸਾਊਦੀ ਅਰਬ', iran_ball: 'ਈਰਾਨ', mongolia_ball: 'ਮੰਗੋਲੀਆ'
+        egypt_ball: 'ਮਿਸਰ', saudi_ball: 'ਸਾਊਦੀ ਅਰਬ', iran_ball: 'ਈਰਾਨ', mongolia_ball: 'ਮੰਗੋਲੀਆ', palau_ball: 'ਪਲਾਊ'
       },
       dirs: { up: 'ਉੱਤਰ (ਉੱਪਰ)', down: 'ਦੱਖਣ (ਹੇਠਾਂ)', left: 'ਪੱਛਮ (ਖੱਬੇ)', right: 'ਪੂਰਬ (ਸੱਜੇ)' },
       corridorFmt: '{r} ਦੇ ਨੇੜੇ ਗਲੀਆਰਾ',
@@ -1599,7 +1610,7 @@
         greece_ball: 'Yunanistan', turkey_ball: 'Türkiye', argentina_ball: 'Arjantin', portugal: 'Portekiz',
         china_ball: 'Çin', russia: 'Rusya', north_korea: 'Kuzey Kore',
         mexico_ball: 'Meksika', canada_ball: 'Kanada',
-        egypt_ball: 'Mısır', saudi_ball: 'Suudi Arabistan', iran_ball: 'İran', mongolia_ball: 'Moğolistan'
+        egypt_ball: 'Mısır', saudi_ball: 'Suudi Arabistan', iran_ball: 'İran', mongolia_ball: 'Moğolistan', palau_ball: 'Palau'
       },
       dirs: { up: 'kuzey (yukarı)', down: 'güney (aşağı)', left: 'batı (sol)', right: 'doğu (sağ)' },
       corridorFmt: '{r} yakınındaki koridor',
@@ -1680,7 +1691,7 @@
         greece_ball: 'Греция', turkey_ball: 'Турция', argentina_ball: 'Аргентина', portugal: 'Португалия',
         china_ball: 'Китай', russia: 'Россия', north_korea: 'КНДР',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Египет', saudi_ball: 'Саудовская Аравия', iran_ball: 'Иран', mongolia_ball: 'Монголия'
+        egypt_ball: 'Египет', saudi_ball: 'Саудовская Аравия', iran_ball: 'Иран', mongolia_ball: 'Монголия', palau_ball: 'Палау'
       },
       dirs: { up: 'север (вверх)', down: 'юг (вниз)', left: 'запад (влево)', right: 'восток (вправо)' },
       corridorFmt: 'коридор у {r}',
@@ -1793,7 +1804,7 @@
         greece_ball: 'Grekland', turkey_ball: 'Turkiet', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'Kina', russia: 'Ryssland', north_korea: 'Nordkorea',
         mexico_ball: 'Mexiko', canada_ball: 'Kanada',
-        egypt_ball: 'Egypten', saudi_ball: 'Saudiarabien', iran_ball: 'Iran', mongolia_ball: 'Mongoliet'
+        egypt_ball: 'Egypten', saudi_ball: 'Saudiarabien', iran_ball: 'Iran', mongolia_ball: 'Mongoliet', palau_ball: 'Palau'
       },
       dirs: { up: 'norr (upp)', down: 'söder (ner)', left: 'väster (vänster)', right: 'öster (höger)' },
       corridorFmt: 'korridor nära {r}',
@@ -1874,7 +1885,7 @@
         greece_ball: 'Grækenland', turkey_ball: 'Tyrkiet', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'Kina', russia: 'Rusland', north_korea: 'Nordkorea',
         mexico_ball: 'Mexico', canada_ball: 'Canada',
-        egypt_ball: 'Egypten', saudi_ball: 'Saudi-Arabien', iran_ball: 'Iran', mongolia_ball: 'Mongoliet'
+        egypt_ball: 'Egypten', saudi_ball: 'Saudi-Arabien', iran_ball: 'Iran', mongolia_ball: 'Mongoliet', palau_ball: 'Palau'
       },
       dirs: { up: 'nord (op)', down: 'syd (ned)', left: 'vest (venstre)', right: 'øst (højre)' },
       corridorFmt: 'gang ved {r}',
@@ -1955,7 +1966,7 @@
         greece_ball: 'Kreikka', turkey_ball: 'Turkki', argentina_ball: 'Argentiina', portugal: 'Portugali',
         china_ball: 'Kiina', russia: 'Venäjä', north_korea: 'Pohjois-Korea',
         mexico_ball: 'Meksiko', canada_ball: 'Kanada',
-        egypt_ball: 'Egypti', saudi_ball: 'Saudi-Arabia', iran_ball: 'Iran', mongolia_ball: 'Mongolia'
+        egypt_ball: 'Egypti', saudi_ball: 'Saudi-Arabia', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau'
       },
       dirs: { up: 'pohjoinen (ylös)', down: 'etelä (alas)', left: 'länsi (vasen)', right: 'itä (oikea)' },
       corridorFmt: 'käytävä lähellä {r}',
@@ -2090,7 +2101,7 @@
         greece_ball: 'Greqia', turkey_ball: 'Turqia', argentina_ball: 'Argjentina', portugal: 'Portugalia',
         china_ball: 'Kina', russia: 'Rusia', north_korea: 'Koreja e Veriut',
         mexico_ball: 'Meksika', canada_ball: 'Kanadaja',
-        egypt_ball: 'Egjipti', saudi_ball: 'Arabia Saudite', iran_ball: 'Irani', mongolia_ball: 'Mongolia'
+        egypt_ball: 'Egjipti', saudi_ball: 'Arabia Saudite', iran_ball: 'Irani', mongolia_ball: 'Mongolia', palau_ball: 'Palau'
       },
       dirs: { up: 'veri (lart)', down: 'jug (poshtë)', left: 'perëndim (majtas)', right: 'lindje (djathtas)' },
       corridorFmt: 'korridori pranë {r}',
@@ -2171,7 +2182,7 @@
         greece_ball: 'Grčka', turkey_ball: 'Turska', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'Kina', russia: 'Rusija', north_korea: 'Severna Koreja',
         mexico_ball: 'Meksiko', canada_ball: 'Kanada',
-        egypt_ball: 'Egipat', saudi_ball: 'Saudijska Arabija', iran_ball: 'Iran', mongolia_ball: 'Mongolija'
+        egypt_ball: 'Egipat', saudi_ball: 'Saudijska Arabija', iran_ball: 'Iran', mongolia_ball: 'Mongolija', palau_ball: 'Palau'
       },
       dirs: { up: 'sever (gore)', down: 'jug (dole)', left: 'zapad (levo)', right: 'istok (desno)' },
       corridorFmt: 'hodnik kod {r}',
@@ -2266,7 +2277,7 @@
         greece_ball: 'กรีซ', turkey_ball: 'ตุรกี', argentina_ball: 'อาร์เจนตินา', portugal: 'โปรตุเกส',
         china_ball: 'จีน', russia: 'รัสเซีย', north_korea: 'เกาหลีเหนือ',
         mexico_ball: 'เม็กซิโก', canada_ball: 'แคนาดา',
-        egypt_ball: 'อียิปต์', saudi_ball: 'ซาอุดีอาระเบีย', iran_ball: 'อิหร่าน', mongolia_ball: 'มองโกเลีย'
+        egypt_ball: 'อียิปต์', saudi_ball: 'ซาอุดีอาระเบีย', iran_ball: 'อิหร่าน', mongolia_ball: 'มองโกเลีย', palau_ball: 'ปาเลา'
       },
       dirs: { up: 'เหนือ(บน)', down: 'ใต้(ล่าง)', left: 'ตะวันตก(ซ้าย)', right: 'ตะวันออก(ขวา)' },
       corridorFmt: 'ทางเดินใกล้{r}',
@@ -2347,7 +2358,7 @@
         greece_ball: 'Ελλάδα', turkey_ball: 'Τουρκία', argentina_ball: 'Αργεντινή', portugal: 'Πορτογαλία',
         china_ball: 'Κίνα', russia: 'Ρωσία', north_korea: 'Βόρεια Κορέα',
         mexico_ball: 'Μεξικό', canada_ball: 'Καναδάς',
-        egypt_ball: 'Αίγυπτος', saudi_ball: 'Σαουδική Αραβία', iran_ball: 'Ιράν', mongolia_ball: 'Μογγολία'
+        egypt_ball: 'Αίγυπτος', saudi_ball: 'Σαουδική Αραβία', iran_ball: 'Ιράν', mongolia_ball: 'Μογγολία', palau_ball: 'Παλάου'
       },
       dirs: { up: 'βορρά (πάνω)', down: 'νότο (κάτω)', left: 'δύση (αριστερά)', right: 'ανατολή (δεξιά)' },
       corridorFmt: 'διάδρομος κοντά σε {r}',
@@ -2486,7 +2497,7 @@
         greece_ball: 'Հունաստան', turkey_ball: 'Թուրքիա', argentina_ball: 'Արգենտինա', portugal: 'Պորտուգալիա',
         china_ball: 'Չինաստան', russia: 'Ռուսաստան', north_korea: 'Հյուսիսային Կորեա',
         mexico_ball: 'Մեքսիկա', canada_ball: 'Կանադա',
-        egypt_ball: 'Եգիպտոս', saudi_ball: 'Սաուդյան Արաբիա', iran_ball: 'Իրան', mongolia_ball: 'Մոնղոլիա'
+        egypt_ball: 'Եգիպտոս', saudi_ball: 'Սաուդյան Արաբիա', iran_ball: 'Իրան', mongolia_ball: 'Մոնղոլիա', palau_ball: 'Պալաու'
       },
       dirs: { up: 'հյուսիս (վերև)', down: 'հարավ (ներքև)', left: 'արևմուտք (ձախ)', right: 'արևելք (աջ)' },
       corridorFmt: 'միջանցք {r}-ի մոտ',
@@ -2595,7 +2606,7 @@
         greece_ball: '希臘', turkey_ball: '土耳其', argentina_ball: '阿根廷', portugal: '葡萄牙',
         china_ball: '中國', russia: '俄羅斯', north_korea: '北韓',
         mexico_ball: '墨西哥', canada_ball: '加拿大',
-        egypt_ball: '埃及', saudi_ball: '沙烏地阿拉伯', iran_ball: '伊朗', mongolia_ball: '蒙古'
+        egypt_ball: '埃及', saudi_ball: '沙烏地阿拉伯', iran_ball: '伊朗', mongolia_ball: '蒙古', palau_ball: '帛琉'
       },
       dirs: { up: '北邊(上)', down: '南邊(下)', left: '西邊(左)', right: '東邊(右)' },
       corridorFmt: '{r}附近的走廊',
@@ -2676,7 +2687,7 @@
         greece_ball: '그리스', turkey_ball: '뛰르끼예', argentina_ball: '아르헨띠나', portugal: '뽀르뚜갈',
         china_ball: '중국', russia: '로씨야', north_korea: '조선',
         mexico_ball: '메히꼬', canada_ball: '카나다',
-        egypt_ball: '애급', saudi_ball: '사우디아라비아', iran_ball: '이란', mongolia_ball: '몽골'
+        egypt_ball: '애급', saudi_ball: '사우디아라비아', iran_ball: '이란', mongolia_ball: '몽골', palau_ball: '팔라우'
       },
       dirs: { up: '북쪽(우)', down: '남쪽(아래)', left: '서쪽(왼)', right: '동쪽(오른)' },
       corridorFmt: '{r} 부근 복도',
@@ -2757,7 +2768,7 @@
         greece_ball: 'Греция', turkey_ball: 'Төркия', argentina_ball: 'Аргентина', portugal: 'Португалия',
         china_ball: 'Кытай', russia: 'Россия', north_korea: 'Төньяк Корея',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Мисыр', saudi_ball: 'Согуд Гарәбстаны', iran_ball: 'Иран', mongolia_ball: 'Монголия'
+        egypt_ball: 'Мисыр', saudi_ball: 'Согуд Гарәбстаны', iran_ball: 'Иран', mongolia_ball: 'Монголия', palau_ball: 'Палау'
       },
       dirs: { up: 'төньяк (өскә)', down: 'көньяк (аска)', left: 'көнбатыш (сулга)', right: 'көнчыгыш (уңга)' },
       corridorFmt: '{r} янындагы коридор',
@@ -2838,7 +2849,7 @@
         greece_ball: 'Греци', turkey_ball: 'Туркойчоь', argentina_ball: 'Аргентина', portugal: 'Португали',
         china_ball: 'Цийчоь', russia: 'Росси', north_korea: 'Къилбаседа Корей',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Мисар', saudi_ball: 'СаӀудийн Ӏаьрбийчоь', iran_ball: 'Иран', mongolia_ball: 'Монголи'
+        egypt_ball: 'Мисар', saudi_ball: 'СаӀудийн Ӏаьрбийчоь', iran_ball: 'Иран', mongolia_ball: 'Монголи', palau_ball: 'Палау'
       },
       dirs: { up: 'къилбаседа (лакха)', down: 'къилба (лаха)', left: 'малхбузе (аьрру)', right: 'малхбале (аьтту)' },
       corridorFmt: '{r} уллохь йолу коридор',
@@ -2919,7 +2930,7 @@
         greece_ball: 'Греция', turkey_ball: 'Төркиә', argentina_ball: 'Аргентина', portugal: 'Португалия',
         china_ball: 'Ҡытай', russia: 'Рәсәй', north_korea: 'Төньяҡ Корея',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Мысыр', saudi_ball: 'Сәғүд Ғәрәбстаны', iran_ball: 'Иран', mongolia_ball: 'Монголия'
+        egypt_ball: 'Мысыр', saudi_ball: 'Сәғүд Ғәрәбстаны', iran_ball: 'Иран', mongolia_ball: 'Монголия', palau_ball: 'Палау'
       },
       dirs: { up: 'төньяҡ (өҫкә)', down: 'көньяҡ (аҫҡа)', left: 'көнбайыш (һулға)', right: 'көнсығыш (уңға)' },
       corridorFmt: '{r} эргәһендәге коридор',
@@ -3000,7 +3011,7 @@
         greece_ball: 'Греция', turkey_ball: 'Турция', argentina_ball: 'Аргентина', portugal: 'Португалия',
         china_ball: 'Китай', russia: 'Россия', north_korea: 'Шималияб Корея',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Египет', saudi_ball: 'СагӀудиязул ГӀарабия', iran_ball: 'Иран', mongolia_ball: 'Монголия'
+        egypt_ball: 'Египет', saudi_ball: 'СагӀудиязул ГӀарабия', iran_ball: 'Иран', mongolia_ball: 'Монголия', palau_ball: 'Палау'
       },
       dirs: { up: 'шимал (тӀаде)', down: 'жануб (гъоркье)', left: 'бакътӀерхьухъ (квагӀида)', right: 'бакъккул (кваранида)' },
       corridorFmt: '{r} аскӀоб коридор',
@@ -3081,7 +3092,7 @@
         greece_ball: 'Греци', turkey_ball: 'Турци', argentina_ball: 'Аргентина', portugal: 'Португали',
         china_ball: 'Китай', russia: 'Раççей', north_korea: 'Çурçĕр Корей',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Икĕпат', saudi_ball: 'Сауд Аравийĕ', iran_ball: 'Иран', mongolia_ball: 'Монголи'
+        egypt_ball: 'Икĕпат', saudi_ball: 'Сауд Аравийĕ', iran_ball: 'Иран', mongolia_ball: 'Монголи', palau_ball: 'Палау'
       },
       dirs: { up: 'çурçĕр (çÿле)', down: 'кăнтăр (аяла)', left: 'хĕвел анăç (сулахай)', right: 'хĕвел тухăç (сылтăм)' },
       corridorFmt: '{r} çывăхĕнчи коридор',
@@ -3162,7 +3173,7 @@
         greece_ball: 'Грециэ', turkey_ball: 'Тырку', argentina_ball: 'Аргентинэ', portugal: 'Португалиэ',
         china_ball: 'Китай', russia: 'Урысей', north_korea: 'Ищхъэрэ Корей',
         mexico_ball: 'Мексикэ', canada_ball: 'Канадэ',
-        egypt_ball: 'Мысыр', saudi_ball: 'Сауд Хьэрыпей', iran_ball: 'Иран', mongolia_ball: 'Монголие'
+        egypt_ball: 'Мысыр', saudi_ball: 'Сауд Хьэрыпей', iran_ball: 'Иран', mongolia_ball: 'Монголие', palau_ball: 'Палау'
       },
       dirs: { up: 'ищхъэрэ (ищхьэ)', down: 'ипщэ (ищӀагъ)', left: 'къухьэпӀэ (сэмэгу)', right: 'къуэкӀыпӀэ (ижь)' },
       corridorFmt: '{r} деж коридор',
@@ -3267,7 +3278,7 @@
         greece_ball: 'Grecia', turkey_ball: 'Turquía', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'China', russia: 'Rusia', north_korea: 'Mictlampa Corea',
         mexico_ball: 'Mexihco', canada_ball: 'Canadá',
-        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia'
+        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia', palau_ball: 'Palaos'
       },
       dirs: { up: 'mictlampa (tlacpac)', down: 'huitztlampa (tlalchi)', left: 'cihuatlampa (opochtli)', right: 'tlapcopa (yecantli)' },
       corridorFmt: 'ohtli inahuac {r}',
@@ -3348,7 +3359,7 @@
         greece_ball: 'Grecia', turkey_ball: 'Turquía', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'China', russia: 'Rusia', north_korea: 'Xaman Corea',
         mexico_ball: 'México', canada_ball: 'Canadá',
-        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia'
+        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia', palau_ball: 'Palaos'
       },
       dirs: { up: 'xaman (kaʼanal)', down: 'noojol (kaabal)', left: 'chikʼin (tsʼíik)', right: 'lakʼin (noʼoj)' },
       corridorFmt: 'bej naatsʼ tiʼ {r}',
@@ -3429,7 +3440,7 @@
         greece_ball: 'Grecia', turkey_ball: 'Turquía', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'China', russia: 'Rusia', north_korea: 'Norte Corea',
         mexico_ball: 'México', canada_ball: 'Canadá',
-        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia'
+        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia', palau_ball: 'Palaos'
       },
       dirs: { up: 'ajkʼol (norte)', down: 'alan (sur)', left: 'tsʼet (oeste)', right: 'waʼel (este)' },
       corridorFmt: 'bej ta nopol {r}',
@@ -3510,7 +3521,7 @@
         greece_ball: '希臘', turkey_ball: '土耳其', argentina_ball: '阿根廷', portugal: '葡萄牙',
         china_ball: '中國', russia: '俄羅斯', north_korea: '北韓',
         mexico_ball: '墨西哥', canada_ball: '加拿大',
-        egypt_ball: '埃及', saudi_ball: '沙地阿拉伯', iran_ball: '伊朗', mongolia_ball: '蒙古'
+        egypt_ball: '埃及', saudi_ball: '沙地阿拉伯', iran_ball: '伊朗', mongolia_ball: '蒙古', palau_ball: '帛琉'
       },
       dirs: { up: '北面(上)', down: '南面(下)', left: '西面(左)', right: '東面(右)' },
       corridorFmt: '{r}隔籬走廊',
@@ -3591,7 +3602,7 @@
         greece_ball: 'Krîs', turkey_ball: 'Tôrki', argentina_ball: 'Arcantina', portugal: 'Pôrtikal',
         china_ball: 'Câyina', russia: 'Râsiya', north_korea: 'Kîwêtinohk Kôriya',
         mexico_ball: 'Mêksikô', canada_ball: 'Kânata',
-        egypt_ball: 'Îcipt', saudi_ball: 'Sâwti Arâpiya', iran_ball: 'Îrân', mongolia_ball: 'Mânkôliya'
+        egypt_ball: 'Îcipt', saudi_ball: 'Sâwti Arâpiya', iran_ball: 'Îrân', mongolia_ball: 'Mânkôliya', palau_ball: 'Pâlâw'
       },
       dirs: { up: 'kîwêtinohk (ispimihk)', down: 'sâwanohk (atâmihk)', left: 'pahkisimôtâhk (namatinihk)', right: 'sâkâstênihk (kihciniskihk)' },
       corridorFmt: 'mêskanaw kîkway {r}',
@@ -3685,7 +3696,7 @@
         greece_ball: 'Yuunaan', turkey_ball: 'Turkiya', argentina_ball: 'Arjantiin', portugal: 'Burtugaal',
         china_ball: 'Siin', russia: 'Ruusiya', north_korea: 'Shimaal Kooriya',
         mexico_ball: 'Miksiik', canada_ball: 'Kanada',
-        egypt_ball: 'Masir', saudi_ball: 'Suudiya', iran_ball: 'Iraan', mongolia_ball: 'Mongooliya'
+        egypt_ball: 'Masir', saudi_ball: 'Suudiya', iran_ball: 'Iraan', mongolia_ball: 'Mongooliya', palau_ball: 'Balaaw'
       },
       dirs: { up: 'shimaal (kudud)', down: 'junuub (taao)', left: 'gharb (iswi)', right: 'sharq (iigi)' },
       corridorFmt: 'daawu {r} kitti',
@@ -3766,7 +3777,7 @@
         greece_ball: 'Yuunaan', turkey_ball: 'Turkiya', argentina_ball: 'Arjantiin', portugal: 'Burtugaal',
         china_ball: 'Siin', russia: 'Ruusiya', north_korea: 'Shimaal Kooriya',
         mexico_ball: 'Miksiik', canada_ball: 'Kanada',
-        egypt_ball: 'Masr', saudi_ball: 'Saudiiya', iran_ball: 'Iraan', mongolia_ball: 'Mongoliya'
+        egypt_ball: 'Masr', saudi_ball: 'Saudiiya', iran_ball: 'Iraan', mongolia_ball: 'Mongoliya', palau_ball: 'Palau'
       },
       dirs: { up: 'shamaal (upar)', down: 'junuub (nich)', left: 'gharb (bayen)', right: 'sharq (dayen)' },
       corridorFmt: 'gali {r} ke paas',
@@ -3847,7 +3858,7 @@
         greece_ball: 'Yuunaan', turkey_ball: 'Turkiya', argentina_ball: 'Arjantiin', portugal: 'Burtugaal',
         china_ball: 'Siin', russia: 'Ruusiya', north_korea: 'Shimaal Kooriya',
         mexico_ball: 'Miksiik', canada_ball: 'Kanada',
-        egypt_ball: 'Masir', saudi_ball: 'Suudiya', iran_ball: 'Iraan', mongolia_ball: 'Mongooliya'
+        egypt_ball: 'Masir', saudi_ball: 'Suudiya', iran_ball: 'Iraan', mongolia_ball: 'Mongooliya', palau_ball: 'Balaaw'
       },
       dirs: { up: 'shimaal (oor)', down: 'junuub (naak)', left: 'gharb (iswi)', right: 'sharq (iigi)' },
       corridorFmt: 'daraab {r} dha',
@@ -3928,7 +3939,7 @@
         greece_ball: 'Yunan', turkey_ball: 'Turkiya', argentina_ball: 'Arjantin', portugal: 'Burtugal',
         china_ball: 'Sin', russia: 'Rusya', north_korea: 'Shimal Kurya',
         mexico_ball: 'Miksik', canada_ball: 'Kanada',
-        egypt_ball: 'Misir', saudi_ball: 'Suudiya', iran_ball: 'Iran', mongolia_ball: 'Mungulya'
+        egypt_ball: 'Misir', saudi_ball: 'Suudiya', iran_ball: 'Iran', mongolia_ball: 'Mungulya', palau_ball: 'Balaw'
       },
       dirs: { up: 'shimal (afella)', down: 'junub (adday)', left: 'gharb (zallam)', right: 'sharq (yefus)' },
       corridorFmt: 'abriid γer {r}',
@@ -4009,7 +4020,7 @@
         greece_ball: 'গ্রিস', turkey_ball: 'তুরস্ক', argentina_ball: 'আর্জেন্টিনা', portugal: 'পর্তুগাল',
         china_ball: 'চীন', russia: 'রাশিয়া', north_korea: 'উত্তর কোরিয়া',
         mexico_ball: 'মেক্সিকো', canada_ball: 'কানাডা',
-        egypt_ball: 'মিশর', saudi_ball: 'সৌদি আরব', iran_ball: 'ইরান', mongolia_ball: 'মঙ্গোলিয়া'
+        egypt_ball: 'মিশর', saudi_ball: 'সৌদি আরব', iran_ball: 'ইরান', mongolia_ball: 'মঙ্গোলিয়া', palau_ball: 'পালাউ'
       },
       dirs: { up: 'উত্তর (উপরে)', down: 'দক্ষিণ (নিচে)', left: 'পশ্চিম (বামে)', right: 'পূর্ব (ডানে)' },
       corridorFmt: '{r}-এর পাশের করিডোর',
@@ -4090,7 +4101,7 @@
         greece_ball: 'ग्रीस', turkey_ball: 'तुर्की', argentina_ball: 'अर्जेंटीना', portugal: 'पुर्तगाल',
         china_ball: 'चीन', russia: 'रूस', north_korea: 'उत्तर कोरिया',
         mexico_ball: 'मेक्सिको', canada_ball: 'कनाडा',
-        egypt_ball: 'मिस्र', saudi_ball: 'सऊदी अरब', iran_ball: 'ईरान', mongolia_ball: 'मंगोलिया'
+        egypt_ball: 'मिस्र', saudi_ball: 'सऊदी अरब', iran_ball: 'ईरान', mongolia_ball: 'मंगोलिया', palau_ball: 'पलाऊ'
       },
       dirs: { up: 'उत्तर (ऊपर)', down: 'दक्षिण (नीचे)', left: 'पश्चिम (बाएँ)', right: 'पूर्व (दाएँ)' },
       corridorFmt: '{r} के पास गलियारा',
@@ -4171,7 +4182,7 @@
         greece_ball: 'ग्रीस', turkey_ball: 'टर्की', argentina_ball: 'अर्जेन्टिना', portugal: 'पोर्चुगल',
         china_ball: 'चीन', russia: 'रुस', north_korea: 'उत्तर कोरिया',
         mexico_ball: 'मेक्सिको', canada_ball: 'क्यानडा',
-        egypt_ball: 'इजिप्ट', saudi_ball: 'साउदी अरब', iran_ball: 'इरान', mongolia_ball: 'मङ्गोलिया'
+        egypt_ball: 'इजिप्ट', saudi_ball: 'साउदी अरब', iran_ball: 'इरान', mongolia_ball: 'मङ्गोलिया', palau_ball: 'पलाउ'
       },
       dirs: { up: 'उत्तर (माथि)', down: 'दक्षिण (तल)', left: 'पश्चिम (बायाँ)', right: 'पूर्व (दायाँ)' },
       corridorFmt: '{r} नजिकको गल्ली',
@@ -4252,7 +4263,7 @@
         greece_ball: 'Yunani', turkey_ball: 'Turki', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'Tiongkok', russia: 'Rusia', north_korea: 'Korea Utara',
         mexico_ball: 'Meksiko', canada_ball: 'Kanada',
-        egypt_ball: 'Mesir', saudi_ball: 'Arab Saudi', iran_ball: 'Iran', mongolia_ball: 'Mongolia'
+        egypt_ball: 'Mesir', saudi_ball: 'Arab Saudi', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau'
       },
       dirs: { up: 'utara (atas)', down: 'selatan (bawah)', left: 'barat (kiri)', right: 'timur (kanan)' },
       corridorFmt: 'lorong dekat {r}',
@@ -4334,7 +4345,7 @@
         greece_ball: 'یونان', turkey_ball: 'ترکیه', argentina_ball: 'آرژانتین', portugal: 'پرتغال',
         china_ball: 'چین', russia: 'روسیه', north_korea: 'کره شمالی',
         mexico_ball: 'مکزیک', canada_ball: 'کانادا',
-        egypt_ball: 'مصر', saudi_ball: 'عربستان سعودی', iran_ball: 'ایران', mongolia_ball: 'مغولستان'
+        egypt_ball: 'مصر', saudi_ball: 'عربستان سعودی', iran_ball: 'ایران', mongolia_ball: 'مغولستان', palau_ball: 'پالائو'
       },
       dirs: { up: 'شمال (بالا)', down: 'جنوب (پایین)', left: 'غرب (چپ)', right: 'شرق (راست)' },
       corridorFmt: 'راهرو نزدیک {r}',
@@ -4415,7 +4426,7 @@
         greece_ball: 'Yunanıstan', turkey_ball: 'Türkiyə', argentina_ball: 'Argentina', portugal: 'Portuqaliya',
         china_ball: 'Çin', russia: 'Rusiya', north_korea: 'Şimali Koreya',
         mexico_ball: 'Meksika', canada_ball: 'Kanada',
-        egypt_ball: 'Misir', saudi_ball: 'Səudiyyə Ərəbistanı', iran_ball: 'İran', mongolia_ball: 'Monqolustan'
+        egypt_ball: 'Misir', saudi_ball: 'Səudiyyə Ərəbistanı', iran_ball: 'İran', mongolia_ball: 'Monqolustan', palau_ball: 'Palau'
       },
       dirs: { up: 'şimal (yuxarı)', down: 'cənub (aşağı)', left: 'qərb (sol)', right: 'şərq (sağ)' },
       corridorFmt: '{r} yanındakı dəhliz',
@@ -4497,7 +4508,7 @@
         greece_ball: 'یونان', turkey_ball: 'ترکیه', argentina_ball: 'آرژانتین', portugal: 'پرتغال',
         china_ball: 'چین', russia: 'روسیه', north_korea: 'کره شمالی',
         mexico_ball: 'مکزیک', canada_ball: 'کانادا',
-        egypt_ball: 'مصر', saudi_ball: 'عربستان سعودی', iran_ball: 'ایران', mongolia_ball: 'مغولستان'
+        egypt_ball: 'مصر', saudi_ball: 'عربستان سعودی', iran_ball: 'ایران', mongolia_ball: 'مغولستان', palau_ball: 'پالائو'
       },
       dirs: { up: 'شومال (بالا)', down: 'جونوب (جیر)', left: 'غرب (چپ)', right: 'شرق (راست)' },
       corridorFmt: '{r} نزدیکی دالان',
@@ -4579,7 +4590,7 @@
         greece_ball: 'یونان', turkey_ball: 'ترکیه', argentina_ball: 'آرژانتین', portugal: 'پرتغال',
         china_ball: 'چین', russia: 'روسیه', north_korea: 'کره شمالی',
         mexico_ball: 'مکزیک', canada_ball: 'کانادا',
-        egypt_ball: 'مصر', saudi_ball: 'عربستان سعودی', iran_ball: 'ایران', mongolia_ball: 'مغولستان'
+        egypt_ball: 'مصر', saudi_ball: 'عربستان سعودی', iran_ball: 'ایران', mongolia_ball: 'مغولستان', palau_ball: 'پالائو'
       },
       dirs: { up: 'شومال (بالا)', down: 'جونوب (بن)', left: 'غرب (چپ)', right: 'شرق (راست)' },
       corridorFmt: '{r} پلی دالون',
@@ -4660,7 +4671,7 @@
         greece_ball: 'Грек', turkey_ball: 'Турк', argentina_ball: 'Аргентин', portugal: 'Португал',
         china_ball: 'Хятад', russia: 'Орос', north_korea: 'Хойд Солонгос',
         mexico_ball: 'Мексик', canada_ball: 'Канад',
-        egypt_ball: 'Египет', saudi_ball: 'Саудын Араб', iran_ball: 'Иран', mongolia_ball: 'Монгол'
+        egypt_ball: 'Египет', saudi_ball: 'Саудын Араб', iran_ball: 'Иран', mongolia_ball: 'Монгол', palau_ball: 'Палау'
       },
       dirs: { up: 'хойд (дээш)', down: 'өмнөд (доош)', left: 'баруун (зүүн тийш)', right: 'зүүн (баруун тийш)' },
       corridorFmt: '{r} орчмын коридор',
@@ -4741,7 +4752,7 @@
         greece_ball: 'Греция', turkey_ball: 'Түркия', argentina_ball: 'Аргентина', portugal: 'Португалия',
         china_ball: 'Қытай', russia: 'Ресей', north_korea: 'Солтүстік Корея',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Мысыр', saudi_ball: 'Сауд Арабиясы', iran_ball: 'Иран', mongolia_ball: 'Моңғолия'
+        egypt_ball: 'Мысыр', saudi_ball: 'Сауд Арабиясы', iran_ball: 'Иран', mongolia_ball: 'Моңғолия', palau_ball: 'Палау'
       },
       dirs: { up: 'солтүстік (жоғары)', down: 'оңтүстік (төмен)', left: 'батыс (солға)', right: 'шығыс (оңға)' },
       corridorFmt: '{r} маңындағы дәліз',
@@ -4822,7 +4833,7 @@
         greece_ball: 'Грек', turkey_ball: 'Турк', argentina_ball: 'Аргентин', portugal: 'Португал',
         china_ball: 'Хитд', russia: 'Өрсә', north_korea: 'Хөөн Солоңһс',
         mexico_ball: 'Мексик', canada_ball: 'Канад',
-        egypt_ball: 'Египет', saudi_ball: 'Саудын Араб', iran_ball: 'Иран', mongolia_ball: 'Моңһл'
+        egypt_ball: 'Египет', saudi_ball: 'Саудын Араб', iran_ball: 'Иран', mongolia_ball: 'Моңһл', palau_ball: 'Палау'
       },
       dirs: { up: 'ар үзг (деекш)', down: 'өмн үзг (доокш)', left: 'барүн (зүн тал)', right: 'зүн (барүн тал)' },
       corridorFmt: '{r} өөрх һарц',
@@ -4903,7 +4914,7 @@
         greece_ball: 'Греци', turkey_ball: 'Түрк', argentina_ball: 'Аргентинэ', portugal: 'Португали',
         china_ball: 'Хитад', russia: 'Ород', north_korea: 'Хойто Солонгос',
         mexico_ball: 'Мексикэ', canada_ball: 'Канада',
-        egypt_ball: 'Египет', saudi_ball: 'Саудын Арави', iran_ball: 'Иран', mongolia_ball: 'Монгол'
+        egypt_ball: 'Египет', saudi_ball: 'Саудын Арави', iran_ball: 'Иран', mongolia_ball: 'Монгол', palau_ball: 'Палау'
       },
       dirs: { up: 'хойто (дээшээ)', down: 'урда (доошоо)', left: 'баруун (зүүн тээшээ)', right: 'зүүн (баруун тээшээ)' },
       corridorFmt: '{r} хажуугай коридор',
@@ -4984,7 +4995,7 @@
         greece_ball: 'Греция', turkey_ball: 'Турция', argentina_ball: 'Аргентина', portugal: 'Португалия',
         china_ball: 'Кыдат', russia: 'Россия', north_korea: 'Соңгу Корея',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Египет', saudi_ball: 'Сауд Аравия', iran_ball: 'Иран', mongolia_ball: 'Моол'
+        egypt_ball: 'Египет', saudi_ball: 'Сауд Аравия', iran_ball: 'Иран', mongolia_ball: 'Моол', palau_ball: 'Палау'
       },
       dirs: { up: 'соңгу (өөрү)', down: 'мурнуу (куду)', left: 'барыын (солагай)', right: 'чөөн (оң)' },
       corridorFmt: '{r} чанындагы коридор',
@@ -5049,6 +5060,334 @@
         skip_suggest: 'Ам бадыткал чок, эрттирип каалы!',
         agree_skip: 'Чөп, быжыг бадыткал чок. Эрттирип каалы!',
         disagree_skip: 'Чок, {p} хөй-ле чигзиниг! Соңгуп каалы!'
+      }
+    }),
+
+    pau: makePack('pau-PW', 'id-ID', {
+      rooms: {
+        upper_engine: 'Bab el Enzin', medbay: 'Osbitar', cafeteria: 'Blai er a Kall', weapons: 'Blai er a Oruaol',
+        reactor: 'Riaktor', security: 'Blai er a Omes', electrical: 'Blai er a Denki', admin: 'Ongerul',
+        o2: 'Oksisen', navigation: 'Omekall', storage: 'Blai er a Omoek', shields: 'Bungkul'
+      },
+      countries: {
+        poland: 'Poland', japan: 'Siabal', usa: 'Merikel', uk: 'Ingland', france: 'Prans',
+        germany: 'Doits', italy: 'Itali', sweden: 'Suiden', spain: 'Isbania',
+        brazil_ball: 'Brasil', swiss_ball: 'Suis', korea_ball: 'Koria',
+        greece_ball: 'Gris', turkey_ball: 'Turki', argentina_ball: 'Arsentina', portugal: 'Portugal',
+        china_ball: 'Sina', russia: 'Rusia', north_korea: 'Diluch Koria',
+        mexico_ball: 'Meksiko', canada_ball: 'Kanada',
+        egypt_ball: 'Isipt', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
+        mongolia_ball: 'Mongolia', palau_ball: 'Belau'
+      },
+      dirs: { up: 'diluch (bab)', down: 'dimes (eou)', left: 'ngebard (katung)', right: 'ongos (kadikm)' },
+      corridorFmt: 'rael er a bita er a {r}',
+      tpl: {
+        caller_body: 'Ak miltik er a {p} er a {loc}!',
+        caller_emergency: 'Kede rokui a morrenges! Ak mla rullii a botang er a kengka!',
+        saw_kill: 'Sengkuk! Ak milsa a {p} el melasech er a chad er a {r}!!',
+        saw_vent: 'Ak milsa a {p} el soiseb er a blengur er a eolt er a {r}!!',
+        saw_flee: 'Ak milsa a {p} el remurt el tuobed er a {r}!',
+        saw_flee_to: 'Ak kilterkok er a {p} el remurt el mo er a {r}!',
+        saw_heading_to: 'Ak milsa a {p} el mo er a {r}.',
+        saw_at: 'Ak milsa a {p} er a {r}!',
+        saw_visual: '{p} a riruul a kltukl el ureor er a {r}, ngungil! 〇',
+        saw_dir_flee: 'Ak milsa a {p} el remurt el mo {d}!',
+        saw_dir_go: 'Ak milsa a {p} el mo {d}.',
+        contradiction: 'Mdiall! {p} a dmu el kmo {r}, e {w} a milsa er a {r2}!',
+        vouch_visual: '{p} a riruul a kltukl el ureor er a {r}, ungil chad! 〇',
+        vouch_partner: '{p} a mle obekul a {r} lobengkem, diak a mondai! 〇',
+        vouch_same_room: 'Choi, ak dirrek el milsa a {p} er a {r}! Nguaikid!',
+        vouch_route: 'Choi! Ak kilterkok er a {p} er a {r}, a rolel a melemalt!',
+        vouch_defend: 'Mdiall! {p} a mle obengkem er a {r}, diak el mekngit!',
+        vouch_thanks: 'Ke kmal mesulang! Ak di mle meruul a ureor!',
+        alibi: 'Ak mle meruul a ureor er a {r}!',
+        alibi_move: 'Ak mlara {r} el mo er a {r2}!',
+        alibi_with: 'Ak mle obengkel a {p} er a {r}.',
+        alibi_alone: 'Ak mle tang er a {r}, diak a chad.',
+        alibi_forget: 'M, ak ulemdasu el kmo ak mle er a {r}... diak a kltukl!',
+        alibi_saw_person: 'Ak milsa a {p} er a isei.',
+        alibi_saw_none: 'Ak mle er a {r} e diak kubes a chad.',
+        alibi_route: 'Ak milngesech er a {r} el mo er a {r2}!',
+        claim_innocent: 'Ak ungil chad! Ak mle meruul a ureor er a {r}!',
+        claim_not_with: 'Diak! Ngdiak kbengkel a {p}!',
+        deny: 'Diak! Mekngit a tekoi, ak mla er a {r}!',
+        deny_flee: 'Ngdiak kremurt! Ak di mle mo er a {r} el meruul!',
+        deny_vent: 'Diak! Ngdiak ksoiseb er a blengur! Ak mle er a {r}!',
+        deny_room: 'Ngdiak kmo er a {r}! Ak mle ngara {r2}!',
+        deny_pass_through: 'Ak di milngesech er a {r} el mo er a {r2}!',
+        frame: '{p} a mle meringel a omerellel er a bita er a {r}!',
+        claim_suspect: 'Ak omdasu el kmo {p} a meringel! ✕',
+        claim_lying: 'A tekoi er a {p} a diak el melemalt! Ngboling?!',
+        claim_saw_vent: 'Ak milsa a {p} el soiseb er a blengur me a lechub e ngmelasech!!',
+        claim_defend: 'Ak omdasu el kmo {p} a ungil! Lak mlo mechell!',
+        ask_where: '{p}, ngara ke mla er ngii?',
+        ask_with: '{p}, ke mle obengkel a techa?',
+        ask_saw: '{p}, ke milsa a techa?',
+        ask_evidence: 'Mdiall, ngker a omesodel el mo er a {p}?',
+        ask_body_room: 'A, {p} a mle er a {r} er a bita er a bedengel?! Ngara ke mle meruul?',
+        corroborate_body: 'Ak dirrek el milsa a {p} er a {r} er a bita! Kmal meringel!',
+        corroborate_safe: 'Ak milsa a {p} er a cheroid el {r}.',
+        corroborate_flee: 'Melemalt! Ak milsa a {p} el remurt el mo er a {r}!!',
+        corroborate_dir_flee: 'Choi! Ak milsa a {p} er a {r} el mo {d}!!',
+        corroborate_dir_go: 'Choi, ak dirrek el milsa a {p} er a {r} el mo {d}!',
+        counter_witness: 'Mdiall! A {p} a mle er a {r} er a sei el taem!',
+        counter_dir: 'Mdiall! A {p} a mle er a ta el bita er a {r}!',
+        counter_visual: 'Mdiall! A {p} a mle er a {r}, e diak el rullii a kltukl el ureor!',
+        counter_vouch: 'Diak, ngar ngii a omesodel er a {p}!',
+        note_dir_flee: 'Ak mla medengei! Ngmo er a {d} a milsa a {p}?',
+        note_dir_go: 'Ak mla medengei, a {p} a mlo {d}.',
+        note_flee_to: 'Ak mla medengei! Ngchad er a {r} a milsa a {p} el remurt?',
+        note_heading_to: 'Ak mla medengei, a {p} a mlo er a {r}. Kede omes!',
+        agree_suspect: 'Choi, ak dirrek el omdasu el kmo {p} a meringel!',
+        skip_suggest: 'Dirk diak a kltukl, kede di mlo metong!',
+        agree_skip: 'Choi, diak a mesisiich el omesodel. Kede di mlo metong!',
+        disagree_skip: 'Diak, a {p} a kmal meringel! Kede mechell!'
+      }
+    }),
+
+    sov: makePack('sov-PW', 'id-ID', {
+      rooms: {
+        upper_engine: 'Engin i Uong', medbay: 'Imwa ni Siusi', cafeteria: 'Imwa ni Mwongo', weapons: 'Imwa ni Mwalem',
+        reactor: 'Riaktor', security: 'Imwa ni Weri', electrical: 'Imwa ni Denki', admin: 'Ongerul',
+        o2: 'Oksisen', navigation: 'Fara ni Wa', storage: 'Imwa ni Epa', shields: 'Bungkul'
+      },
+      countries: {
+        poland: 'Poran', japan: 'Siapan', usa: 'Merika', uk: 'Ingran', france: 'Prans',
+        germany: 'Sermani', italy: 'Itari', sweden: 'Suiden', spain: 'Isbania',
+        brazil_ball: 'Brasir', swiss_ball: 'Suis', korea_ball: 'Koria',
+        greece_ball: 'Gris', turkey_ball: 'Turki', argentina_ball: 'Arsentina', portugal: 'Portugar',
+        china_ball: 'Sina', russia: 'Rusia', north_korea: 'Nort Koria',
+        mexico_ball: 'Meksiko', canada_ball: 'Kanada',
+        egypt_ball: 'Isipt', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
+        mongolia_ball: 'Mongoria', palau_ball: 'Berau'
+      },
+      dirs: { up: 'eifang (uong)', down: 'eiyur (faru)', left: 'rotou (meang)', right: 'rotiu (mwas)' },
+      corridorFmt: 'ar i roro {r}',
+      tpl: {
+        caller_body: 'Ngang i kweri {p} me i {loc}!',
+        caller_emergency: 'Gami rorou fari! Ngang i pisi botang ni mwaso!',
+        saw_kill: 'Faro! Ngang i weri {p} e riri {r}!!',
+        saw_vent: 'Ngang i weri {p} e rongo i mwaro ni eng {r}!!',
+        saw_flee: 'Ngang i weri {p} e fanga mwo {r}!',
+        saw_flee_to: 'Ngang i firi {p} e fanga ra {r}!',
+        saw_heading_to: 'Ngang i weri {p} e ra {r}.',
+        saw_at: 'Ngang i weri {p} me {r}!',
+        saw_visual: '{p} i fari angang fasa me {r}, meang! 〇',
+        saw_dir_flee: 'Ngang i weri {p} e fanga ra {d}!',
+        saw_dir_go: 'Ngang i weri {p} e ra {d}.',
+        contradiction: 'Soro! {p} i kapa {r}, nge {w} i weri me {r2}!',
+        vouch_visual: '{p} i fari angang fasa me {r}, meang ngat! 〇',
+        vouch_partner: '{p} i no roroi ngang me {r}, to ngat! 〇',
+        vouch_same_room: 'E, ngang pwe i weri {p} me {r}! Meang!',
+        vouch_route: 'E! Ngang i firi {p} me {r}, ar e meang!',
+        vouch_defend: 'Soro! {p} i no roroi ngang me {r}, to mwene!',
+        vouch_thanks: 'Kisa! Ngang i angang fari!',
+        alibi: 'Ngang i angang me {r}!',
+        alibi_move: 'Ngang i ra {r} mwo {r2}!',
+        alibi_with: 'Ngang i no roroi {p} me {r}.',
+        alibi_alone: 'Ngang i tesa me {r}, ta roroi.',
+        alibi_forget: 'M, ngang i no me {r}... to sora!',
+        alibi_saw_person: 'Ngang i weri {p} me ia.',
+        alibi_saw_none: 'Ngang i no me {r}, ta weri ite.',
+        alibi_route: 'Ngang i fari {r} e ra {r2}!',
+        claim_innocent: 'Ngang to mwene! Ngang i angang me {r}!',
+        claim_not_with: 'Ta! Ngang ta no roroi {p}!',
+        deny: 'Ta! Ngang i no fasa me {r}!',
+        deny_flee: 'Ngang ta fanga! Ngang i ra {r} ni angang!',
+        deny_vent: 'Ta! Ngang ta rongo mwaro! Ngang i no me {r}!',
+        deny_room: 'Ngang ta ra {r}! Ngang i no me {r2}!',
+        deny_pass_through: 'Ngang i fari {r} e ra {r2}!',
+        frame: '{p} i fari mwene me roro {r}!',
+        claim_suspect: 'Ngang i weri {p} e mwene! ✕',
+        claim_lying: 'Kapa ni {p} e ta meang! I soro?!',
+        claim_saw_vent: 'Ngang i weri {p} e rongo mwaro nge riri!!',
+        claim_defend: 'Ngang i tepi {p} e meang! Ta boti!',
+        ask_where: '{p}, ke no iya mwo?',
+        ask_with: '{p}, ke no roroi ite?',
+        ask_saw: '{p}, ke weri ite?',
+        ask_evidence: 'Soro, iya fari ni {p}?',
+        ask_body_room: 'O, {p} i no me {r} roro ia?! Ke fari meta?',
+        corroborate_body: 'Ngang pwe i weri {p} me {r}! Mwene!',
+        corroborate_safe: 'Ngang i weri {p} me tao {r}.',
+        corroborate_flee: 'Fasa! Ngang i weri {p} e fanga mwo {r}!!',
+        corroborate_dir_flee: 'E! Ngang i weri {p} me {r} ra {d}!!',
+        corroborate_dir_go: 'E, ngang pwe i weri {p} me {r} ra {d}!',
+        counter_witness: 'Soro! {p} i no me {r} me ia!',
+        counter_dir: 'Soro! {p} i no me tao {r}!',
+        counter_visual: 'Soro! {p} i no me {r}, ta fari angang fasa!',
+        counter_vouch: 'Ta, ngang i kweri fari ni {p}!',
+        note_dir_flee: 'Ngang i kura! Ite ra {d} i weri {p}?',
+        note_dir_go: 'Ngang i kura, {p} i ra {d}.',
+        note_flee_to: 'Ngang i kura! Ite me {r} i weri {p} e fanga?',
+        note_heading_to: 'Ngang i kura, {p} i ra {r}. Soro weri!',
+        agree_suspect: 'E, ngang pwe i weri {p} e mwene!',
+        skip_suggest: 'Ta fari, kita pwe fari skip!',
+        agree_skip: 'E, ta fari. Kita pwe metong!',
+        disagree_skip: 'Ta, {p} e mwene fasa! Kita boti!'
+      }
+    }),
+
+    tox: makePack('tox-PW', 'id-ID', {
+      rooms: {
+        upper_engine: 'Enzin i Wung', medbay: 'Imwe Siusi', cafeteria: 'Imwe Hang', weapons: 'Imwe Marom',
+        reactor: 'Riaktor', security: 'Imwe Wori', electrical: 'Imwe Denki', admin: 'Ongerur',
+        o2: 'Oksisen', navigation: 'Are ni Wa', storage: 'Imwe Ope', shields: 'Bungkur'
+      },
+      countries: {
+        poland: 'Porang', japan: 'Sapang', usa: 'Merika', uk: 'Ingrang', france: 'Prans',
+        germany: 'Sermani', italy: 'Itari', sweden: 'Suiden', spain: 'Isbania',
+        brazil_ball: 'Brasir', swiss_ball: 'Suis', korea_ball: 'Koria',
+        greece_ball: 'Gris', turkey_ball: 'Turki', argentina_ball: 'Arsentina', portugal: 'Portugar',
+        china_ball: 'Sina', russia: 'Rusia', north_korea: 'Nort Koria',
+        mexico_ball: 'Meksiko', canada_ball: 'Kanada',
+        egypt_ball: 'Isipt', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
+        mongolia_ball: 'Mongoria', palau_ball: 'Parau'
+      },
+      dirs: { up: 'eifang (wung)', down: 'eiyur (far)', left: 'rotou (meang)', right: 'rotiu (mwas)' },
+      corridorFmt: 'are i roro {r}',
+      tpl: {
+        caller_body: 'Ngang i kowori {p} me i {loc}!',
+        caller_emergency: 'Gami rorou hari! Ngang i bisi botang ni faro!',
+        saw_kill: 'Faro! Ngang i wori {p} e riri me {r}!!',
+        saw_vent: 'Ngang i wori {p} e rongo mwaro ni eng {r}!!',
+        saw_flee: 'Ngang i wori {p} e hanga me {r}!',
+        saw_flee_to: 'Ngang i hiri {p} e hanga roroi {r}!',
+        saw_heading_to: 'Ngang i wori {p} e ra {r}.',
+        saw_at: 'Ngang i wori {p} me {r}!',
+        saw_visual: '{p} i hari angang hosa me {r}, meang! 〇',
+        saw_dir_flee: 'Ngang i wori {p} e hanga roroi {d}!',
+        saw_dir_go: 'Ngang i wori {p} e ra {d}.',
+        contradiction: 'Mmwe! {p} i koba {r}, nge {w} i wori me {r2}!',
+        vouch_visual: '{p} i hari angang hosa me {r}, meang ngat! 〇',
+        vouch_partner: '{p} i no hami ngang me {r}, se ngat! 〇',
+        vouch_same_room: 'E, ngang bwe i wori {p} me {r}! Meang!',
+        vouch_route: 'E! Ngang i hiri {p} me {r}, are e meang!',
+        vouch_defend: 'Mmwe! {p} i no hami ngang me {r}, se mwene!',
+        vouch_thanks: 'Kisa! Ngang i angang hari!',
+        alibi: 'Ngang i angang me {r}!',
+        alibi_move: 'Ngang i ra {r} mwe {r2}!',
+        alibi_with: 'Ngang i no hami {p} me {r}.',
+        alibi_alone: 'Ngang i sese me {r}, se roroi.',
+        alibi_forget: 'Mm, ngang i no me {r}... se sora!',
+        alibi_saw_person: 'Ngang i wori {p} me ia.',
+        alibi_saw_none: 'Ngang i no me {r}, se wori ita.',
+        alibi_route: 'Ngang i hari {r} e ra {r2}!',
+        claim_innocent: 'Ngang se mwene! Ngang i angang me {r}!',
+        claim_not_with: 'Se! Ngang se no hami {p}!',
+        deny: 'Se! Ngang i no hosa me {r}!',
+        deny_flee: 'Ngang se hanga! Ngang i ra {r} ni angang!',
+        deny_vent: 'Se! Ngang se rongo mwaro! Ngang i no me {r}!',
+        deny_room: 'Ngang se ra {r}! Ngang i no me {r2}!',
+        deny_pass_through: 'Ngang i hari {r} e ra {r2}!',
+        frame: '{p} i hari mwene me roro {r}!',
+        claim_suspect: 'Ngang i wori {p} e mwene! ✕',
+        claim_lying: 'Koba ni {p} e se meang! I soro?!',
+        claim_saw_vent: 'Ngang i wori {p} e rongo mwaro nge riri!!',
+        claim_defend: 'Ngang i sepi {p} e meang! Se boti!',
+        ask_where: '{p}, ke no iya mwe?',
+        ask_with: '{p}, ke no hami ita?',
+        ask_saw: '{p}, ke wori ita?',
+        ask_evidence: 'Mmwe, iya hari ni {p}?',
+        ask_body_room: 'O, {p} i no me {r} roro ia?! Ke hari meta?',
+        corroborate_body: 'Ngang bwe i wori {p} me {r}! Mwene!',
+        corroborate_safe: 'Ngang i wori {p} me sao {r}.',
+        corroborate_flee: 'Hosa! Ngang i wori {p} e hanga mwe {r}!!',
+        corroborate_dir_flee: 'E! Ngang i wori {p} me {r} roroi {d}!!',
+        corroborate_dir_go: 'E, ngang bwe i wori {p} me {r} roroi {d}!',
+        counter_witness: 'Mmwe! {p} i no me {r} me ia!',
+        counter_dir: 'Mmwe! {p} i no me sao {r}!',
+        counter_visual: 'Mmwe! {p} i no me {r}, se hari angang hosa!',
+        counter_vouch: 'Se, ngang i kowori hari ni {p}!',
+        note_dir_flee: 'Ngang i kura! Ita roroi {d} i wori {p}?',
+        note_dir_go: 'Ngang i kura, {p} i ra {d}.',
+        note_flee_to: 'Ngang i kura! Ita me {r} i wori {p} e hanga?',
+        note_heading_to: 'Ngang i kura, {p} i ra {r}. Mmwe wori!',
+        agree_suspect: 'E, ngang bwe i wori {p} e mwene!',
+        skip_suggest: 'Se hari, kisa bwe metong!',
+        agree_skip: 'E, se hari. Kisa bwe metong!',
+        disagree_skip: 'Se, {p} e mwene hosa! Kisa boti!'
+      }
+    }),
+
+    yap: makePack('yap-FM', 'id-ID', {
+      rooms: {
+        upper_engine: 'Enzin u Powa', medbay: 'Naun ko Siusi', cafeteria: 'Naun ko Abich', weapons: 'Naun ko Tafeal',
+        reactor: 'Riaktor', security: 'Naun ko Riyong', electrical: 'Naun ko Denki', admin: 'Naun ko Giliy',
+        o2: 'Oksisen', navigation: 'Naun ko Paen', storage: 'Naun ko Awech', shields: 'Bungkul'
+      },
+      countries: {
+        poland: 'Poland', japan: 'Siapan', usa: 'Merik', uk: 'Ingland', france: 'Prans',
+        germany: 'Sermani', italy: 'Itali', sweden: 'Suiden', spain: 'Isbania',
+        brazil_ball: 'Brasil', swiss_ball: 'Suis', korea_ball: 'Koria',
+        greece_ball: 'Gris', turkey_ball: 'Turki', argentina_ball: 'Arsentina', portugal: 'Portugal',
+        china_ball: 'Sina', russia: 'Rusia', north_korea: 'Nort Koria',
+        mexico_ball: 'Meksiko', canada_ball: 'Kanada',
+        egypt_ball: 'Isipt', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
+        mongolia_ball: 'Mongolia', palau_ball: 'Belaw'
+      },
+      dirs: { up: 'laal (powa)', down: 'yig (but)', left: 'galngaan (nngon)', right: 'yow (marung)' },
+      corridorFmt: 'kanaal u {r}',
+      tpl: {
+        caller_body: 'Gu guy {p} u {loc}!',
+        caller_emergency: 'Mu motoy gubin! Gu ning botang ni paal!',
+        saw_kill: 'Paal! Gu guy {p} ni thig u {r}!!',
+        saw_vent: 'Gu guy {p} ni oep ko paay u {r}!!',
+        saw_flee: 'Gu guy {p} ni mileg u {r}!',
+        saw_flee_to: 'Gu madag {p} ni mileg nga {r}!',
+        saw_heading_to: 'Gu guy {p} ni mar nga {r}.',
+        saw_at: 'Gu guy {p} u {r}!',
+        saw_visual: '{p} i maruwel ni fel u {r}, nib fel! 〇',
+        saw_dir_flee: 'Gu guy {p} ni mileg nga {d}!',
+        saw_dir_go: 'Gu guy {p} ni mar nga {d}.',
+        contradiction: 'Mma! {p} i yog {r}, machane {w} i guy u {r2}!',
+        vouch_visual: '{p} i maruwel ni fel u {r}, nib tafeal! 〇',
+        vouch_partner: '{p} i bay rok gag u {r}, nib fel! 〇',
+        vouch_same_room: 'Arragon, gag e gu guy {p} u {r}! Fel!',
+        vouch_route: 'Arragon! Gu madag {p} u {r}, nib peth!',
+        vouch_defend: 'Mma! {p} i bay rok gag u {r}, dab kireb!',
+        vouch_thanks: 'Kamagar! Gu maruwel rok u rom!',
+        alibi: 'Gu maruwel u {r}!',
+        alibi_move: 'Gu mar u {r} nga {r2}!',
+        alibi_with: 'Gu bay rok {p} u {r}.',
+        alibi_alone: 'Gu bay taab u {r}, dariy mini.',
+        alibi_forget: 'M, gu bay u {r} ko peth... dab ku naang!',
+        alibi_saw_person: 'Gu guy {p} u rom.',
+        alibi_saw_none: 'Gu bay u {r} ma dariy mini ni gu guy.',
+        alibi_route: 'Gu yib u {r} nga {r2}!',
+        claim_innocent: 'Gag e nib fel! Gu maruwel u {r}!',
+        claim_not_with: 'Daangay! Dab gu bay rok {p}!',
+        deny: 'Daangay! Gu bay nib riyul u {r}!',
+        deny_flee: 'Dab gu mileg! Gu mar nga {r} ko maruwel!',
+        deny_vent: 'Daangay! Dab gu oep ko paay! Gu bay u {r}!',
+        deny_room: 'Dab gu mar nga {r}! Gu bay u {r2}!',
+        deny_pass_through: 'Gu yib u {r} nga {r2}!',
+        frame: '{p} i kireb e maruwel rok u {r}!',
+        claim_suspect: 'Gag e gu guy {p} nib kireb! ✕',
+        claim_lying: 'Yip ko {p} e dab peth! Nib baen?!',
+        claim_saw_vent: 'Gu guy {p} ni oep ko paay fa thig!!',
+        claim_defend: 'Gu leang {p} nib fel! Dab mu boti!',
+        ask_where: '{p}, mu bay uw?',
+        ask_with: '{p}, mu bay rok mini?',
+        ask_saw: '{p}, mu guy mini?',
+        ask_evidence: 'Mma, uw e riyul nga {p}?',
+        ask_body_room: 'O, {p} i bay u {r} ko yig?! Mu riney ma?',
+        corroborate_body: 'Gag e gu guy {p} u {r}! Nib kireb!',
+        corroborate_safe: 'Gu guy {p} u toar {r}.',
+        corroborate_flee: 'Riyul! Gu guy {p} ni mileg nga {r}!!',
+        corroborate_dir_flee: 'Arragon! Gu guy {p} u {r} nga {d}!!',
+        corroborate_dir_go: 'Arragon, gag e gu guy {p} u {r} nga {d}!',
+        counter_witness: 'Mma! {p} i bay u {r} u rom!',
+        counter_dir: 'Mma! {p} i bay u toar {r}!',
+        counter_visual: 'Mma! {p} i bay u {r}, dab i maruwel ni fel!',
+        counter_vouch: 'Daangay, bay rok gag e riyul nga {p}!',
+        note_dir_flee: 'Gu naang! Mini nga {d} i guy {p}?',
+        note_dir_go: 'Gu naang, {p} i mar nga {d}.',
+        note_flee_to: 'Gu naang! Mini u {r} i guy {p} ni mileg?',
+        note_heading_to: 'Gu naang, {p} i mar nga {r}.',
+        agree_suspect: 'Arragon, gag e gu guy {p} nib kireb!',
+        skip_suggest: 'Dariy e riyul, da yig metong!',
+        agree_skip: 'Arragon, dariy e riyul. Da yig metong!',
+        disagree_skip: 'Daangay, {p} nib kireb! Da boti!'
       }
     })
   };

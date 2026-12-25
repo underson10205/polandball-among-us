@@ -104,7 +104,7 @@ function testExhaustive77PacksAudit() {
   const keys = ['caller_body', 'alibi', 'contradiction', 'claim_suspect', 'ask_where', 'skip_suggest'];
   const nonLatinRe = /[\u0370-\u06FF\u0900-\u0E7F\uAC00-\uD7AF]/;
   const codes = Object.keys(Lang.LANG_PACKS);
-  assert(codes.length >= 82, `Expected >= 82 packs, got ${codes.length}`);
+  assert(codes.length >= 86, `Expected >= 86 packs, got ${codes.length}`);
 
   let checks = 0;
   for (const code of codes) {
@@ -237,12 +237,51 @@ function testMongolianCyrillicPacks() {
   console.log('✓ Mongolia Cyrillic packs (mn, kk w/ Ұ, xal, bua, tyv) phonetic fallback and ru-RU voice matching verified');
 }
 
+function testPalauMicronesianPacks() {
+  const jpPcVoices = [
+    { name: 'Microsoft Ayumi', lang: 'ja-JP', voiceURI: 'ayumi' },
+    { name: 'Microsoft Zira', lang: 'en-US', voiceURI: 'zira' }
+  ];
+  const idVoices = [
+    { name: 'Damayanti', lang: 'id-ID', voiceURI: 'damayanti' },
+    { name: 'Microsoft Zira', lang: 'en-US', voiceURI: 'zira' }
+  ];
+  const dummyState = {
+    players: [{ id: 'p0', countryId: 'japan' }, { id: 'p1', countryId: 'palau_ball' }],
+    playersById: {
+      p0: { id: 'p0', countryId: 'japan' },
+      p1: { id: 'p1', countryId: 'palau_ball' }
+    }
+  };
+  const nonLatinRe = /[\u0370-\u06FF\u0900-\u0E7F\uAC00-\uD7AF]/;
+  const cases = [
+    ['pau', 'pau-PW'],
+    ['sov', 'sov-PW'],
+    ['tox', 'tox-PW'],
+    ['yap', 'yap-FM']
+  ];
+  for (const [code, sLang] of cases) {
+    const sample = Lang.formatUtterance(code, { key: 'saw_at', targetId: 'p0', roomId: 'cafeteria' }, dummyState);
+    const pEn = Speech.prepareSpeechPlan(sample, sLang, 'id-ID', 1, { voices: jpPcVoices });
+    assert.strictEqual(pEn.voice.lang, 'en-US', `${code} falls back to en-US voice`);
+    assert(pEn.text && pEn.text.trim().length > 0, `${code} produces non-empty speech text`);
+    assert(!nonLatinRe.test(pEn.text), `${code} leaked non-Latin chars: ${pEn.text}`);
+
+    const pId = Speech.prepareSpeechPlan(sample, sLang, 'id-ID', 1, { voices: idVoices });
+    assert.strictEqual(pId.usedNativeVoice, true, `${code} selects fallback id-ID voice when available`);
+    assert.strictEqual(pId.voice.lang, 'id-ID', `${code} picked id-ID voice`);
+    assert.strictEqual(pId.text, sample, `${code} preserves Latin text for id-ID voice`);
+  }
+  console.log('✓ Palau Micronesian packs (pau, sov, tox, yap) Latin speech & id-ID fallback verified');
+}
+
 (async () => {
   testArabicOnJapanesePcVoices();
   testArabicOnJapaneseOnlyVoices();
   testArabicNativeVoiceOnIpad();
   testPersianAndUrduNormalizationAndFallback();
   testMongolianCyrillicPacks();
+  testPalauMicronesianPacks();
   testExhaustive77PacksAudit();
   await testRuntimeOnerrorAutoRetry();
   console.log('ALL SPEECH TESTS PASSED!');

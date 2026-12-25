@@ -3213,6 +3213,18 @@ window.PBRenderer = (() => {
         drawEyes(ctx, r, mood, lookX, lookY);
         break;
 
+      case 'palau_ball':
+        drawFlagCircle(ctx, r, () => {
+          ctx.fillStyle = '#4aadd6';
+          ctx.fillRect(-r, -r, r * 2, r * 2);
+          ctx.fillStyle = '#ffde00';
+          ctx.beginPath();
+          ctx.arc(-r * 0.14, 0, r * 0.44, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        drawEyes(ctx, r, mood, lookX, lookY);
+        break;
+
       case 'australia_ball':
         drawFlagCircle(ctx, r, () => {
           ctx.fillStyle = '#012169'; ctx.fillRect(-r, -r, r * 2, r * 2);

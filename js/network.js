@@ -1,10 +1,10 @@
-// WebRTC P2P Online Multiplayer Layer (Up to 25 Players: Host 1P + Guests 2P..25P)
+// WebRTC P2P Online Multiplayer Layer (Up to 26 Players: Host 1P + Guests 2P..26P)
 // Uses PeerJS Star Topology + Google STUN + BroadcastChannel local same-browser fallback
 window.PBAmongNet = (function () {
   'use strict';
 
   var PEER_PREFIX = 'pbamong26-';
-  var MAX_GUESTS = 24;
+  var MAX_GUESTS = 25;
   var ICE_SERVERS = [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
@@ -218,7 +218,7 @@ window.PBAmongNet = (function () {
           if (!msg || msg._from !== 'host') return;
           if (msg._to && msg._to !== bcClientId) return;
           if (msg.type === 'room_full') {
-            done(false, new Error('部屋が満員です（最大25人）'));
+            done(false, new Error('部屋が満員です（最大26人）'));
             return;
           }
           if (msg.type === 'bc_welcome') {
@@ -268,7 +268,7 @@ window.PBAmongNet = (function () {
             if (data.type === 'room_full') {
               clearTimeout(timeout);
               cleanup();
-              done(false, new Error('部屋が満員です（最大25人）'));
+              done(false, new Error('部屋が満員です（最大26人）'));
               return;
             }
             if (data.type === 'welcome') {

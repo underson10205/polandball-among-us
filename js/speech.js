@@ -28,7 +28,8 @@
     egypt_ball: { pitch: 0.90, rate: 1.50, voiceSlot: 5 },
     saudi_ball: { pitch: 0.76, rate: 1.42, voiceSlot: 6 },
     iran_ball: { pitch: 1.06, rate: 1.56, voiceSlot: 7 },
-    mongolia_ball: { pitch: 0.74, rate: 1.48, voiceSlot: 0 }
+    mongolia_ball: { pitch: 0.74, rate: 1.48, voiceSlot: 0 },
+    palau_ball: { pitch: 1.26, rate: 1.54, voiceSlot: 1 }
   };
 
   var VOICE_NAME_HINTS = {
