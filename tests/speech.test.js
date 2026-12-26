@@ -104,7 +104,7 @@ function testExhaustive77PacksAudit() {
   const keys = ['caller_body', 'alibi', 'contradiction', 'claim_suspect', 'ask_where', 'skip_suggest'];
   const nonLatinRe = /[\u0370-\u06FF\u0900-\u0E7F\uAC00-\uD7AF]/;
   const codes = Object.keys(Lang.LANG_PACKS);
-  assert(codes.length >= 108, `Expected >= 108 packs, got ${codes.length}`);
+  assert(codes.length >= 118, `Expected >= 118 packs, got ${codes.length}`);
 
   let checks = 0;
   for (const code of codes) {
@@ -431,6 +431,60 @@ function testPhilippinesAndFinlandPacks() {
   console.log('✓ Philippines & Finland packs (uk w/ ґ, se, et, vis, cbk, tsg) verified');
 }
 
+function testTaiwanNordicBeneluxPacks() {
+  const jpPcVoices = [
+    { name: 'Microsoft Ayumi', lang: 'ja-JP', voiceURI: 'ayumi' },
+    { name: 'Microsoft Zira', lang: 'en-US', voiceURI: 'zira' }
+  ];
+  const twVoices = [{ name: 'Meijia', lang: 'zh-TW', voiceURI: 'meijia' }];
+  const nbVoices = [{ name: 'Pernille', lang: 'nb-NO', voiceURI: 'pernille' }];
+  const fiVoices = [{ name: 'Harri', lang: 'fi-FI', voiceURI: 'harri' }];
+  const ltVoices = [{ name: 'Ona', lang: 'lt-LT', voiceURI: 'ona' }];
+  const isVoices = [{ name: 'Gudrun', lang: 'is-IS', voiceURI: 'gudrun' }];
+  const nlVoices = [{ name: 'Colette', lang: 'nl-NL', voiceURI: 'colette' }];
+
+  const dummyState = {
+    players: [{ id: 'p0', countryId: 'taiwan_ball' }, { id: 'p1', countryId: 'norway_ball' }],
+    playersById: {
+      p0: { id: 'p0', countryId: 'taiwan_ball' },
+      p1: { id: 'p1', countryId: 'norway_ball' }
+    }
+  };
+  const nonLatinRe = /[\u0370-\u06FF\u0900-\u0E7F\uAC00-\uD7AF]/;
+
+  // Taiwanese Hakka (hak): han script, zh-TW native match, ja-JP fallback on JP PC
+  const hakText = Lang.formatUtterance('hak', { key: 'saw_at', targetId: 'p0', roomId: 'cafeteria' }, dummyState);
+  assert.strictEqual(Speech.detectPrimaryScript(hakText), 'han', 'Detects Han script for hak');
+  const hakTw = Speech.prepareSpeechPlan(hakText, 'hak-TW', 'zh-TW', 6, { voices: twVoices });
+  assert.strictEqual(hakTw.usedNativeVoice, true, 'hak matches compatible zh-TW voice');
+  assert.strictEqual(hakTw.voice.lang, 'zh-TW', 'hak picked zh-TW voice');
+  const hakJp = Speech.prepareSpeechPlan(hakText, 'hak-TW', 'zh-TW', 6, { voices: jpPcVoices });
+  assert.strictEqual(hakJp.voice.lang, 'ja-JP', 'hak falls back cleanly to ja-JP on JP PC');
+  assert(hakJp.text && hakJp.text.trim().length > 0, 'hak speech text non-empty');
+
+  const cases = [
+    ['nb', 'nb-NO', 'nb-NO', nbVoices],
+    ['nn', 'nn-NO', 'nb-NO', nbVoices],
+    ['fkv', 'fkv-NO', 'fi-FI', fiVoices],
+    ['rom', 'rom-NO', 'nb-NO', nbVoices],
+    ['lt', 'lt-LT', 'lt-LT', ltVoices],
+    ['is', 'is-IS', 'is-IS', isVoices],
+    ['nl', 'nl-NL', 'nl-NL', nlVoices],
+    ['fy', 'fy-NL', 'nl-NL', nlVoices],
+    ['nds', 'nds-NL', 'nl-NL', nlVoices]
+  ];
+  for (const [code, sLang, fbLang, voices] of cases) {
+    const t = Lang.formatUtterance(code, { key: 'saw_at', targetId: 'p0', roomId: 'cafeteria' }, dummyState);
+    const pNat = Speech.prepareSpeechPlan(t, sLang, fbLang, 7, { voices });
+    assert.strictEqual(pNat.usedNativeVoice, true, `${code} matches ${fbLang}`);
+    assert.strictEqual(pNat.voice.lang, fbLang, `${code} picked ${fbLang}`);
+    const pEn = Speech.prepareSpeechPlan(t, sLang, fbLang, 7, { voices: jpPcVoices });
+    assert.strictEqual(pEn.voice.lang, 'en-US', `${code} falls back to en-US on JP PC`);
+    assert(!nonLatinRe.test(pEn.text), `${code} leaked non-Latin chars: ${pEn.text}`);
+  }
+  console.log('✓ Taiwan, Norway, Iceland, Netherlands, Belgium packs (hak, nb, nn, fkv, rom, lt, is, nl, fy, nds) verified');
+}
+
 (async () => {
   testArabicOnJapanesePcVoices();
   testArabicOnJapaneseOnlyVoices();
@@ -441,6 +495,7 @@ function testPhilippinesAndFinlandPacks() {
   testUaeNewScriptPacks();
   testSingaporePacks();
   testPhilippinesAndFinlandPacks();
+  testTaiwanNordicBeneluxPacks();
   testExhaustive77PacksAudit();
   await testRuntimeOnerrorAutoRetry();
   console.log('ALL SPEECH TESTS PASSED!');

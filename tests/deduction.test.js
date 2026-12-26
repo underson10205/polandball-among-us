@@ -749,6 +749,34 @@ function testCountryLanguageModeAndFallback() {
     assert.strictEqual(!!fiP.spokenLang.rtl, expRtl, `Finland ${expected} rtl=${expRtl}`);
   }
 
+  // 10g. Added countries: Taiwan (3 LTR), Norway (11 w/ ar/ur RTL), Iceland (9 LTR), Netherlands (8 w/ ar RTL), Belgium (7 w/ ar RTL)
+  const batch10g = [
+    ['taiwan_ball', [['zh_tw', false], ['nan', false], ['hak', false]]],
+    ['norway_ball', [['nb', false], ['nn', false], ['se', false], ['fkv', false], ['rom', false], ['pl', false], ['lt', false], ['sv', false], ['so', false], ['ar', true], ['ur', true]]],
+    ['iceland_ball', [['is', false], ['pl', false], ['lt', false], ['uk', false], ['ro', false], ['tl', false], ['de', false], ['da', false], ['en', false]]],
+    ['netherlands_ball', [['nl', false], ['en', false], ['de', false], ['fr', false], ['es', false], ['fy', false], ['nds', false], ['ar', true]]],
+    ['belgium_ball', [['nl', false], ['fr', false], ['en', false], ['de', false], ['it', false], ['es', false], ['ar', true]]]
+  ];
+  for (let g = 0; g < batch10g.length; g++) {
+    const [cid, expectedList] = batch10g[g];
+    const pl = st.players[1];
+    pl.countryId = cid; pl.role = 'crewmate'; pl.alive = true;
+    const tbl = Lang.getCountryTable(cid);
+    assert.strictEqual(tbl.length, expectedList.length, `${cid} table length mismatch`);
+    const totalPct = tbl.reduce((acc, e) => acc + e.pct, 0);
+    let cum = 0;
+    for (let i = 0; i < tbl.length; i++) {
+      const [expCode, expRtl] = expectedList[i];
+      const rv = (cum + tbl[i].pct * 0.5) / totalPct;
+      cum += tbl[i].pct;
+      brain.humanStatementKeys = {};
+      brain.pendingReplies = [];
+      const m = withFixedRandom(rv, () => Deduction.processHumanStatement(st, brain, pl.id, { kind: 'ask_where', targetId: st.players[0].id }));
+      assert(m && m.langCode === expCode && m.jaText && m.text && m.text !== m.jaText, `${cid} rolls ${expCode} at rng=${rv.toFixed(5)} (got ${m && m.langCode})`);
+      assert.strictEqual(!!pl.spokenLang.rtl, expRtl, `${cid} ${expCode} rtl=${expRtl}`);
+    }
+  }
+
   // 11. Default ja mode produces plain Japanese without langCode/jaText
   st.settings.languageMode = 'ja';
   const jaModeMsg = Deduction.processHumanStatement(st, brain, st.players[0].id, { kind: 'skip_suggest' });

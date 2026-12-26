@@ -271,6 +271,51 @@
       emoji: '🇫🇮',
       tagline: '寡黙で冷静な北欧の観察派',
       flavorLines: ['……静かに ずっと 見ていた。', 'サウナより 冷静に 考えよう。']
+    },
+    {
+      id: 'taiwan_ball',
+      name: '台湾',
+      kana: 'たいわん',
+      color: '#fe0000',
+      emoji: '🇹🇼',
+      tagline: '夜市のように元気で機転のきく分析派',
+      flavorLines: ['タピオカ飲みながら じっくり 推理しよう！', '細かいところまで しっかり 見てるよ！']
+    },
+    {
+      id: 'norway_ball',
+      name: 'ノルウェー',
+      kana: 'ノルウェー',
+      color: '#ba0c2f',
+      emoji: '🇳🇴',
+      tagline: 'フィヨルドのように穏やかで芯の強い北欧派',
+      flavorLines: ['オーロラの下でも ちゃんと 証拠は 見逃さないよ！', '落ち着いて みんなの アリバイを 比べよう。']
+    },
+    {
+      id: 'iceland_ball',
+      name: 'アイスランド',
+      kana: 'アイスランド',
+      color: '#02529c',
+      emoji: '🇮🇸',
+      tagline: '氷と炎のようにクールで鋭い直感派',
+      flavorLines: ['火山みたいに アツい 推理を 見せてあげるよ！', '静かな ときほど 怪しい 動きが わかるんだ。']
+    },
+    {
+      id: 'netherlands_ball',
+      name: 'オランダ',
+      kana: 'オランダ',
+      color: '#ae1c28',
+      emoji: '🇳🇱',
+      tagline: '風車のように手際よく動く実務派',
+      flavorLines: ['チューリップ畑みたいに カラフルに 整理しよう！', 'ムダなく スパッと 真相に たどり着くよ！']
+    },
+    {
+      id: 'belgium_ball',
+      name: 'ベルギー',
+      kana: 'ベルギー',
+      color: '#facc15',
+      emoji: '🇧🇪',
+      tagline: 'ワッフルのように優しいまとめ役',
+      flavorLines: ['みんなで 仲良く 話を 聞いてから 決めよう！', 'チョコみたいに 甘い ウソは 見抜いちゃうよ！']
     }
   ];
 

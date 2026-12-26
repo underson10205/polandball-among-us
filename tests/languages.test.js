@@ -266,6 +266,54 @@ const EXPECTED_TABLES = {
     ['中国語', 0.36],
     ['アルバニア語', 0.35],
     ['クルド語', 0.33]
+  ],
+  taiwan_ball: [
+    ['国語（台湾華語）', 66.8],
+    ['台湾語（閩南語）', 31.7],
+    ['客家語', 1.5]
+  ],
+  norway_ball: [
+    ['ノルウェー語(ブークモール)', 80],
+    ['ノルウェー語(ニーノシュク)', 10],
+    ['サーミ諸語', 0.3],
+    ['クヴェン語', 0.1],
+    ['ロマ語', 0.1],
+    ['ポーランド語', 1.6],
+    ['リトアニア語', 1.6],
+    ['スウェーデン語', 1.6],
+    ['ソマリ語', 1.6],
+    ['アラビア語', 1.6],
+    ['ウルドゥー語', 1.5]
+  ],
+  iceland_ball: [
+    ['アイスランド語', 82.1],
+    ['ポーランド語', 5.9],
+    ['リトアニア語', 1.2],
+    ['ウクライナ語', 1.2],
+    ['ルーマニア語', 1.92],
+    ['フィリピン諸語', 1.92],
+    ['ドイツ語', 1.92],
+    ['デンマーク語', 1.92],
+    ['英語', 1.92]
+  ],
+  netherlands_ball: [
+    ['オランダ語', 70.2],
+    ['英語', 17.2],
+    ['ドイツ語', 8.6],
+    ['フランス語', 2.4],
+    ['スペイン語', 0.6],
+    ['フリジア語', 0.6],
+    ['低ザクセン語', 0.2],
+    ['アラビア語', 0.2]
+  ],
+  belgium_ball: [
+    ['オランダ語', 51],
+    ['フランス語', 39],
+    ['英語', 3],
+    ['ドイツ語', 1.75],
+    ['イタリア語', 1.75],
+    ['スペイン語', 1.75],
+    ['アラビア語', 1.75]
   ]
 };
 
@@ -273,7 +321,7 @@ function testExactTablesAndSums() {
   const dataIds = Data.COUNTRIES.map((c) => c.id).sort();
   const tableIds = Object.keys(Lang.COUNTRY_LANGUAGE_TABLES).sort();
   assert.deepStrictEqual(tableIds, dataIds, 'COUNTRY_LANGUAGE_TABLES keys must match Data.COUNTRIES');
-  assert.deepStrictEqual(Object.keys(EXPECTED_TABLES).sort(), dataIds, 'Expected tables cover all 30 countries');
+  assert.deepStrictEqual(Object.keys(EXPECTED_TABLES).sort(), dataIds, 'Expected tables cover all 35 countries');
 
   const seenCodes = new Set();
   for (const cid of Object.keys(EXPECTED_TABLES)) {
@@ -291,13 +339,13 @@ function testExactTablesAndSums() {
     const expectedSum = cid === 'iran_ball' ? 101 : (cid === 'finland_ball' ? 100.5 : 100);
     assert(Math.abs(sum - expectedSum) < 1e-6, `${cid} percentages must sum to ${expectedSum}, got ${sum}`);
   }
-  console.log(`✓ Exact 30-country tables verified (${seenCodes.size} distinct codes used; iran_ball=101%, finland_ball=100.5% normalized proportionally)`);
+  console.log(`✓ Exact 35-country tables verified (${seenCodes.size} distinct codes used; iran_ball=101%, finland_ball=100.5% normalized proportionally)`);
 }
 
 function testAllPacksAndTemplates() {
   const codes = Object.keys(Lang.LANG_PACKS);
   const keys = Object.keys(Lang.LANG_PACKS.en.tpl);
-  assert(codes.length >= 108, `Expected >= 108 packs, got ${codes.length}`);
+  assert(codes.length >= 118, `Expected >= 118 packs, got ${codes.length}`);
   assert(keys.length >= 58, `Expected >= 58 template keys, got ${keys.length}`);
 
   const dummyState = {
@@ -350,7 +398,7 @@ function testBoundaryDrawsAndMonteCarlo() {
     return seed / 0x100000000;
   };
   const N = 10000;
-  for (const cid of ['poland', 'usa', 'swiss_ball', 'turkey_ball', 'china_ball', 'russia', 'north_korea', 'mexico_ball', 'canada_ball', 'egypt_ball', 'saudi_ball', 'iran_ball', 'mongolia_ball', 'palau_ball', 'uae_ball', 'singapore_ball', 'philippines_ball', 'finland_ball']) {
+  for (const cid of ['poland', 'usa', 'swiss_ball', 'turkey_ball', 'china_ball', 'russia', 'north_korea', 'mexico_ball', 'canada_ball', 'egypt_ball', 'saudi_ball', 'iran_ball', 'mongolia_ball', 'palau_ball', 'uae_ball', 'singapore_ball', 'philippines_ball', 'finland_ball', 'taiwan_ball', 'norway_ball', 'iceland_ball', 'netherlands_ball', 'belgium_ball']) {
     const counts = {};
     for (let i = 0; i < N; i++) {
       const picked = Lang.pickCountryLanguage(cid, rng);

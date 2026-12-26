@@ -556,7 +556,7 @@
   function getCafeteriaSpawn(index, total) {
     var t = Math.max(1, total || 1);
     var angle = (index / t) * Math.PI * 2 - Math.PI / 2;
-    var rad = t <= 12 ? 115 : Math.min(210, 115 + (t - 12) * 8);
+    var rad = t <= 12 ? 115 : Math.min(245, 115 + (t - 12) * 8);
     return {
       x: Math.round(EMERGENCY_BUTTON.x + Math.cos(angle) * rad),
       y: Math.round(EMERGENCY_BUTTON.y + Math.sin(angle) * rad)

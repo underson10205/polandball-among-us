@@ -33,7 +33,12 @@
     uae_ball: { pitch: 0.86, rate: 1.46, voiceSlot: 2 },
     singapore_ball: { pitch: 1.30, rate: 1.58, voiceSlot: 3 },
     philippines_ball: { pitch: 1.22, rate: 1.60, voiceSlot: 4 },
-    finland_ball: { pitch: 0.70, rate: 1.40, voiceSlot: 5 }
+    finland_ball: { pitch: 0.70, rate: 1.40, voiceSlot: 5 },
+    taiwan_ball: { pitch: 1.24, rate: 1.56, voiceSlot: 6 },
+    norway_ball: { pitch: 0.84, rate: 1.44, voiceSlot: 7 },
+    iceland_ball: { pitch: 0.94, rate: 1.48, voiceSlot: 0 },
+    netherlands_ball: { pitch: 1.04, rate: 1.58, voiceSlot: 1 },
+    belgium_ball: { pitch: 1.14, rate: 1.50, voiceSlot: 2 }
   };
 
   var VOICE_NAME_HINTS = {
@@ -48,7 +53,12 @@
     et: /eston|eesti|anu|kert/i,
     fil: /filipino|tagalog|blessica|angelo/i,
     mn: /mongol|монгол/i,
-    kk: /kazakh|қазақ/i
+    kk: /kazakh|қазақ/i,
+    nb: /norweg|bokm[aå]l|norsk|pernille|finn|nora|iselin/i,
+    nn: /nynorsk|norweg|norsk/i,
+    is: /iceland|íslensk|gudrun|gunnar|dora|karl/i,
+    lt: /lithuan|lietuvi|ona|leonas/i,
+    nl: /dutch|nederland|colette|fenna|maarten|xander|claire|ellen/i
   };
 
   var SCRIPT_COMPAT = {
@@ -64,7 +74,7 @@
     armenian: ['hy'],
     thai: ['th'],
     hangul: ['ko'],
-    han: ['zh', 'yue', 'nan', 'ja'],
+    han: ['zh', 'yue', 'nan', 'hak', 'ja'],
     ja: ['ja']
   };
 

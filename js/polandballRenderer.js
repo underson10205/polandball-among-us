@@ -3339,6 +3339,38 @@ window.PBRenderer = (() => {
         drawEyes(ctx, r, mood, lookX, lookY);
         break;
 
+      case 'taiwan_ball':
+        drawFlagCircle(ctx, r, () => {
+          ctx.fillStyle = '#fe0000';
+          ctx.fillRect(-r, -r, r * 2, r * 2);
+          ctx.fillStyle = '#000095';
+          ctx.fillRect(-r, -r, r * 1.04, r * 1.02);
+          const sx = -r * 0.45;
+          const sy = -r * 0.44;
+          ctx.fillStyle = '#ffffff';
+          for (let k = 0; k < 12; k++) {
+            const ang = (k * Math.PI) / 6;
+            const pAng1 = ang - Math.PI / 12;
+            const pAng2 = ang + Math.PI / 12;
+            ctx.beginPath();
+            ctx.moveTo(sx + Math.cos(pAng1) * r * 0.145, sy + Math.sin(pAng1) * r * 0.145);
+            ctx.lineTo(sx + Math.cos(ang) * r * 0.30, sy + Math.sin(ang) * r * 0.30);
+            ctx.lineTo(sx + Math.cos(pAng2) * r * 0.145, sy + Math.sin(pAng2) * r * 0.145);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.fillStyle = '#000095';
+          ctx.beginPath();
+          ctx.arc(sx, sy, r * 0.165, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(sx, sy, r * 0.135, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        drawEyes(ctx, r, mood, lookX, lookY);
+        break;
+
       case 'australia_ball':
         drawFlagCircle(ctx, r, () => {
           ctx.fillStyle = '#012169'; ctx.fillRect(-r, -r, r * 2, r * 2);

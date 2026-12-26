@@ -266,6 +266,54 @@
       { code: 'zh', label: '中国語', shortLabel: '中国語', pct: 0.36 },
       { code: 'sq', label: 'アルバニア語', shortLabel: 'アルバニア語', pct: 0.35 },
       { code: 'ku', label: 'クルド語', shortLabel: 'クルド語', pct: 0.33 }
+    ],
+    taiwan_ball: [
+      { code: 'zh_tw', label: '国語（台湾華語）', shortLabel: '台湾華語', pct: 66.8 },
+      { code: 'nan', label: '台湾語（閩南語）', shortLabel: '台湾語', pct: 31.7 },
+      { code: 'hak', label: '客家語', shortLabel: '客家語', pct: 1.5 }
+    ],
+    norway_ball: [
+      { code: 'nb', label: 'ノルウェー語(ブークモール)', shortLabel: 'ブークモール', pct: 80 },
+      { code: 'nn', label: 'ノルウェー語(ニーノシュク)', shortLabel: 'ニーノシュク', pct: 10 },
+      { code: 'se', label: 'サーミ諸語', shortLabel: 'サーミ諸語', pct: 0.3 },
+      { code: 'fkv', label: 'クヴェン語', shortLabel: 'クヴェン語', pct: 0.1 },
+      { code: 'rom', label: 'ロマ語', shortLabel: 'ロマ語', pct: 0.1 },
+      { code: 'pl', label: 'ポーランド語', shortLabel: 'ポーランド語', pct: 1.6 },
+      { code: 'lt', label: 'リトアニア語', shortLabel: 'リトアニア語', pct: 1.6 },
+      { code: 'sv', label: 'スウェーデン語', shortLabel: 'スウェーデン語', pct: 1.6 },
+      { code: 'so', label: 'ソマリ語', shortLabel: 'ソマリ語', pct: 1.6 },
+      { code: 'ar', label: 'アラビア語', shortLabel: 'アラビア語', pct: 1.6 },
+      { code: 'ur', label: 'ウルドゥー語', shortLabel: 'ウルドゥー語', pct: 1.5 }
+    ],
+    iceland_ball: [
+      { code: 'is', label: 'アイスランド語', shortLabel: 'アイスランド語', pct: 82.1 },
+      { code: 'pl', label: 'ポーランド語', shortLabel: 'ポーランド語', pct: 5.9 },
+      { code: 'lt', label: 'リトアニア語', shortLabel: 'リトアニア語', pct: 1.2 },
+      { code: 'uk', label: 'ウクライナ語', shortLabel: 'ウクライナ語', pct: 1.2 },
+      { code: 'ro', label: 'ルーマニア語', shortLabel: 'ルーマニア語', pct: 1.92 },
+      { code: 'tl', label: 'フィリピン諸語', shortLabel: 'フィリピン諸語', pct: 1.92 },
+      { code: 'de', label: 'ドイツ語', shortLabel: 'ドイツ語', pct: 1.92 },
+      { code: 'da', label: 'デンマーク語', shortLabel: 'デンマーク語', pct: 1.92 },
+      { code: 'en', label: '英語', shortLabel: '英語', pct: 1.92 }
+    ],
+    netherlands_ball: [
+      { code: 'nl', label: 'オランダ語', shortLabel: 'オランダ語', pct: 70.2 },
+      { code: 'en', label: '英語', shortLabel: '英語', pct: 17.2 },
+      { code: 'de', label: 'ドイツ語', shortLabel: 'ドイツ語', pct: 8.6 },
+      { code: 'fr', label: 'フランス語', shortLabel: 'フランス語', pct: 2.4 },
+      { code: 'es', label: 'スペイン語', shortLabel: 'スペイン語', pct: 0.6 },
+      { code: 'fy', label: 'フリジア語', shortLabel: 'フリジア語', pct: 0.6 },
+      { code: 'nds', label: '低ザクセン語', shortLabel: '低ザクセン語', pct: 0.2 },
+      { code: 'ar', label: 'アラビア語', shortLabel: 'アラビア語', pct: 0.2 }
+    ],
+    belgium_ball: [
+      { code: 'nl', label: 'オランダ語', shortLabel: 'オランダ語', pct: 51 },
+      { code: 'fr', label: 'フランス語', shortLabel: 'フランス語', pct: 39 },
+      { code: 'en', label: '英語', shortLabel: '英語', pct: 3 },
+      { code: 'de', label: 'ドイツ語', shortLabel: 'ドイツ語', pct: 1.75 },
+      { code: 'it', label: 'イタリア語', shortLabel: 'イタリア語', pct: 1.75 },
+      { code: 'es', label: 'スペイン語', shortLabel: 'スペイン語', pct: 1.75 },
+      { code: 'ar', label: 'アラビア語', shortLabel: 'アラビア語', pct: 1.75 }
     ]
   };
 
@@ -314,7 +362,12 @@
     uae_ball: 'UAE',
     singapore_ball: 'Singapore',
     philippines_ball: 'Philippines',
-    finland_ball: 'Finland'
+    finland_ball: 'Finland',
+    taiwan_ball: 'Taiwan',
+    norway_ball: 'Norway',
+    iceland_ball: 'Iceland',
+    netherlands_ball: 'Netherlands',
+    belgium_ball: 'Belgium'
   };
 
   function makePack(speechLang, fallbackSpeechLang, opts) {
@@ -425,7 +478,7 @@
         greece_ball: 'ギリシャ', turkey_ball: 'トルコ', argentina_ball: 'アルゼンチン', portugal: 'ポルトガル',
         china_ball: '中国', russia: 'ロシア', north_korea: '北朝鮮',
         mexico_ball: 'メキシコ', canada_ball: 'カナダ',
-        egypt_ball: 'エジプト', saudi_ball: 'サウジアラビア', iran_ball: 'イラン', mongolia_ball: 'モンゴル', palau_ball: 'パラオ', uae_ball: 'アラブ首長国連邦', singapore_ball: 'シンガポール', philippines_ball: 'フィリピン', finland_ball: 'フィンランド'
+        egypt_ball: 'エジプト', saudi_ball: 'サウジアラビア', iran_ball: 'イラン', mongolia_ball: 'モンゴル', palau_ball: 'パラオ', uae_ball: 'アラブ首長国連邦', singapore_ball: 'シンガポール', philippines_ball: 'フィリピン', finland_ball: 'フィンランド', taiwan_ball: '台湾', norway_ball: 'ノルウェー', iceland_ball: 'アイスランド', netherlands_ball: 'オランダ', belgium_ball: 'ベルギー'
       },
       dirs: { up: '上（北）方向', down: '下（南）方向', left: '左（西）方向', right: '右（東）方向' },
       corridorFmt: '{r}近くの通路',
@@ -506,7 +559,7 @@
         greece_ball: 'Grecja', turkey_ball: 'Turcja', argentina_ball: 'Argentyna', portugal: 'Portugalia',
         china_ball: 'Chiny', russia: 'Rosja', north_korea: 'Korea Północna',
         mexico_ball: 'Meksyk', canada_ball: 'Kanada',
-        egypt_ball: 'Egipt', saudi_ball: 'Arabia Saudyjska', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'ZEA', singapore_ball: 'Singapur', philippines_ball: 'Filipiny', finland_ball: 'Finlandia'
+        egypt_ball: 'Egipt', saudi_ball: 'Arabia Saudyjska', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'ZEA', singapore_ball: 'Singapur', philippines_ball: 'Filipiny', finland_ball: 'Finlandia', taiwan_ball: 'Tajwan', norway_ball: 'Norwegia', iceland_ball: 'Islandia', netherlands_ball: 'Holandia', belgium_ball: 'Belgia'
       },
       dirs: { up: 'północ (góra)', down: 'południe (dół)', left: 'zachód (lewo)', right: 'wschód (prawo)' },
       corridorFmt: 'korytarz koło {r}',
@@ -615,7 +668,7 @@
         greece_ball: 'Griechenland', turkey_ball: 'Türkei', argentina_ball: 'Argentinien', portugal: 'Portugal',
         china_ball: 'China', russia: 'Russland', north_korea: 'Nordkorea',
         mexico_ball: 'Mexiko', canada_ball: 'Kanada',
-        egypt_ball: 'Ägypten', saudi_ball: 'Saudi-Arabien', iran_ball: 'Iran', mongolia_ball: 'Mongolei', palau_ball: 'Palau', uae_ball: 'VAE', singapore_ball: 'Singapur', philippines_ball: 'Philippinen', finland_ball: 'Finnland'
+        egypt_ball: 'Ägypten', saudi_ball: 'Saudi-Arabien', iran_ball: 'Iran', mongolia_ball: 'Mongolei', palau_ball: 'Palau', uae_ball: 'VAE', singapore_ball: 'Singapur', philippines_ball: 'Philippinen', finland_ball: 'Finnland', taiwan_ball: 'Taiwan', norway_ball: 'Norwegen', iceland_ball: 'Island', netherlands_ball: 'Niederlande', belgium_ball: 'Belgien'
       },
       dirs: { up: 'Norden (oben)', down: 'Süden (unten)', left: 'Westen (links)', right: 'Osten (rechts)' },
       corridorFmt: 'Gang bei {r}',
@@ -724,7 +777,7 @@
         greece_ball: 'Grèce', turkey_ball: 'Turquie', argentina_ball: 'Argentine', portugal: 'Portugal',
         china_ball: 'Chine', russia: 'Russie', north_korea: 'Corée du Nord',
         mexico_ball: 'Mexique', canada_ball: 'Canada',
-        egypt_ball: 'Égypte', saudi_ball: 'Arabie saoudite', iran_ball: 'Iran', mongolia_ball: 'Mongolie', palau_ball: 'Palaos', uae_ball: 'Émirats arabes unis', singapore_ball: 'Singapour', philippines_ball: 'Philippines', finland_ball: 'Finlande'
+        egypt_ball: 'Égypte', saudi_ball: 'Arabie saoudite', iran_ball: 'Iran', mongolia_ball: 'Mongolie', palau_ball: 'Palaos', uae_ball: 'Émirats arabes unis', singapore_ball: 'Singapour', philippines_ball: 'Philippines', finland_ball: 'Finlande', taiwan_ball: 'Taïwan', norway_ball: 'Norvège', iceland_ball: 'Islande', netherlands_ball: 'Pays-Bas', belgium_ball: 'Belgique'
       },
       dirs: { up: 'le nord (haut)', down: 'le sud (bas)', left: 'l’ouest (gauche)', right: 'l’est (droite)' },
       corridorFmt: 'couloir près de {r}',
@@ -805,7 +858,7 @@
         greece_ball: 'Grecia', turkey_ball: 'Turquía', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'China', russia: 'Rusia', north_korea: 'Corea del Norte',
         mexico_ball: 'México', canada_ball: 'Canadá',
-        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia', palau_ball: 'Palaos', uae_ball: 'Emiratos Árabes', singapore_ball: 'Singapur', philippines_ball: 'Filipinas', finland_ball: 'Finlandia'
+        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia', palau_ball: 'Palaos', uae_ball: 'Emiratos Árabes', singapore_ball: 'Singapur', philippines_ball: 'Filipinas', finland_ball: 'Finlandia', taiwan_ball: 'Taiwán', norway_ball: 'Noruega', iceland_ball: 'Islandia', netherlands_ball: 'Países Bajos', belgium_ball: 'Bélgica'
       },
       dirs: { up: 'norte (arriba)', down: 'sur (abajo)', left: 'oeste (izquierda)', right: 'este (derecha)' },
       corridorFmt: 'pasillo cerca de {r}',
@@ -896,7 +949,7 @@
         greece_ball: 'Grecia', turkey_ball: 'Turchia', argentina_ball: 'Argentina', portugal: 'Portogallo',
         china_ball: 'Cina', russia: 'Russia', north_korea: 'Corea del Nord',
         mexico_ball: 'Messico', canada_ball: 'Canada',
-        egypt_ball: 'Egitto', saudi_ball: 'Arabia Saudita', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'Emirati Arabi', singapore_ball: 'Singapore', philippines_ball: 'Filippine', finland_ball: 'Finlandia'
+        egypt_ball: 'Egitto', saudi_ball: 'Arabia Saudita', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'Emirati Arabi', singapore_ball: 'Singapore', philippines_ball: 'Filippine', finland_ball: 'Finlandia', taiwan_ball: 'Taiwan', norway_ball: 'Norvegia', iceland_ball: 'Islanda', netherlands_ball: 'Paesi Bassi', belgium_ball: 'Belgio'
       },
       dirs: { up: 'nord (su)', down: 'sud (giù)', left: 'ovest (sinistra)', right: 'est (destra)' },
       corridorFmt: 'corridoio vicino a {r}',
@@ -986,7 +1039,7 @@
         greece_ball: 'Grécia', turkey_ball: 'Turquia', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'China', russia: 'Rússia', north_korea: 'Coreia do Norte',
         mexico_ball: 'México', canada_ball: 'Canadá',
-        egypt_ball: 'Egito', saudi_ball: 'Arábia Saudita', iran_ball: 'Irã', mongolia_ball: 'Mongólia', palau_ball: 'Palau', uae_ball: 'Emirados Árabes', singapore_ball: 'Singapura', philippines_ball: 'Filipinas', finland_ball: 'Finlândia'
+        egypt_ball: 'Egito', saudi_ball: 'Arábia Saudita', iran_ball: 'Irã', mongolia_ball: 'Mongólia', palau_ball: 'Palau', uae_ball: 'Emirados Árabes', singapore_ball: 'Singapura', philippines_ball: 'Filipinas', finland_ball: 'Finlândia', taiwan_ball: 'Taiwan', norway_ball: 'Noruega', iceland_ball: 'Islândia', netherlands_ball: 'Países Baixos', belgium_ball: 'Bélgica'
       },
       dirs: { up: 'norte (cima)', down: 'sul (baixo)', left: 'oeste (esquerda)', right: 'leste (direita)' },
       corridorFmt: 'corredor perto de {r}',
@@ -1080,7 +1133,7 @@
         greece_ball: '希腊', turkey_ball: '土耳其', argentina_ball: '阿根廷', portugal: '葡萄牙',
         china_ball: '中国', russia: '俄罗斯', north_korea: '朝鲜',
         mexico_ball: '墨西哥', canada_ball: '加拿大',
-        egypt_ball: '埃及', saudi_ball: '沙特阿拉伯', iran_ball: '伊朗', mongolia_ball: '蒙古', palau_ball: '帕劳', uae_ball: '阿联酋', singapore_ball: '新加坡', philippines_ball: '菲律宾', finland_ball: '芬兰'
+        egypt_ball: '埃及', saudi_ball: '沙特阿拉伯', iran_ball: '伊朗', mongolia_ball: '蒙古', palau_ball: '帕劳', uae_ball: '阿联酋', singapore_ball: '新加坡', philippines_ball: '菲律宾', finland_ball: '芬兰', taiwan_ball: '台湾', norway_ball: '挪威', iceland_ball: '冰岛', netherlands_ball: '荷兰', belgium_ball: '比利时'
       },
       dirs: { up: '北边(上)', down: '南边(下)', left: '西边(左)', right: '东边(右)' },
       corridorFmt: '{r}附近的走廊',
@@ -1161,7 +1214,7 @@
         greece_ball: '그리스', turkey_ball: '튀르키예', argentina_ball: '아르헨티나', portugal: '포르투갈',
         china_ball: '중국', russia: '러시아', north_korea: '북한',
         mexico_ball: '멕시코', canada_ball: '캐나다',
-        egypt_ball: '이집트', saudi_ball: '사우디아라비아', iran_ball: '이란', mongolia_ball: '몽골', palau_ball: '팔라우', uae_ball: '아랍에미리트', singapore_ball: '싱가포르', philippines_ball: '필리핀', finland_ball: '핀란드'
+        egypt_ball: '이집트', saudi_ball: '사우디아라비아', iran_ball: '이란', mongolia_ball: '몽골', palau_ball: '팔라우', uae_ball: '아랍에미리트', singapore_ball: '싱가포르', philippines_ball: '필리핀', finland_ball: '핀란드', taiwan_ball: '대만', norway_ball: '노르웨이', iceland_ball: '아이슬란드', netherlands_ball: '네덜란드', belgium_ball: '벨기에'
       },
       dirs: { up: '북쪽(위)', down: '남쪽(아래)', left: '서쪽(왼쪽)', right: '동쪽(오른쪽)' },
       corridorFmt: '{r} 근처 통로',
@@ -1242,7 +1295,7 @@
         greece_ball: 'Hy Lạp', turkey_ball: 'Thổ Nhĩ Kỳ', argentina_ball: 'Argentina', portugal: 'Bồ Đào Nha',
         china_ball: 'Trung Quốc', russia: 'Nga', north_korea: 'Triều Tiên',
         mexico_ball: 'Mexico', canada_ball: 'Canada',
-        egypt_ball: 'Ai Cập', saudi_ball: 'Ả Rập Xê Út', iran_ball: 'Iran', mongolia_ball: 'Mông Cổ', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapore', philippines_ball: 'Philippines', finland_ball: 'Phần Lan'
+        egypt_ball: 'Ai Cập', saudi_ball: 'Ả Rập Xê Út', iran_ball: 'Iran', mongolia_ball: 'Mông Cổ', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapore', philippines_ball: 'Philippines', finland_ball: 'Phần Lan', taiwan_ball: 'Đài Loan', norway_ball: 'Na Uy', iceland_ball: 'Iceland', netherlands_ball: 'Hà Lan', belgium_ball: 'Bỉ'
       },
       dirs: { up: 'hướng Bắc (trên)', down: 'hướng Nam (dưới)', left: 'hướng Tây (trái)', right: 'hướng Đông (phải)' },
       corridorFmt: 'hành lang gần {r}',
@@ -1323,7 +1376,7 @@
         greece_ball: 'Gresya', turkey_ball: 'Turkiya', argentina_ball: 'Arhentina', portugal: 'Portugal',
         china_ball: 'Tsina', russia: 'Rusya', north_korea: 'Hilagang Korea',
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
-        egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapore', philippines_ball: 'Pilipinas', finland_ball: 'Pinlandiya'
+        egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapore', philippines_ball: 'Pilipinas', finland_ball: 'Pinlandiya', taiwan_ball: 'Taiwan', norway_ball: 'Noruwega', iceland_ball: 'Aisland', netherlands_ball: 'Olanda', belgium_ball: 'Belhika'
       },
       dirs: { up: 'Hilaga (taas)', down: 'Timog (baba)', left: 'Kanluran (kaliwa)', right: 'Silangan (kanan)' },
       corridorFmt: 'daanan malapit sa {r}',
@@ -1405,7 +1458,7 @@
         greece_ball: 'اليونان', turkey_ball: 'تركيا', argentina_ball: 'الأرجنتين', portugal: 'البرتغال',
         china_ball: 'الصين', russia: 'روسيا', north_korea: 'كوريا الشمالية',
         mexico_ball: 'المكسيك', canada_ball: 'كندا',
-        egypt_ball: 'مصر', saudi_ball: 'السعودية', iran_ball: 'إيران', mongolia_ball: 'منغوليا', palau_ball: 'بالاو', uae_ball: 'الإمارات', singapore_ball: 'سنغافورة', philippines_ball: 'الفلبين', finland_ball: 'فنلندا'
+        egypt_ball: 'مصر', saudi_ball: 'السعودية', iran_ball: 'إيران', mongolia_ball: 'منغوليا', palau_ball: 'بالاو', uae_ball: 'الإمارات', singapore_ball: 'سنغافورة', philippines_ball: 'الفلبين', finland_ball: 'فنلندا', taiwan_ball: 'تايوان', norway_ball: 'النرويج', iceland_ball: 'آيسلندا', netherlands_ball: 'هولندا', belgium_ball: 'بلجيكا'
       },
       dirs: { up: 'الشمال (فوق)', down: 'الجنوب (تحت)', left: 'الغرب (يسار)', right: 'الشرق (يمين)' },
       corridorFmt: 'الممر قرب {r}',
@@ -1486,7 +1539,7 @@
         greece_ball: 'Grecia', turkey_ball: 'Turcia', argentina_ball: 'Argentina', portugal: 'Portugalia',
         china_ball: 'China', russia: 'Rusia', north_korea: 'Coreea de Nord',
         mexico_ball: 'Mexic', canada_ball: 'Canada',
-        egypt_ball: 'Egipt', saudi_ball: 'Arabia Saudită', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'EAU', singapore_ball: 'Singapore', philippines_ball: 'Filipine', finland_ball: 'Finlanda'
+        egypt_ball: 'Egipt', saudi_ball: 'Arabia Saudită', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'EAU', singapore_ball: 'Singapore', philippines_ball: 'Filipine', finland_ball: 'Finlanda', taiwan_ball: 'Taiwan', norway_ball: 'Norvegia', iceland_ball: 'Islanda', netherlands_ball: 'Olanda', belgium_ball: 'Belgia'
       },
       dirs: { up: 'nord (sus)', down: 'sud (jos)', left: 'vest (stânga)', right: 'est (dreapta)' },
       corridorFmt: 'hol lângă {r}',
@@ -1567,7 +1620,7 @@
         greece_ball: 'ਗ੍ਰੀਸ', turkey_ball: 'ਤੁਰਕੀ', argentina_ball: 'ਅਰਜਨਟੀਨਾ', portugal: 'ਪੁਰਤਗਾਲ',
         china_ball: 'ਚੀਨ', russia: 'ਰੂਸ', north_korea: 'ਉੱਤਰੀ ਕੋਰੀਆ',
         mexico_ball: 'ਮੈਕਸੀਕੋ', canada_ball: 'ਕੈਨੇਡਾ',
-        egypt_ball: 'ਮਿਸਰ', saudi_ball: 'ਸਾਊਦੀ ਅਰਬ', iran_ball: 'ਈਰਾਨ', mongolia_ball: 'ਮੰਗੋਲੀਆ', palau_ball: 'ਪਲਾਊ', uae_ball: 'ਯੂਏਈ', singapore_ball: 'ਸਿੰਗਾਪੁਰ', philippines_ball: 'ਫਿਲੀਪੀਨਜ਼', finland_ball: 'ਫਿਨਲੈਂਡ'
+        egypt_ball: 'ਮਿਸਰ', saudi_ball: 'ਸਾਊਦੀ ਅਰਬ', iran_ball: 'ਈਰਾਨ', mongolia_ball: 'ਮੰਗੋਲੀਆ', palau_ball: 'ਪਲਾਊ', uae_ball: 'ਯੂਏਈ', singapore_ball: 'ਸਿੰਗਾਪੁਰ', philippines_ball: 'ਫਿਲੀਪੀਨਜ਼', finland_ball: 'ਫਿਨਲੈਂਡ', taiwan_ball: 'ਤਾਈਵਾਨ', norway_ball: 'ਨਾਰਵੇ', iceland_ball: 'ਆਈਸਲੈਂਡ', netherlands_ball: 'ਨੀਦਰਲੈਂਡ', belgium_ball: 'ਬੈਲਜੀਅਮ'
       },
       dirs: { up: 'ਉੱਤਰ (ਉੱਪਰ)', down: 'ਦੱਖਣ (ਹੇਠਾਂ)', left: 'ਪੱਛਮ (ਖੱਬੇ)', right: 'ਪੂਰਬ (ਸੱਜੇ)' },
       corridorFmt: '{r} ਦੇ ਨੇੜੇ ਗਲੀਆਰਾ',
@@ -1664,7 +1717,7 @@
         greece_ball: 'Yunanistan', turkey_ball: 'Türkiye', argentina_ball: 'Arjantin', portugal: 'Portekiz',
         china_ball: 'Çin', russia: 'Rusya', north_korea: 'Kuzey Kore',
         mexico_ball: 'Meksika', canada_ball: 'Kanada',
-        egypt_ball: 'Mısır', saudi_ball: 'Suudi Arabistan', iran_ball: 'İran', mongolia_ball: 'Moğolistan', palau_ball: 'Palau', uae_ball: 'BAE', singapore_ball: 'Singapur', philippines_ball: 'Filipinler', finland_ball: 'Finlandiya'
+        egypt_ball: 'Mısır', saudi_ball: 'Suudi Arabistan', iran_ball: 'İran', mongolia_ball: 'Moğolistan', palau_ball: 'Palau', uae_ball: 'BAE', singapore_ball: 'Singapur', philippines_ball: 'Filipinler', finland_ball: 'Finlandiya', taiwan_ball: 'Tayvan', norway_ball: 'Norveç', iceland_ball: 'İzlanda', netherlands_ball: 'Hollanda', belgium_ball: 'Belçika'
       },
       dirs: { up: 'kuzey (yukarı)', down: 'güney (aşağı)', left: 'batı (sol)', right: 'doğu (sağ)' },
       corridorFmt: '{r} yakınındaki koridor',
@@ -1745,7 +1798,7 @@
         greece_ball: 'Греция', turkey_ball: 'Турция', argentina_ball: 'Аргентина', portugal: 'Португалия',
         china_ball: 'Китай', russia: 'Россия', north_korea: 'КНДР',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Египет', saudi_ball: 'Саудовская Аравия', iran_ball: 'Иран', mongolia_ball: 'Монголия', palau_ball: 'Палау', uae_ball: 'ОАЭ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппины', finland_ball: 'Финляндия'
+        egypt_ball: 'Египет', saudi_ball: 'Саудовская Аравия', iran_ball: 'Иран', mongolia_ball: 'Монголия', palau_ball: 'Палау', uae_ball: 'ОАЭ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппины', finland_ball: 'Финляндия', taiwan_ball: 'Тайвань', norway_ball: 'Норвегия', iceland_ball: 'Исландия', netherlands_ball: 'Нидерланды', belgium_ball: 'Бельгия'
       },
       dirs: { up: 'север (вверх)', down: 'юг (вниз)', left: 'запад (влево)', right: 'восток (вправо)' },
       corridorFmt: 'коридор у {r}',
@@ -1858,7 +1911,7 @@
         greece_ball: 'Grekland', turkey_ball: 'Turkiet', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'Kina', russia: 'Ryssland', north_korea: 'Nordkorea',
         mexico_ball: 'Mexiko', canada_ball: 'Kanada',
-        egypt_ball: 'Egypten', saudi_ball: 'Saudiarabien', iran_ball: 'Iran', mongolia_ball: 'Mongoliet', palau_ball: 'Palau', uae_ball: 'Förenade Arabemiraten', singapore_ball: 'Singapore', philippines_ball: 'Filippinerna', finland_ball: 'Finland'
+        egypt_ball: 'Egypten', saudi_ball: 'Saudiarabien', iran_ball: 'Iran', mongolia_ball: 'Mongoliet', palau_ball: 'Palau', uae_ball: 'Förenade Arabemiraten', singapore_ball: 'Singapore', philippines_ball: 'Filippinerna', finland_ball: 'Finland', taiwan_ball: 'Taiwan', norway_ball: 'Norge', iceland_ball: 'Island', netherlands_ball: 'Nederländerna', belgium_ball: 'Belgien'
       },
       dirs: { up: 'norr (upp)', down: 'söder (ner)', left: 'väster (vänster)', right: 'öster (höger)' },
       corridorFmt: 'korridor nära {r}',
@@ -1939,7 +1992,7 @@
         greece_ball: 'Grækenland', turkey_ball: 'Tyrkiet', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'Kina', russia: 'Rusland', north_korea: 'Nordkorea',
         mexico_ball: 'Mexico', canada_ball: 'Canada',
-        egypt_ball: 'Egypten', saudi_ball: 'Saudi-Arabien', iran_ball: 'Iran', mongolia_ball: 'Mongoliet', palau_ball: 'Palau', uae_ball: 'Forenede Arabiske Emirater', singapore_ball: 'Singapore', philippines_ball: 'Filippinerne', finland_ball: 'Finland'
+        egypt_ball: 'Egypten', saudi_ball: 'Saudi-Arabien', iran_ball: 'Iran', mongolia_ball: 'Mongoliet', palau_ball: 'Palau', uae_ball: 'Forenede Arabiske Emirater', singapore_ball: 'Singapore', philippines_ball: 'Filippinerne', finland_ball: 'Finland', taiwan_ball: 'Taiwan', norway_ball: 'Norge', iceland_ball: 'Island', netherlands_ball: 'Nederlandene', belgium_ball: 'Belgien'
       },
       dirs: { up: 'nord (op)', down: 'syd (ned)', left: 'vest (venstre)', right: 'øst (højre)' },
       corridorFmt: 'gang ved {r}',
@@ -2020,7 +2073,7 @@
         greece_ball: 'Kreikka', turkey_ball: 'Turkki', argentina_ball: 'Argentiina', portugal: 'Portugali',
         china_ball: 'Kiina', russia: 'Venäjä', north_korea: 'Pohjois-Korea',
         mexico_ball: 'Meksiko', canada_ball: 'Kanada',
-        egypt_ball: 'Egypti', saudi_ball: 'Saudi-Arabia', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'Arabiemiraatit', singapore_ball: 'Singapore', philippines_ball: 'Filippiinit', finland_ball: 'Suomi'
+        egypt_ball: 'Egypti', saudi_ball: 'Saudi-Arabia', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'Arabiemiraatit', singapore_ball: 'Singapore', philippines_ball: 'Filippiinit', finland_ball: 'Suomi', taiwan_ball: 'Taiwan', norway_ball: 'Norja', iceland_ball: 'Islanti', netherlands_ball: 'Alankomaat', belgium_ball: 'Belgia'
       },
       dirs: { up: 'pohjoinen (ylös)', down: 'etelä (alas)', left: 'länsi (vasen)', right: 'itä (oikea)' },
       corridorFmt: 'käytävä lähellä {r}',
@@ -2155,7 +2208,7 @@
         greece_ball: 'Greqia', turkey_ball: 'Turqia', argentina_ball: 'Argjentina', portugal: 'Portugalia',
         china_ball: 'Kina', russia: 'Rusia', north_korea: 'Koreja e Veriut',
         mexico_ball: 'Meksika', canada_ball: 'Kanadaja',
-        egypt_ball: 'Egjipti', saudi_ball: 'Arabia Saudite', iran_ball: 'Irani', mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'Emiratet Arabe', singapore_ball: 'Singapori', philippines_ball: 'Filipinet', finland_ball: 'Finlanda'
+        egypt_ball: 'Egjipti', saudi_ball: 'Arabia Saudite', iran_ball: 'Irani', mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'Emiratet Arabe', singapore_ball: 'Singapori', philippines_ball: 'Filipinet', finland_ball: 'Finlanda', taiwan_ball: 'Tajvani', norway_ball: 'Norvegjia', iceland_ball: 'Islanda', netherlands_ball: 'Holanda', belgium_ball: 'Belgjika'
       },
       dirs: { up: 'veri (lart)', down: 'jug (poshtë)', left: 'perëndim (majtas)', right: 'lindje (djathtas)' },
       corridorFmt: 'korridori pranë {r}',
@@ -2236,7 +2289,7 @@
         greece_ball: 'Grčka', turkey_ball: 'Turska', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'Kina', russia: 'Rusija', north_korea: 'Severna Koreja',
         mexico_ball: 'Meksiko', canada_ball: 'Kanada',
-        egypt_ball: 'Egipat', saudi_ball: 'Saudijska Arabija', iran_ball: 'Iran', mongolia_ball: 'Mongolija', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapur', philippines_ball: 'Filipini', finland_ball: 'Finska'
+        egypt_ball: 'Egipat', saudi_ball: 'Saudijska Arabija', iran_ball: 'Iran', mongolia_ball: 'Mongolija', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapur', philippines_ball: 'Filipini', finland_ball: 'Finska', taiwan_ball: 'Tajvan', norway_ball: 'Norveška', iceland_ball: 'Island', netherlands_ball: 'Holandija', belgium_ball: 'Belgija'
       },
       dirs: { up: 'sever (gore)', down: 'jug (dole)', left: 'zapad (levo)', right: 'istok (desno)' },
       corridorFmt: 'hodnik kod {r}',
@@ -2331,7 +2384,7 @@
         greece_ball: 'กรีซ', turkey_ball: 'ตุรกี', argentina_ball: 'อาร์เจนตินา', portugal: 'โปรตุเกส',
         china_ball: 'จีน', russia: 'รัสเซีย', north_korea: 'เกาหลีเหนือ',
         mexico_ball: 'เม็กซิโก', canada_ball: 'แคนาดา',
-        egypt_ball: 'อียิปต์', saudi_ball: 'ซาอุดีอาระเบีย', iran_ball: 'อิหร่าน', mongolia_ball: 'มองโกเลีย', palau_ball: 'ปาเลา', uae_ball: 'ยูเออี', singapore_ball: 'สิงคโปร์', philippines_ball: 'ฟิลิปปินส์', finland_ball: 'ฟินแลนด์'
+        egypt_ball: 'อียิปต์', saudi_ball: 'ซาอุดีอาระเบีย', iran_ball: 'อิหร่าน', mongolia_ball: 'มองโกเลีย', palau_ball: 'ปาเลา', uae_ball: 'ยูเออี', singapore_ball: 'สิงคโปร์', philippines_ball: 'ฟิลิปปินส์', finland_ball: 'ฟินแลนด์', taiwan_ball: 'ไต้หวัน', norway_ball: 'นอร์เวย์', iceland_ball: 'ไอซ์แลนด์', netherlands_ball: 'เนเธอร์แลนด์', belgium_ball: 'เบลเยียม'
       },
       dirs: { up: 'เหนือ(บน)', down: 'ใต้(ล่าง)', left: 'ตะวันตก(ซ้าย)', right: 'ตะวันออก(ขวา)' },
       corridorFmt: 'ทางเดินใกล้{r}',
@@ -2412,7 +2465,7 @@
         greece_ball: 'Ελλάδα', turkey_ball: 'Τουρκία', argentina_ball: 'Αργεντινή', portugal: 'Πορτογαλία',
         china_ball: 'Κίνα', russia: 'Ρωσία', north_korea: 'Βόρεια Κορέα',
         mexico_ball: 'Μεξικό', canada_ball: 'Καναδάς',
-        egypt_ball: 'Αίγυπτος', saudi_ball: 'Σαουδική Αραβία', iran_ball: 'Ιράν', mongolia_ball: 'Μογγολία', palau_ball: 'Παλάου', uae_ball: 'ΗΑΕ', singapore_ball: 'Σιγκαπούρη', philippines_ball: 'Φιλιππίνες', finland_ball: 'Φινλανδία'
+        egypt_ball: 'Αίγυπτος', saudi_ball: 'Σαουδική Αραβία', iran_ball: 'Ιράν', mongolia_ball: 'Μογγολία', palau_ball: 'Παλάου', uae_ball: 'ΗΑΕ', singapore_ball: 'Σιγκαπούρη', philippines_ball: 'Φιλιππίνες', finland_ball: 'Φινλανδία', taiwan_ball: 'Ταϊβάν', norway_ball: 'Νορβηγία', iceland_ball: 'Ισλανδία', netherlands_ball: 'Ολλανδία', belgium_ball: 'Βέλγιο'
       },
       dirs: { up: 'βορρά (πάνω)', down: 'νότο (κάτω)', left: 'δύση (αριστερά)', right: 'ανατολή (δεξιά)' },
       corridorFmt: 'διάδρομος κοντά σε {r}',
@@ -2551,7 +2604,7 @@
         greece_ball: 'Հունաստան', turkey_ball: 'Թուրքիա', argentina_ball: 'Արգենտինա', portugal: 'Պորտուգալիա',
         china_ball: 'Չինաստան', russia: 'Ռուսաստան', north_korea: 'Հյուսիսային Կորեա',
         mexico_ball: 'Մեքսիկա', canada_ball: 'Կանադա',
-        egypt_ball: 'Եգիպտոս', saudi_ball: 'Սաուդյան Արաբիա', iran_ball: 'Իրան', mongolia_ball: 'Մոնղոլիա', palau_ball: 'Պալաու', uae_ball: 'ԱՄԷ', singapore_ball: 'Սինգապուր', philippines_ball: 'Ֆիլիպիններ', finland_ball: 'Ֆինլանդիա'
+        egypt_ball: 'Եգիպտոս', saudi_ball: 'Սաուդյան Արաբիա', iran_ball: 'Իրան', mongolia_ball: 'Մոնղոլիա', palau_ball: 'Պալաու', uae_ball: 'ԱՄԷ', singapore_ball: 'Սինգապուր', philippines_ball: 'Ֆիլիպիններ', finland_ball: 'Ֆինլանդիա', taiwan_ball: 'Թայվան', norway_ball: 'Նորվեգիա', iceland_ball: 'Իսլանդիա', netherlands_ball: 'Նիդերլանդներ', belgium_ball: 'Բելգիա'
       },
       dirs: { up: 'հյուսիս (վերև)', down: 'հարավ (ներքև)', left: 'արևմուտք (ձախ)', right: 'արևելք (աջ)' },
       corridorFmt: 'միջանցք {r}-ի մոտ',
@@ -2660,7 +2713,7 @@
         greece_ball: '希臘', turkey_ball: '土耳其', argentina_ball: '阿根廷', portugal: '葡萄牙',
         china_ball: '中國', russia: '俄羅斯', north_korea: '北韓',
         mexico_ball: '墨西哥', canada_ball: '加拿大',
-        egypt_ball: '埃及', saudi_ball: '沙烏地阿拉伯', iran_ball: '伊朗', mongolia_ball: '蒙古', palau_ball: '帛琉', uae_ball: '阿聯酋', singapore_ball: '新加坡', philippines_ball: '菲律賓', finland_ball: '芬蘭'
+        egypt_ball: '埃及', saudi_ball: '沙烏地阿拉伯', iran_ball: '伊朗', mongolia_ball: '蒙古', palau_ball: '帛琉', uae_ball: '阿聯酋', singapore_ball: '新加坡', philippines_ball: '菲律賓', finland_ball: '芬蘭', taiwan_ball: '台灣', norway_ball: '挪威', iceland_ball: '冰島', netherlands_ball: '荷蘭', belgium_ball: '比利時'
       },
       dirs: { up: '北邊(上)', down: '南邊(下)', left: '西邊(左)', right: '東邊(右)' },
       corridorFmt: '{r}附近的走廊',
@@ -2741,7 +2794,7 @@
         greece_ball: '그리스', turkey_ball: '뛰르끼예', argentina_ball: '아르헨띠나', portugal: '뽀르뚜갈',
         china_ball: '중국', russia: '로씨야', north_korea: '조선',
         mexico_ball: '메히꼬', canada_ball: '카나다',
-        egypt_ball: '애급', saudi_ball: '사우디아라비아', iran_ball: '이란', mongolia_ball: '몽골', palau_ball: '팔라우', uae_ball: '아랍추장국', singapore_ball: '싱가포르', philippines_ball: '필리핀', finland_ball: '핀란드'
+        egypt_ball: '애급', saudi_ball: '사우디아라비아', iran_ball: '이란', mongolia_ball: '몽골', palau_ball: '팔라우', uae_ball: '아랍추장국', singapore_ball: '싱가포르', philippines_ball: '필리핀', finland_ball: '핀란드', taiwan_ball: '대만', norway_ball: '노르웨이', iceland_ball: '이슬란드', netherlands_ball: '네데를란드', belgium_ball: '벨지끄'
       },
       dirs: { up: '북쪽(우)', down: '남쪽(아래)', left: '서쪽(왼)', right: '동쪽(오른)' },
       corridorFmt: '{r} 부근 복도',
@@ -2822,7 +2875,7 @@
         greece_ball: 'Греция', turkey_ball: 'Төркия', argentina_ball: 'Аргентина', portugal: 'Португалия',
         china_ball: 'Кытай', russia: 'Россия', north_korea: 'Төньяк Корея',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Мисыр', saudi_ball: 'Согуд Гарәбстаны', iran_ball: 'Иран', mongolia_ball: 'Монголия', palau_ball: 'Палау', uae_ball: 'БГӘ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финляндия'
+        egypt_ball: 'Мисыр', saudi_ball: 'Согуд Гарәбстаны', iran_ball: 'Иран', mongolia_ball: 'Монголия', palau_ball: 'Палау', uae_ball: 'БГӘ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финляндия', taiwan_ball: 'Тайвань', norway_ball: 'Норвегия', iceland_ball: 'Исландия', netherlands_ball: 'Нидерланд', belgium_ball: 'Бельгия'
       },
       dirs: { up: 'төньяк (өскә)', down: 'көньяк (аска)', left: 'көнбатыш (сулга)', right: 'көнчыгыш (уңга)' },
       corridorFmt: '{r} янындагы коридор',
@@ -2903,7 +2956,7 @@
         greece_ball: 'Греци', turkey_ball: 'Туркойчоь', argentina_ball: 'Аргентина', portugal: 'Португали',
         china_ball: 'Цийчоь', russia: 'Росси', north_korea: 'Къилбаседа Корей',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Мисар', saudi_ball: 'СаӀудийн Ӏаьрбийчоь', iran_ball: 'Иран', mongolia_ball: 'Монголи', palau_ball: 'Палау', uae_ball: 'ӀАЭ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппинаш', finland_ball: 'Финлянди'
+        egypt_ball: 'Мисар', saudi_ball: 'СаӀудийн Ӏаьрбийчоь', iran_ball: 'Иран', mongolia_ball: 'Монголи', palau_ball: 'Палау', uae_ball: 'ӀАЭ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппинаш', finland_ball: 'Финлянди', taiwan_ball: 'Тайвань', norway_ball: 'Норвеги', iceland_ball: 'Исланди', netherlands_ball: 'Нидерландаш', belgium_ball: 'Бельги'
       },
       dirs: { up: 'къилбаседа (лакха)', down: 'къилба (лаха)', left: 'малхбузе (аьрру)', right: 'малхбале (аьтту)' },
       corridorFmt: '{r} уллохь йолу коридор',
@@ -2984,7 +3037,7 @@
         greece_ball: 'Греция', turkey_ball: 'Төркиә', argentina_ball: 'Аргентина', portugal: 'Португалия',
         china_ball: 'Ҡытай', russia: 'Рәсәй', north_korea: 'Төньяҡ Корея',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Мысыр', saudi_ball: 'Сәғүд Ғәрәбстаны', iran_ball: 'Иран', mongolia_ball: 'Монголия', palau_ball: 'Палау', uae_ball: 'БҒӘ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финляндия'
+        egypt_ball: 'Мысыр', saudi_ball: 'Сәғүд Ғәрәбстаны', iran_ball: 'Иран', mongolia_ball: 'Монголия', palau_ball: 'Палау', uae_ball: 'БҒӘ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финляндия', taiwan_ball: 'Тайвань', norway_ball: 'Норвегия', iceland_ball: 'Исландия', netherlands_ball: 'Нидерланд', belgium_ball: 'Бельгия'
       },
       dirs: { up: 'төньяҡ (өҫкә)', down: 'көньяҡ (аҫҡа)', left: 'көнбайыш (һулға)', right: 'көнсығыш (уңға)' },
       corridorFmt: '{r} эргәһендәге коридор',
@@ -3065,7 +3118,7 @@
         greece_ball: 'Греция', turkey_ball: 'Турция', argentina_ball: 'Аргентина', portugal: 'Португалия',
         china_ball: 'Китай', russia: 'Россия', north_korea: 'Шималияб Корея',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Египет', saudi_ball: 'СагӀудиязул ГӀарабия', iran_ball: 'Иран', mongolia_ball: 'Монголия', palau_ball: 'Палау', uae_ball: 'ГӀАЭ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппинал', finland_ball: 'Финляндия'
+        egypt_ball: 'Египет', saudi_ball: 'СагӀудиязул ГӀарабия', iran_ball: 'Иран', mongolia_ball: 'Монголия', palau_ball: 'Палау', uae_ball: 'ГӀАЭ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппинал', finland_ball: 'Финляндия', taiwan_ball: 'Тайвань', norway_ball: 'Норвегия', iceland_ball: 'Исландия', netherlands_ball: 'Нидерланды', belgium_ball: 'Бельгия'
       },
       dirs: { up: 'шимал (тӀаде)', down: 'жануб (гъоркье)', left: 'бакътӀерхьухъ (квагӀида)', right: 'бакъккул (кваранида)' },
       corridorFmt: '{r} аскӀоб коридор',
@@ -3146,7 +3199,7 @@
         greece_ball: 'Греци', turkey_ball: 'Турци', argentina_ball: 'Аргентина', portugal: 'Португали',
         china_ball: 'Китай', russia: 'Раççей', north_korea: 'Çурçĕр Корей',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Икĕпат', saudi_ball: 'Сауд Аравийĕ', iran_ball: 'Иран', mongolia_ball: 'Монголи', palau_ball: 'Палау', uae_ball: 'ПАЭ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финлянди'
+        egypt_ball: 'Икĕпат', saudi_ball: 'Сауд Аравийĕ', iran_ball: 'Иран', mongolia_ball: 'Монголи', palau_ball: 'Палау', uae_ball: 'ПАЭ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финлянди', taiwan_ball: 'Тайвань', norway_ball: 'Норвеги', iceland_ball: 'Исланди', netherlands_ball: 'Нидерланд', belgium_ball: 'Бельги'
       },
       dirs: { up: 'çурçĕр (çÿле)', down: 'кăнтăр (аяла)', left: 'хĕвел анăç (сулахай)', right: 'хĕвел тухăç (сылтăм)' },
       corridorFmt: '{r} çывăхĕнчи коридор',
@@ -3227,7 +3280,7 @@
         greece_ball: 'Грециэ', turkey_ball: 'Тырку', argentina_ball: 'Аргентинэ', portugal: 'Португалиэ',
         china_ball: 'Китай', russia: 'Урысей', north_korea: 'Ищхъэрэ Корей',
         mexico_ball: 'Мексикэ', canada_ball: 'Канадэ',
-        egypt_ball: 'Мысыр', saudi_ball: 'Сауд Хьэрыпей', iran_ball: 'Иран', mongolia_ball: 'Монголие', palau_ball: 'Палау', uae_ball: 'ХьАЭ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финляндэ'
+        egypt_ball: 'Мысыр', saudi_ball: 'Сауд Хьэрыпей', iran_ball: 'Иран', mongolia_ball: 'Монголие', palau_ball: 'Палау', uae_ball: 'ХьАЭ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финляндэ', taiwan_ball: 'Тайуан', norway_ball: 'Норвегие', iceland_ball: 'Исландие', netherlands_ball: 'Нидерланд', belgium_ball: 'Бельгие'
       },
       dirs: { up: 'ищхъэрэ (ищхьэ)', down: 'ипщэ (ищӀагъ)', left: 'къухьэпӀэ (сэмэгу)', right: 'къуэкӀыпӀэ (ижь)' },
       corridorFmt: '{r} деж коридор',
@@ -3332,7 +3385,7 @@
         greece_ball: 'Grecia', turkey_ball: 'Turquía', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'China', russia: 'Rusia', north_korea: 'Mictlampa Corea',
         mexico_ball: 'Mexihco', canada_ball: 'Canadá',
-        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia', palau_ball: 'Palaos', uae_ball: 'Emiratos Árabes', singapore_ball: 'Singapur', philippines_ball: 'Filipinas', finland_ball: 'Finlandia'
+        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia', palau_ball: 'Palaos', uae_ball: 'Emiratos Árabes', singapore_ball: 'Singapur', philippines_ball: 'Filipinas', finland_ball: 'Finlandia', taiwan_ball: 'Taiwan', norway_ball: 'Noruega', iceland_ball: 'Islandia', netherlands_ball: 'Paises Bajos', belgium_ball: 'Belgica'
       },
       dirs: { up: 'mictlampa (tlacpac)', down: 'huitztlampa (tlalchi)', left: 'cihuatlampa (opochtli)', right: 'tlapcopa (yecantli)' },
       corridorFmt: 'ohtli inahuac {r}',
@@ -3413,7 +3466,7 @@
         greece_ball: 'Grecia', turkey_ball: 'Turquía', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'China', russia: 'Rusia', north_korea: 'Xaman Corea',
         mexico_ball: 'México', canada_ball: 'Canadá',
-        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia', palau_ball: 'Palaos', uae_ball: 'Emiratos Árabes', singapore_ball: 'Singapur', philippines_ball: 'Filipinas', finland_ball: 'Finlandia'
+        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia', palau_ball: 'Palaos', uae_ball: 'Emiratos Árabes', singapore_ball: 'Singapur', philippines_ball: 'Filipinas', finland_ball: 'Finlandia', taiwan_ball: 'Taiwan', norway_ball: 'Noruega', iceland_ball: 'Islandia', netherlands_ball: 'Holanda', belgium_ball: 'Belgika'
       },
       dirs: { up: 'xaman (kaʼanal)', down: 'noojol (kaabal)', left: 'chikʼin (tsʼíik)', right: 'lakʼin (noʼoj)' },
       corridorFmt: 'bej naatsʼ tiʼ {r}',
@@ -3494,7 +3547,7 @@
         greece_ball: 'Grecia', turkey_ball: 'Turquía', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'China', russia: 'Rusia', north_korea: 'Norte Corea',
         mexico_ball: 'México', canada_ball: 'Canadá',
-        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia', palau_ball: 'Palaos', uae_ball: 'Emiratos Árabes', singapore_ball: 'Singapur', philippines_ball: 'Filipinas', finland_ball: 'Finlandia'
+        egypt_ball: 'Egipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Irán', mongolia_ball: 'Mongolia', palau_ball: 'Palaos', uae_ball: 'Emiratos Árabes', singapore_ball: 'Singapur', philippines_ball: 'Filipinas', finland_ball: 'Finlandia', taiwan_ball: 'Taiwan', norway_ball: 'Noruega', iceland_ball: 'Islandia', netherlands_ball: 'Holanda', belgium_ball: 'Belgica'
       },
       dirs: { up: 'ajkʼol (norte)', down: 'alan (sur)', left: 'tsʼet (oeste)', right: 'waʼel (este)' },
       corridorFmt: 'bej ta nopol {r}',
@@ -3575,7 +3628,7 @@
         greece_ball: '希臘', turkey_ball: '土耳其', argentina_ball: '阿根廷', portugal: '葡萄牙',
         china_ball: '中國', russia: '俄羅斯', north_korea: '北韓',
         mexico_ball: '墨西哥', canada_ball: '加拿大',
-        egypt_ball: '埃及', saudi_ball: '沙地阿拉伯', iran_ball: '伊朗', mongolia_ball: '蒙古', palau_ball: '帛琉', uae_ball: '阿聯酋', singapore_ball: '新加坡', philippines_ball: '菲律賓', finland_ball: '芬蘭'
+        egypt_ball: '埃及', saudi_ball: '沙地阿拉伯', iran_ball: '伊朗', mongolia_ball: '蒙古', palau_ball: '帛琉', uae_ball: '阿聯酋', singapore_ball: '新加坡', philippines_ball: '菲律賓', finland_ball: '芬蘭', taiwan_ball: '台灣', norway_ball: '挪威', iceland_ball: '冰島', netherlands_ball: '荷蘭', belgium_ball: '比利時'
       },
       dirs: { up: '北面(上)', down: '南面(下)', left: '西面(左)', right: '東面(右)' },
       corridorFmt: '{r}隔籬走廊',
@@ -3656,7 +3709,7 @@
         greece_ball: 'Krîs', turkey_ball: 'Tôrki', argentina_ball: 'Arcantina', portugal: 'Pôrtikal',
         china_ball: 'Câyina', russia: 'Râsiya', north_korea: 'Kîwêtinohk Kôriya',
         mexico_ball: 'Mêksikô', canada_ball: 'Kânata',
-        egypt_ball: 'Îcipt', saudi_ball: 'Sâwti Arâpiya', iran_ball: 'Îrân', mongolia_ball: 'Mânkôliya', palau_ball: 'Pâlâw', uae_ball: 'Imirâts', singapore_ball: 'Sînkapôr', philippines_ball: 'Pilipîns', finland_ball: 'Pinlant'
+        egypt_ball: 'Îcipt', saudi_ball: 'Sâwti Arâpiya', iran_ball: 'Îrân', mongolia_ball: 'Mânkôliya', palau_ball: 'Pâlâw', uae_ball: 'Imirâts', singapore_ball: 'Sînkapôr', philippines_ball: 'Pilipîns', finland_ball: 'Pinlant', taiwan_ball: 'Taiwan', norway_ball: 'Norvegia', iceland_ball: 'Islandia', netherlands_ball: 'Olanda', belgium_ball: 'Belgia'
       },
       dirs: { up: 'kîwêtinohk (ispimihk)', down: 'sâwanohk (atâmihk)', left: 'pahkisimôtâhk (namatinihk)', right: 'sâkâstênihk (kihciniskihk)' },
       corridorFmt: 'mêskanaw kîkway {r}',
@@ -3750,7 +3803,7 @@
         greece_ball: 'Yuunaan', turkey_ball: 'Turkiya', argentina_ball: 'Arjantiin', portugal: 'Burtugaal',
         china_ball: 'Siin', russia: 'Ruusiya', north_korea: 'Shimaal Kooriya',
         mexico_ball: 'Miksiik', canada_ball: 'Kanada',
-        egypt_ball: 'Masir', saudi_ball: 'Suudiya', iran_ball: 'Iraan', mongolia_ball: 'Mongooliya', palau_ball: 'Balaaw', uae_ball: 'Imaaraat', singapore_ball: 'Singafoor', philippines_ball: 'Filibiin', finland_ball: 'Finland'
+        egypt_ball: 'Masir', saudi_ball: 'Suudiya', iran_ball: 'Iraan', mongolia_ball: 'Mongooliya', palau_ball: 'Balaaw', uae_ball: 'Imaaraat', singapore_ball: 'Singafoor', philippines_ball: 'Filibiin', finland_ball: 'Finland', taiwan_ball: 'Taywan', norway_ball: 'Norwij', iceland_ball: 'Ayslanda', netherlands_ball: 'Holanda', belgium_ball: 'Biljika'
       },
       dirs: { up: 'shimaal (kudud)', down: 'junuub (taao)', left: 'gharb (iswi)', right: 'sharq (iigi)' },
       corridorFmt: 'daawu {r} kitti',
@@ -3831,7 +3884,7 @@
         greece_ball: 'Yuunaan', turkey_ball: 'Turkiya', argentina_ball: 'Arjantiin', portugal: 'Burtugaal',
         china_ball: 'Siin', russia: 'Ruusiya', north_korea: 'Shimaal Kooriya',
         mexico_ball: 'Miksiik', canada_ball: 'Kanada',
-        egypt_ball: 'Masr', saudi_ball: 'Saudiiya', iran_ball: 'Iraan', mongolia_ball: 'Mongoliya', palau_ball: 'Palau', uae_ball: 'Imaaraat', singapore_ball: 'Singapoor', philippines_ball: 'Filibiin', finland_ball: 'Finland'
+        egypt_ball: 'Masr', saudi_ball: 'Saudiiya', iran_ball: 'Iraan', mongolia_ball: 'Mongoliya', palau_ball: 'Palau', uae_ball: 'Imaaraat', singapore_ball: 'Singapoor', philippines_ball: 'Filibiin', finland_ball: 'Finland', taiwan_ball: 'Taywan', norway_ball: 'Norwij', iceland_ball: 'Ayslanda', netherlands_ball: 'Holanda', belgium_ball: 'Beljika'
       },
       dirs: { up: 'shamaal (upar)', down: 'junuub (nich)', left: 'gharb (bayen)', right: 'sharq (dayen)' },
       corridorFmt: 'gali {r} ke paas',
@@ -3912,7 +3965,7 @@
         greece_ball: 'Yuunaan', turkey_ball: 'Turkiya', argentina_ball: 'Arjantiin', portugal: 'Burtugaal',
         china_ball: 'Siin', russia: 'Ruusiya', north_korea: 'Shimaal Kooriya',
         mexico_ball: 'Miksiik', canada_ball: 'Kanada',
-        egypt_ball: 'Masir', saudi_ball: 'Suudiya', iran_ball: 'Iraan', mongolia_ball: 'Mongooliya', palau_ball: 'Balaaw', uae_ball: 'Imaaraat', singapore_ball: 'Singafoor', philippines_ball: 'Filibiin', finland_ball: 'Finland'
+        egypt_ball: 'Masir', saudi_ball: 'Suudiya', iran_ball: 'Iraan', mongolia_ball: 'Mongooliya', palau_ball: 'Balaaw', uae_ball: 'Imaaraat', singapore_ball: 'Singafoor', philippines_ball: 'Filibiin', finland_ball: 'Finland', taiwan_ball: 'Taywan', norway_ball: 'Norwij', iceland_ball: 'Ayslanda', netherlands_ball: 'Holanda', belgium_ball: 'Biljika'
       },
       dirs: { up: 'shimaal (oor)', down: 'junuub (naak)', left: 'gharb (iswi)', right: 'sharq (iigi)' },
       corridorFmt: 'daraab {r} dha',
@@ -3993,7 +4046,7 @@
         greece_ball: 'Yunan', turkey_ball: 'Turkiya', argentina_ball: 'Arjantin', portugal: 'Burtugal',
         china_ball: 'Sin', russia: 'Rusya', north_korea: 'Shimal Kurya',
         mexico_ball: 'Miksik', canada_ball: 'Kanada',
-        egypt_ball: 'Misir', saudi_ball: 'Suudiya', iran_ball: 'Iran', mongolia_ball: 'Mungulya', palau_ball: 'Balaw', uae_ball: 'Imarat', singapore_ball: 'Singafur', philippines_ball: 'Filibin', finland_ball: 'Finland'
+        egypt_ball: 'Misir', saudi_ball: 'Suudiya', iran_ball: 'Iran', mongolia_ball: 'Mungulya', palau_ball: 'Balaw', uae_ball: 'Imarat', singapore_ball: 'Singafur', philippines_ball: 'Filibin', finland_ball: 'Finland', taiwan_ball: 'Taywan', norway_ball: 'Norwij', iceland_ball: 'Ayslanda', netherlands_ball: 'Holanda', belgium_ball: 'Beljika'
       },
       dirs: { up: 'shimal (afella)', down: 'junub (adday)', left: 'gharb (zallam)', right: 'sharq (yefus)' },
       corridorFmt: 'abriid γer {r}',
@@ -4074,7 +4127,7 @@
         greece_ball: 'গ্রিস', turkey_ball: 'তুরস্ক', argentina_ball: 'আর্জেন্টিনা', portugal: 'পর্তুগাল',
         china_ball: 'চীন', russia: 'রাশিয়া', north_korea: 'উত্তর কোরিয়া',
         mexico_ball: 'মেক্সিকো', canada_ball: 'কানাডা',
-        egypt_ball: 'মিশর', saudi_ball: 'সৌদি আরব', iran_ball: 'ইরান', mongolia_ball: 'মঙ্গোলিয়া', palau_ball: 'পালাউ', uae_ball: 'সংযুক্ত আরব আমিরাত', singapore_ball: 'সিঙ্গাপুর', philippines_ball: 'ফিলিপাইন', finland_ball: 'ফিনল্যান্ড'
+        egypt_ball: 'মিশর', saudi_ball: 'সৌদি আরব', iran_ball: 'ইরান', mongolia_ball: 'মঙ্গোলিয়া', palau_ball: 'পালাউ', uae_ball: 'সংযুক্ত আরব আমিরাত', singapore_ball: 'সিঙ্গাপুর', philippines_ball: 'ফিলিপাইন', finland_ball: 'ফিনল্যান্ড', taiwan_ball: 'তাইওয়ান', norway_ball: 'নরওয়ে', iceland_ball: 'আইসল্যান্ড', netherlands_ball: 'নেদারল্যান্ডস', belgium_ball: 'বেলজিয়াম'
       },
       dirs: { up: 'উত্তর (উপরে)', down: 'দক্ষিণ (নিচে)', left: 'পশ্চিম (বামে)', right: 'পূর্ব (ডানে)' },
       corridorFmt: '{r}-এর পাশের করিডোর',
@@ -4155,7 +4208,7 @@
         greece_ball: 'ग्रीस', turkey_ball: 'तुर्की', argentina_ball: 'अर्जेंटीना', portugal: 'पुर्तगाल',
         china_ball: 'चीन', russia: 'रूस', north_korea: 'उत्तर कोरिया',
         mexico_ball: 'मेक्सिको', canada_ball: 'कनाडा',
-        egypt_ball: 'मिस्र', saudi_ball: 'सऊदी अरब', iran_ball: 'ईरान', mongolia_ball: 'मंगोलिया', palau_ball: 'पलाऊ', uae_ball: 'यूएई', singapore_ball: 'सिंगापुर', philippines_ball: 'फ़िलीपींस', finland_ball: 'फ़िनलैंड'
+        egypt_ball: 'मिस्र', saudi_ball: 'सऊदी अरब', iran_ball: 'ईरान', mongolia_ball: 'मंगोलिया', palau_ball: 'पलाऊ', uae_ball: 'यूएई', singapore_ball: 'सिंगापुर', philippines_ball: 'फ़िलीपींस', finland_ball: 'फ़िनलैंड', taiwan_ball: 'ताइवान', norway_ball: 'नॉर्वे', iceland_ball: 'आइसलैंड', netherlands_ball: 'नीदरलैंड', belgium_ball: 'बेल्जियम'
       },
       dirs: { up: 'उत्तर (ऊपर)', down: 'दक्षिण (नीचे)', left: 'पश्चिम (बाएँ)', right: 'पूर्व (दाएँ)' },
       corridorFmt: '{r} के पास गलियारा',
@@ -4236,7 +4289,7 @@
         greece_ball: 'ग्रीस', turkey_ball: 'टर्की', argentina_ball: 'अर्जेन्टिना', portugal: 'पोर्चुगल',
         china_ball: 'चीन', russia: 'रुस', north_korea: 'उत्तर कोरिया',
         mexico_ball: 'मेक्सिको', canada_ball: 'क्यानडा',
-        egypt_ball: 'इजिप्ट', saudi_ball: 'साउदी अरब', iran_ball: 'इरान', mongolia_ball: 'मङ्गोलिया', palau_ball: 'पलाउ', uae_ball: 'युएई', singapore_ball: 'सिङ्गापुर', philippines_ball: 'फिलिपिन्स', finland_ball: 'फिनल्याण्ड'
+        egypt_ball: 'इजिप्ट', saudi_ball: 'साउदी अरब', iran_ball: 'इरान', mongolia_ball: 'मङ्गोलिया', palau_ball: 'पलाउ', uae_ball: 'युएई', singapore_ball: 'सिङ्गापुर', philippines_ball: 'फिलिपिन्स', finland_ball: 'फिनल्याण्ड', taiwan_ball: 'ताइवान', norway_ball: 'नर्वे', iceland_ball: 'आइसल्याण्ड', netherlands_ball: 'नेदरल्याण्ड्स', belgium_ball: 'बेल्जियम'
       },
       dirs: { up: 'उत्तर (माथि)', down: 'दक्षिण (तल)', left: 'पश्चिम (बायाँ)', right: 'पूर्व (दायाँ)' },
       corridorFmt: '{r} नजिकको गल्ली',
@@ -4317,7 +4370,7 @@
         greece_ball: 'Yunani', turkey_ball: 'Turki', argentina_ball: 'Argentina', portugal: 'Portugal',
         china_ball: 'Tiongkok', russia: 'Rusia', north_korea: 'Korea Utara',
         mexico_ball: 'Meksiko', canada_ball: 'Kanada',
-        egypt_ball: 'Mesir', saudi_ball: 'Arab Saudi', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'UEA', singapore_ball: 'Singapura', philippines_ball: 'Filipina', finland_ball: 'Finlandia'
+        egypt_ball: 'Mesir', saudi_ball: 'Arab Saudi', iran_ball: 'Iran', mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'UEA', singapore_ball: 'Singapura', philippines_ball: 'Filipina', finland_ball: 'Finlandia', taiwan_ball: 'Taiwan', norway_ball: 'Norwegia', iceland_ball: 'Islandia', netherlands_ball: 'Belanda', belgium_ball: 'Belgia'
       },
       dirs: { up: 'utara (atas)', down: 'selatan (bawah)', left: 'barat (kiri)', right: 'timur (kanan)' },
       corridorFmt: 'lorong dekat {r}',
@@ -4399,7 +4452,7 @@
         greece_ball: 'یونان', turkey_ball: 'ترکیه', argentina_ball: 'آرژانتین', portugal: 'پرتغال',
         china_ball: 'چین', russia: 'روسیه', north_korea: 'کره شمالی',
         mexico_ball: 'مکزیک', canada_ball: 'کانادا',
-        egypt_ball: 'مصر', saudi_ball: 'عربستان سعودی', iran_ball: 'ایران', mongolia_ball: 'مغولستان', palau_ball: 'پالائو', uae_ball: 'امارات', singapore_ball: 'سنگاپور', philippines_ball: 'فیلیپین', finland_ball: 'فنلاند'
+        egypt_ball: 'مصر', saudi_ball: 'عربستان سعودی', iran_ball: 'ایران', mongolia_ball: 'مغولستان', palau_ball: 'پالائو', uae_ball: 'امارات', singapore_ball: 'سنگاپور', philippines_ball: 'فیلیپین', finland_ball: 'فنلاند', taiwan_ball: 'تایوان', norway_ball: 'نروژ', iceland_ball: 'ایسلند', netherlands_ball: 'هلند', belgium_ball: 'بلژیک'
       },
       dirs: { up: 'شمال (بالا)', down: 'جنوب (پایین)', left: 'غرب (چپ)', right: 'شرق (راست)' },
       corridorFmt: 'راهرو نزدیک {r}',
@@ -4480,7 +4533,7 @@
         greece_ball: 'Yunanıstan', turkey_ball: 'Türkiyə', argentina_ball: 'Argentina', portugal: 'Portuqaliya',
         china_ball: 'Çin', russia: 'Rusiya', north_korea: 'Şimali Koreya',
         mexico_ball: 'Meksika', canada_ball: 'Kanada',
-        egypt_ball: 'Misir', saudi_ball: 'Səudiyyə Ərəbistanı', iran_ball: 'İran', mongolia_ball: 'Monqolustan', palau_ball: 'Palau', uae_ball: 'BƏƏ', singapore_ball: 'Sinqapur', philippines_ball: 'Filippin', finland_ball: 'Finlandiya'
+        egypt_ball: 'Misir', saudi_ball: 'Səudiyyə Ərəbistanı', iran_ball: 'İran', mongolia_ball: 'Monqolustan', palau_ball: 'Palau', uae_ball: 'BƏƏ', singapore_ball: 'Sinqapur', philippines_ball: 'Filippin', finland_ball: 'Finlandiya', taiwan_ball: 'Tayvan', norway_ball: 'Norveç', iceland_ball: 'İslandiya', netherlands_ball: 'Niderland', belgium_ball: 'Belçika'
       },
       dirs: { up: 'şimal (yuxarı)', down: 'cənub (aşağı)', left: 'qərb (sol)', right: 'şərq (sağ)' },
       corridorFmt: '{r} yanındakı dəhliz',
@@ -4562,7 +4615,7 @@
         greece_ball: 'یونان', turkey_ball: 'ترکیه', argentina_ball: 'آرژانتین', portugal: 'پرتغال',
         china_ball: 'چین', russia: 'روسیه', north_korea: 'کره شمالی',
         mexico_ball: 'مکزیک', canada_ball: 'کانادا',
-        egypt_ball: 'مصر', saudi_ball: 'عربستان سعودی', iran_ball: 'ایران', mongolia_ball: 'مغولستان', palau_ball: 'پالائو', uae_ball: 'امارات', singapore_ball: 'سنگاپور', philippines_ball: 'فیلیپین', finland_ball: 'فنلاند'
+        egypt_ball: 'مصر', saudi_ball: 'عربستان سعودی', iran_ball: 'ایران', mongolia_ball: 'مغولستان', palau_ball: 'پالائو', uae_ball: 'امارات', singapore_ball: 'سنگاپور', philippines_ball: 'فیلیپین', finland_ball: 'فنلاند', taiwan_ball: 'تایوان', norway_ball: 'نروژ', iceland_ball: 'ایسلند', netherlands_ball: 'هلند', belgium_ball: 'بلژیک'
       },
       dirs: { up: 'شومال (بالا)', down: 'جونوب (جیر)', left: 'غرب (چپ)', right: 'شرق (راست)' },
       corridorFmt: '{r} نزدیکی دالان',
@@ -4644,7 +4697,7 @@
         greece_ball: 'یونان', turkey_ball: 'ترکیه', argentina_ball: 'آرژانتین', portugal: 'پرتغال',
         china_ball: 'چین', russia: 'روسیه', north_korea: 'کره شمالی',
         mexico_ball: 'مکزیک', canada_ball: 'کانادا',
-        egypt_ball: 'مصر', saudi_ball: 'عربستان سعودی', iran_ball: 'ایران', mongolia_ball: 'مغولستان', palau_ball: 'پالائو', uae_ball: 'امارات', singapore_ball: 'سنگاپور', philippines_ball: 'فیلیپین', finland_ball: 'فنلاند'
+        egypt_ball: 'مصر', saudi_ball: 'عربستان سعودی', iran_ball: 'ایران', mongolia_ball: 'مغولستان', palau_ball: 'پالائو', uae_ball: 'امارات', singapore_ball: 'سنگاپور', philippines_ball: 'فیلیپین', finland_ball: 'فنلاند', taiwan_ball: 'تایوان', norway_ball: 'نروژ', iceland_ball: 'ایسلند', netherlands_ball: 'هلند', belgium_ball: 'بلژیک'
       },
       dirs: { up: 'شومال (بالا)', down: 'جونوب (بن)', left: 'غرب (چپ)', right: 'شرق (راست)' },
       corridorFmt: '{r} پلی دالون',
@@ -4725,7 +4778,7 @@
         greece_ball: 'Грек', turkey_ball: 'Турк', argentina_ball: 'Аргентин', portugal: 'Португал',
         china_ball: 'Хятад', russia: 'Орос', north_korea: 'Хойд Солонгос',
         mexico_ball: 'Мексик', canada_ball: 'Канад',
-        egypt_ball: 'Египет', saudi_ball: 'Саудын Араб', iran_ball: 'Иран', mongolia_ball: 'Монгол', palau_ball: 'Палау', uae_ball: 'АНЭУ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финланд'
+        egypt_ball: 'Египет', saudi_ball: 'Саудын Араб', iran_ball: 'Иран', mongolia_ball: 'Монгол', palau_ball: 'Палау', uae_ball: 'АНЭУ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финланд', taiwan_ball: 'Тайвань', norway_ball: 'Норвеги', iceland_ball: 'Исланд', netherlands_ball: 'Нидерланд', belgium_ball: 'Бельги'
       },
       dirs: { up: 'хойд (дээш)', down: 'өмнөд (доош)', left: 'баруун (зүүн тийш)', right: 'зүүн (баруун тийш)' },
       corridorFmt: '{r} орчмын коридор',
@@ -4806,7 +4859,7 @@
         greece_ball: 'Греция', turkey_ball: 'Түркия', argentina_ball: 'Аргентина', portugal: 'Португалия',
         china_ball: 'Қытай', russia: 'Ресей', north_korea: 'Солтүстік Корея',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Мысыр', saudi_ball: 'Сауд Арабиясы', iran_ball: 'Иран', mongolia_ball: 'Моңғолия', palau_ball: 'Палау', uae_ball: 'БАӘ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финляндия'
+        egypt_ball: 'Мысыр', saudi_ball: 'Сауд Арабиясы', iran_ball: 'Иран', mongolia_ball: 'Моңғолия', palau_ball: 'Палау', uae_ball: 'БАӘ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финляндия', taiwan_ball: 'Тайвань', norway_ball: 'Норвегия', iceland_ball: 'Исландия', netherlands_ball: 'Нидерланд', belgium_ball: 'Бельгия'
       },
       dirs: { up: 'солтүстік (жоғары)', down: 'оңтүстік (төмен)', left: 'батыс (солға)', right: 'шығыс (оңға)' },
       corridorFmt: '{r} маңындағы дәліз',
@@ -4887,7 +4940,7 @@
         greece_ball: 'Грек', turkey_ball: 'Турк', argentina_ball: 'Аргентин', portugal: 'Португал',
         china_ball: 'Хитд', russia: 'Өрсә', north_korea: 'Хөөн Солоңһс',
         mexico_ball: 'Мексик', canada_ball: 'Канад',
-        egypt_ball: 'Египет', saudi_ball: 'Саудын Араб', iran_ball: 'Иран', mongolia_ball: 'Моңһл', palau_ball: 'Палау', uae_ball: 'АНЭУ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финлянд'
+        egypt_ball: 'Египет', saudi_ball: 'Саудын Араб', iran_ball: 'Иран', mongolia_ball: 'Моңһл', palau_ball: 'Палау', uae_ball: 'АНЭУ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финлянд', taiwan_ball: 'Тайвань', norway_ball: 'Норвеги', iceland_ball: 'Исланд', netherlands_ball: 'Нидерланд', belgium_ball: 'Бельги'
       },
       dirs: { up: 'ар үзг (деекш)', down: 'өмн үзг (доокш)', left: 'барүн (зүн тал)', right: 'зүн (барүн тал)' },
       corridorFmt: '{r} өөрх һарц',
@@ -4968,7 +5021,7 @@
         greece_ball: 'Греци', turkey_ball: 'Түрк', argentina_ball: 'Аргентинэ', portugal: 'Португали',
         china_ball: 'Хитад', russia: 'Ород', north_korea: 'Хойто Солонгос',
         mexico_ball: 'Мексикэ', canada_ball: 'Канада',
-        egypt_ball: 'Египет', saudi_ball: 'Саудын Арави', iran_ball: 'Иран', mongolia_ball: 'Монгол', palau_ball: 'Палау', uae_ball: 'АНЭУ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финлянд'
+        egypt_ball: 'Египет', saudi_ball: 'Саудын Арави', iran_ball: 'Иран', mongolia_ball: 'Монгол', palau_ball: 'Палау', uae_ball: 'АНЭУ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финлянд', taiwan_ball: 'Тайвань', norway_ball: 'Норвеги', iceland_ball: 'Исланд', netherlands_ball: 'Нидерланд', belgium_ball: 'Бельги'
       },
       dirs: { up: 'хойто (дээшээ)', down: 'урда (доошоо)', left: 'баруун (зүүн тээшээ)', right: 'зүүн (баруун тээшээ)' },
       corridorFmt: '{r} хажуугай коридор',
@@ -5049,7 +5102,7 @@
         greece_ball: 'Греция', turkey_ball: 'Турция', argentina_ball: 'Аргентина', portugal: 'Португалия',
         china_ball: 'Кыдат', russia: 'Россия', north_korea: 'Соңгу Корея',
         mexico_ball: 'Мексика', canada_ball: 'Канада',
-        egypt_ball: 'Египет', saudi_ball: 'Сауд Аравия', iran_ball: 'Иран', mongolia_ball: 'Моол', palau_ball: 'Палау', uae_ball: 'КАЭ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финляндия'
+        egypt_ball: 'Египет', saudi_ball: 'Сауд Аравия', iran_ball: 'Иран', mongolia_ball: 'Моол', palau_ball: 'Палау', uae_ball: 'КАЭ', singapore_ball: 'Сингапур', philippines_ball: 'Филиппин', finland_ball: 'Финляндия', taiwan_ball: 'Тайвань', norway_ball: 'Норвегия', iceland_ball: 'Исландия', netherlands_ball: 'Нидерланд', belgium_ball: 'Бельгия'
       },
       dirs: { up: 'соңгу (өөрү)', down: 'мурнуу (куду)', left: 'барыын (солагай)', right: 'чөөн (оң)' },
       corridorFmt: '{r} чанындагы коридор',
@@ -5131,7 +5184,7 @@
         china_ball: 'Sina', russia: 'Rusia', north_korea: 'Diluch Koria',
         mexico_ball: 'Meksiko', canada_ball: 'Kanada',
         egypt_ball: 'Isipt', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
-        mongolia_ball: 'Mongolia', palau_ball: 'Belau', uae_ball: 'UAE', singapore_ball: 'Singapor', philippines_ball: 'Pilipinas', finland_ball: 'Pinland'
+        mongolia_ball: 'Mongolia', palau_ball: 'Belau', uae_ball: 'UAE', singapore_ball: 'Singapor', philippines_ball: 'Pilipinas', finland_ball: 'Pinland', taiwan_ball: 'Taiwan', norway_ball: 'Norway', iceland_ball: 'Iceland', netherlands_ball: 'Netherlands', belgium_ball: 'Belgium'
       },
       dirs: { up: 'diluch (bab)', down: 'dimes (eou)', left: 'ngebard (katung)', right: 'ongos (kadikm)' },
       corridorFmt: 'rael er a bita er a {r}',
@@ -5213,7 +5266,7 @@
         china_ball: 'Sina', russia: 'Rusia', north_korea: 'Nort Koria',
         mexico_ball: 'Meksiko', canada_ball: 'Kanada',
         egypt_ball: 'Isipt', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
-        mongolia_ball: 'Mongoria', palau_ball: 'Berau', uae_ball: 'UAE', singapore_ball: 'Singapor', philippines_ball: 'Piripinas', finland_ball: 'Pinran'
+        mongolia_ball: 'Mongoria', palau_ball: 'Berau', uae_ball: 'UAE', singapore_ball: 'Singapor', philippines_ball: 'Piripinas', finland_ball: 'Pinran', taiwan_ball: 'Taiwan', norway_ball: 'Norwei', iceland_ball: 'Aisland', netherlands_ball: 'Holand', belgium_ball: 'Belgia'
       },
       dirs: { up: 'eifang (uong)', down: 'eiyur (faru)', left: 'rotou (meang)', right: 'rotiu (mwas)' },
       corridorFmt: 'ar i roro {r}',
@@ -5295,7 +5348,7 @@
         china_ball: 'Sina', russia: 'Rusia', north_korea: 'Nort Koria',
         mexico_ball: 'Meksiko', canada_ball: 'Kanada',
         egypt_ball: 'Isipt', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
-        mongolia_ball: 'Mongoria', palau_ball: 'Parau', uae_ball: 'UAE', singapore_ball: 'Singapor', philippines_ball: 'Piripinas', finland_ball: 'Pinran'
+        mongolia_ball: 'Mongoria', palau_ball: 'Parau', uae_ball: 'UAE', singapore_ball: 'Singapor', philippines_ball: 'Piripinas', finland_ball: 'Pinran', taiwan_ball: 'Taiwan', norway_ball: 'Norwei', iceland_ball: 'Aisland', netherlands_ball: 'Holand', belgium_ball: 'Belgia'
       },
       dirs: { up: 'eifang (wung)', down: 'eiyur (far)', left: 'rotou (meang)', right: 'rotiu (mwas)' },
       corridorFmt: 'are i roro {r}',
@@ -5377,7 +5430,7 @@
         china_ball: 'Sina', russia: 'Rusia', north_korea: 'Nort Koria',
         mexico_ball: 'Meksiko', canada_ball: 'Kanada',
         egypt_ball: 'Isipt', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
-        mongolia_ball: 'Mongolia', palau_ball: 'Belaw', uae_ball: 'UAE', singapore_ball: 'Singapor', philippines_ball: 'Pilipinas', finland_ball: 'Pinland'
+        mongolia_ball: 'Mongolia', palau_ball: 'Belaw', uae_ball: 'UAE', singapore_ball: 'Singapor', philippines_ball: 'Pilipinas', finland_ball: 'Pinland', taiwan_ball: 'Taiwan', norway_ball: 'Norwey', iceland_ball: 'Aysland', netherlands_ball: 'Holand', belgium_ball: 'Belgia'
       },
       dirs: { up: 'laal (powa)', down: 'yig (but)', left: 'galngaan (nngon)', right: 'yow (marung)' },
       corridorFmt: 'kanaal u {r}',
@@ -5459,7 +5512,7 @@
         china_ball: 'ചൈന', russia: 'റഷ്യ', north_korea: 'ഉത്തര കൊറിയ',
         mexico_ball: 'മെക്സിക്കോ', canada_ball: 'കാനഡ',
         egypt_ball: 'ഈജിപ്ത്', saudi_ball: 'സൗദി അറേബ്യ', iran_ball: 'ഇറാൻ',
-        mongolia_ball: 'മംഗോളിയ', palau_ball: 'പലാവു', uae_ball: 'യുഎഇ', singapore_ball: 'സിംഗപ്പൂർ', philippines_ball: 'ഫിലിപ്പീൻസ്', finland_ball: 'ഫിൻലാൻഡ്'
+        mongolia_ball: 'മംഗോളിയ', palau_ball: 'പലാവു', uae_ball: 'യുഎഇ', singapore_ball: 'സിംഗപ്പൂർ', philippines_ball: 'ഫിലിപ്പീൻസ്', finland_ball: 'ഫിൻലാൻഡ്', taiwan_ball: 'തായ്‌വാൻ', norway_ball: 'നോർവേ', iceland_ball: 'ഐസ്‌ലാൻഡ്', netherlands_ball: 'നെതർലാൻഡ്സ്', belgium_ball: 'ബെൽജിയം'
       },
       dirs: { up: 'വടക്ക് (മുകളിൽ)', down: 'തെക്ക് (താഴെ)', left: 'പടിഞ്ഞാറ് (ഇടത്ത്)', right: 'കിഴക്ക് (വലത്ത്)' },
       corridorFmt: '{r} അടുത്തുള്ള ഇടനാഴി',
@@ -5541,7 +5594,7 @@
         china_ball: 'சீனா', russia: 'ரஷ்யா', north_korea: 'வட கொரியா',
         mexico_ball: 'மெக்சிகோ', canada_ball: 'கனடா',
         egypt_ball: 'எகிப்து', saudi_ball: 'சவுதி அரேபியா', iran_ball: 'ஈரான்',
-        mongolia_ball: 'மங்கோலியா', palau_ball: 'பலாவ்', uae_ball: 'யுஏஇ', singapore_ball: 'சிங்கப்பூர்', philippines_ball: 'பிலிப்பைன்ஸ்', finland_ball: 'பின்லாந்து'
+        mongolia_ball: 'மங்கோலியா', palau_ball: 'பலாவ்', uae_ball: 'யுஏஇ', singapore_ball: 'சிங்கப்பூர்', philippines_ball: 'பிலிப்பைன்ஸ்', finland_ball: 'பின்லாந்து', taiwan_ball: 'தைவான்', norway_ball: 'நோர்வே', iceland_ball: 'ஐஸ்லாந்து', netherlands_ball: 'நெதர்லாந்து', belgium_ball: 'பெல்ஜியம்'
       },
       dirs: { up: 'வடக்கு (மேலே)', down: 'தெற்கு (கீழே)', left: 'மேற்கு (இடது)', right: 'கிழக்கு (வலது)' },
       corridorFmt: '{r} அருகிலுள்ள நடைபாதை',
@@ -5624,7 +5677,7 @@
         china_ball: 'چین', russia: 'روسیه', north_korea: 'شمالي کوریا',
         mexico_ball: 'مکسیکو', canada_ball: 'کاناډا',
         egypt_ball: 'مصر', saudi_ball: 'سعودي عربستان', iran_ball: 'ایران',
-        mongolia_ball: 'مغولستان', palau_ball: 'پالاو', uae_ball: 'امارات', singapore_ball: 'سنګاپور', philippines_ball: 'فیلیپین', finland_ball: 'فنلنډ'
+        mongolia_ball: 'مغولستان', palau_ball: 'پالاو', uae_ball: 'امارات', singapore_ball: 'سنګاپور', philippines_ball: 'فیلیپین', finland_ball: 'فنلنډ', taiwan_ball: 'تایوان', norway_ball: 'ناروې', iceland_ball: 'آیسلنډ', netherlands_ball: 'هالنډ', belgium_ball: 'بلجیم'
       },
       dirs: { up: 'شمال (پورته)', down: 'سوېل (ښکته)', left: 'لوېدیځ (کیڼ)', right: 'ختیځ (ښي)' },
       corridorFmt: 'د {r} ترڅنګ دهلېز',
@@ -5706,7 +5759,7 @@
         china_ball: 'China', russia: 'Rusia', north_korea: 'Korea Utara',
         mexico_ball: 'Mexico', canada_ball: 'Kanada',
         egypt_ball: 'Mesir', saudi_ball: 'Arab Saudi', iran_ball: 'Iran',
-        mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapura', philippines_ball: 'Filipina', finland_ball: 'Finland'
+        mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapura', philippines_ball: 'Filipina', finland_ball: 'Finland', taiwan_ball: 'Taiwan', norway_ball: 'Norway', iceland_ball: 'Iceland', netherlands_ball: 'Belanda', belgium_ball: 'Belgium'
       },
       dirs: { up: 'utara (atas)', down: 'selatan (bawah)', left: 'barat (kiri)', right: 'timur (kanan)' },
       corridorFmt: 'laluan berhampiran {r}',
@@ -5788,7 +5841,7 @@
         china_ball: '中國', russia: '俄羅斯', north_korea: '北韓',
         mexico_ball: '墨西哥', canada_ball: '加拿大',
         egypt_ball: '埃及', saudi_ball: '沙烏地阿拉伯', iran_ball: '伊朗',
-        mongolia_ball: '蒙古', palau_ball: '帛琉', uae_ball: '阿聯酋', singapore_ball: '新加坡', philippines_ball: '菲律賓', finland_ball: '芬蘭'
+        mongolia_ball: '蒙古', palau_ball: '帛琉', uae_ball: '阿聯酋', singapore_ball: '新加坡', philippines_ball: '菲律賓', finland_ball: '芬蘭', taiwan_ball: '台灣', norway_ball: '挪威', iceland_ball: '冰島', netherlands_ball: '荷蘭', belgium_ball: '比利時'
       },
       dirs: { up: '北爿（頂面）', down: '南爿（下面）', left: '西爿（倒手）', right: '東爿（正手）' },
       corridorFmt: '{r}邊仔的通路',
@@ -5871,7 +5924,7 @@
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
         egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
         mongolia_ball: 'Mongolya', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapura',
-        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya'
+        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya', taiwan_ball: 'Taiwan', norway_ball: 'Norwega', iceland_ball: 'Aysland', netherlands_ball: 'Olanda', belgium_ball: 'Belhika'
       },
       dirs: { up: 'amihanan (taas)', down: 'habagatan (ubos)', left: 'kasadpan (wala)', right: 'sidlakan (tuo)' },
       corridorFmt: 'agianan duol sa {r}',
@@ -5954,7 +6007,7 @@
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
         egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
         mongolia_ball: 'Mongolya', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapura',
-        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya'
+        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya', taiwan_ball: 'Taiwan', norway_ball: 'Norwega', iceland_ball: 'Aysland', netherlands_ball: 'Olanda', belgium_ball: 'Belhika'
       },
       dirs: { up: 'aminhan (ibabaw)', down: 'bagatnan (idalom)', left: 'nakatundan (wala)', right: 'sidlangan (tuo)' },
       corridorFmt: 'alagyan malapit sa {r}',
@@ -6037,7 +6090,7 @@
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
         egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
         mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapura',
-        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandia'
+        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandia', taiwan_ball: 'Taiwan', norway_ball: 'Norwega', iceland_ball: 'Aysland', netherlands_ball: 'Olanda', belgium_ball: 'Belhika'
       },
       dirs: { up: 'amianan (ngato)', down: 'abagatan (baba)', left: 'laud (kannigid)', right: 'daya (kannawan)' },
       corridorFmt: 'pasilio asideg ti {r}',
@@ -6120,7 +6173,7 @@
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
         egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
         mongolia_ball: 'Mongolya', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapura',
-        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya'
+        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya', taiwan_ball: 'Taiwan', norway_ball: 'Norwega', iceland_ball: 'Aysland', netherlands_ball: 'Olanda', belgium_ball: 'Belhika'
       },
       dirs: { up: 'amihanan (ibabaw)', down: 'habagatan (ilawom)', left: 'kasadpan (wala)', right: 'sidlakan (tuo)' },
       corridorFmt: 'pasilyo tupad sa {r}',
@@ -6203,7 +6256,7 @@
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
         egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
         mongolia_ball: 'Mongolya', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapura',
-        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya'
+        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya', taiwan_ball: 'Taiwan', norway_ball: 'Norwega', iceland_ball: 'Aysland', netherlands_ball: 'Olanda', belgium_ball: 'Belhika'
       },
       dirs: { up: 'amihanan (itaas)', down: 'habagatan (ibaba)', left: 'sulnopan (wala)', right: 'subangan (tuo)' },
       corridorFmt: 'agihan harani sa {r}',
@@ -6286,7 +6339,7 @@
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
         egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
         mongolia_ball: 'Mongolja', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapura',
-        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandja'
+        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandja', taiwan_ball: 'Taiwan', norway_ball: 'Norwega', iceland_ball: 'Aysland', netherlands_ball: 'Olanda', belgium_ball: 'Belhika'
       },
       dirs: { up: 'amihanan (taas)', down: 'habagatan (ubos)', left: 'kasadpan (wa)', right: 'sidlakan (tuo)' },
       corridorFmt: 'agijanan duol sa {r}',
@@ -6369,7 +6422,7 @@
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
         egypt_ball: 'Misir', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
         mongolia_ball: 'Mongolya', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapura',
-        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya'
+        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya', taiwan_ball: 'Taiwan', norway_ball: 'Norwegya', iceland_ball: 'Aysland', netherlands_ball: 'Bulanda', belgium_ball: 'Belhika'
       },
       dirs: { up: 'utara (taas)', down: 'salatan (baba)', left: 'sadlupan (lawm)', right: 'subangan (tuo)' },
       corridorFmt: 'dan masuok ha {r}',
@@ -6452,7 +6505,7 @@
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
         egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
         mongolia_ball: 'Mongolya', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapura',
-        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandia'
+        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandia', taiwan_ball: 'Taiwan', norway_ball: 'Norwegya', iceland_ball: 'Aysland', netherlands_ball: 'Olanda', belgium_ball: 'Belhika'
       },
       dirs: { up: 'utara (poro)', down: 'salatan (baba)', left: 'sedepan (diwang)', right: 'sbangan (kawanan)' },
       corridorFmt: 'lalan sa obay o {r}',
@@ -6535,7 +6588,7 @@
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
         egypt_ball: 'Ehipto', saudi_ball: 'Arabia Saudita', iran_ball: 'Iran',
         mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'Emiratos Arabes', singapore_ball: 'Singapur',
-        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandia'
+        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandia', taiwan_ball: 'Taiwan', norway_ball: 'Noruega', iceland_ball: 'Islandia', netherlands_ball: 'Olanda', belgium_ball: 'Belhika'
       },
       dirs: { up: 'norte (arriba)', down: 'sur (abajo)', left: 'oeste (iskierda)', right: 'este (derecho)' },
       corridorFmt: 'kaminu serka de {r}',
@@ -6618,7 +6671,7 @@
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
         egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
         mongolia_ball: 'Mongolya', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapur',
-        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya'
+        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya', taiwan_ball: 'Taiwan', norway_ball: 'Norwega', iceland_ball: 'Aysland', netherlands_ball: 'Olanda', belgium_ball: 'Belhika'
       },
       dirs: { up: 'amihan (igbaw)', down: 'habagatan (ubos)', left: 'katundan (wala)', right: 'sinirangan (tuo)' },
       corridorFmt: 'aragian harani ha {r}',
@@ -6701,7 +6754,7 @@
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
         egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
         mongolia_ball: 'Mongolya', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapur',
-        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya'
+        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya', taiwan_ball: 'Taiwan', norway_ball: 'Norwega', iceland_ball: 'Aysland', netherlands_ball: 'Olanda', belgium_ball: 'Belhika'
       },
       dirs: { up: 'pangulu (babo)', down: 'mauli (lalam)', left: 'albugan (kayli)', right: 'aslagan (wanan)' },
       corridorFmt: 'dalan malapit king {r}',
@@ -6784,7 +6837,7 @@
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
         egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
         mongolia_ball: 'Mongolya', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapura',
-        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya'
+        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya', taiwan_ball: 'Taiwan', norway_ball: 'Norwegya', iceland_ball: 'Aysland', netherlands_ball: 'Olanda', belgium_ball: 'Belhika'
       },
       dirs: { up: 'utara (pulu)', down: 'salatan (baba)', left: 'sedepan (diwang)', right: 'sebangan (kawanan)' },
       corridorFmt: 'lalan sa ubay nu {r}',
@@ -6867,7 +6920,7 @@
         mexico_ball: 'Mehiko', canada_ball: 'Kanada',
         egypt_ball: 'Ehipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
         mongolia_ball: 'Mongolya', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapur',
-        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya'
+        philippines_ball: 'Pilipinas', finland_ball: 'Pinlandya', taiwan_ball: 'Taiwan', norway_ball: 'Norwega', iceland_ball: 'Aysland', netherlands_ball: 'Olanda', belgium_ball: 'Belhika'
       },
       dirs: { up: 'amianan (tagey)', down: 'abalaten (leksab)', left: 'sagur (kawigi)', right: 'bokig (kawanan)' },
       corridorFmt: 'dalan asingger ed {r}',
@@ -6950,7 +7003,7 @@
         mexico_ball: 'Meksiko', canada_ball: 'Kanáda',
         egypt_ball: 'Egypta', saudi_ball: 'Saudi-Arabia', iran_ball: 'Iran',
         mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'UAE', singapore_ball: 'Singapore',
-        philippines_ball: 'Filippiinnat', finland_ball: 'Suopma'
+        philippines_ball: 'Filippiinnat', finland_ball: 'Suopma', taiwan_ball: 'Taiwan', norway_ball: 'Norga', iceland_ball: 'Islánda', netherlands_ball: 'Vuolleeatnamat', belgium_ball: 'Belgia'
       },
       dirs: { up: 'davvi (bajás)', down: 'lulli (vulos)', left: 'oarji (gurut)', right: 'nuorta (olgeš)' },
       corridorFmt: 'geaidnu lahka {r}',
@@ -7033,7 +7086,7 @@
         mexico_ball: 'Mehhiko', canada_ball: 'Kanada',
         egypt_ball: 'Egiptus', saudi_ball: 'Saudi Araabia', iran_ball: 'Iraan',
         mongolia_ball: 'Mongoolia', palau_ball: 'Belau', uae_ball: 'AÜE', singapore_ball: 'Singapur',
-        philippines_ball: 'Filipiinid', finland_ball: 'Soome'
+        philippines_ball: 'Filipiinid', finland_ball: 'Soome', taiwan_ball: 'Taiwan', norway_ball: 'Norra', iceland_ball: 'Island', netherlands_ball: 'Holland', belgium_ball: 'Belgia'
       },
       dirs: { up: 'põhi (üles)', down: 'lõuna (alla)', left: 'lääs (vasakule)', right: 'ida (paremale)' },
       corridorFmt: 'koridor ruumi {r} juures',
@@ -7116,7 +7169,7 @@
         mexico_ball: 'Мексика', canada_ball: 'Канада',
         egypt_ball: 'Єгипет', saudi_ball: 'Саудівська Аравія', iran_ball: 'Іран',
         mongolia_ball: 'Монголія', palau_ball: 'Палау', uae_ball: 'ОАЕ', singapore_ball: 'Сінгапур',
-        philippines_ball: 'Філіппіни', finland_ball: 'Фінляндія'
+        philippines_ball: 'Філіппіни', finland_ball: 'Фінляндія', taiwan_ball: 'Тайвань', norway_ball: 'Норвегія', iceland_ball: 'Ісландія', netherlands_ball: 'Нідерланди', belgium_ball: 'Бельгія'
       },
       dirs: { up: 'північ (вгору)', down: 'південь (вниз)', left: 'захід (ліворуч)', right: 'схід (праворуч)' },
       corridorFmt: 'коридор біля {r}',
@@ -7199,7 +7252,7 @@
         mexico_ball: 'Meksiko', canada_ball: 'Kanada',
         egypt_ball: 'Masar', saudi_ball: 'Sacuudi Carabiya', iran_ball: 'Iiraan',
         mongolia_ball: 'Mongooliya', palau_ball: 'Balaaw', uae_ball: 'Imaaraadka', singapore_ball: 'Singabuur',
-        philippines_ball: 'Filibiin', finland_ball: 'Finland'
+        philippines_ball: 'Filibiin', finland_ball: 'Finland', taiwan_ball: 'Taywaan', norway_ball: 'Noorwey', iceland_ball: 'Ayslaan', netherlands_ball: 'Hollaan', belgium_ball: 'Beljim'
       },
       dirs: { up: 'waqooyi (kor)', down: 'koonfur (hoos)', left: 'galbeed (bidix)', right: 'bari (midig)' },
       corridorFmt: 'marinka u dhow {r}',
@@ -7264,6 +7317,846 @@
         skip_suggest: 'Caddeyn ma jirto weli, aan ka boodno!',
         agree_skip: 'Waa hagaag, caddeyn ku filan ma jirto. Ka booda!',
         disagree_skip: 'Maya, {p} aad buu shaki u leeyahay! Aan codeyno!'
+      }
+    }),
+
+    hak: makePack('hak-TW', 'zh-TW', {
+      rooms: {
+        upper_engine: '頂引擎間', medbay: '醫務間', cafeteria: '食飯間', weapons: '武器間',
+        reactor: '反應爐', security: '守衛間', electrical: '配電間', admin: '管理間',
+        o2: '氧氣間', navigation: '航行間', storage: '儲藏間', shields: '護盾間'
+      },
+      countries: {
+        poland: '波蘭', japan: '日本', usa: '美國', uk: '英國', france: '法國',
+        germany: '德國', italy: '義大利', sweden: '瑞典', spain: '西班牙',
+        brazil_ball: '巴西', swiss_ball: '瑞士', korea_ball: '韓國',
+        greece_ball: '希臘', turkey_ball: '土耳其', argentina_ball: '阿根廷', portugal: '葡萄牙',
+        china_ball: '中國', russia: '俄羅斯', north_korea: '北韓',
+        mexico_ball: '墨西哥', canada_ball: '加拿大',
+        egypt_ball: '埃及', saudi_ball: '沙烏地阿拉伯', iran_ball: '伊朗',
+        mongolia_ball: '蒙古', palau_ball: '帛琉', uae_ball: '阿聯酋', singapore_ball: '新加坡',
+        philippines_ball: '菲律賓', finland_ball: '芬蘭',
+        taiwan_ball: '台灣', norway_ball: '挪威', iceland_ball: '冰島', netherlands_ball: '荷蘭', belgium_ball: '比利時'
+      },
+      dirs: { up: '北片（頂背）', down: '南片（下背）', left: '西片（左片）', right: '東片（右片）' },
+      corridorFmt: '{r}唇項個過路',
+      tpl: {
+        caller_body: '涯在{loc}尋倒{p}跌等去哩！',
+        caller_emergency: '大家聽涯講！涯撳緊要鈕仔哩！',
+        saw_kill: '救命啊！涯目珠看倒{p}在{r}動手！！',
+        saw_vent: '涯看倒{p}在{r}竄落風管底背！！',
+        saw_flee: '涯看倒{p}從{r}走遽遽出去！',
+        saw_flee_to: '涯撞倒{p}遽遽走去{r}！',
+        saw_heading_to: '涯看倒{p}正行去{r}。',
+        saw_at: '涯在{r}看倒{p}！',
+        saw_visual: '{p}在{r}做看會倒個頭路，正經好人！〇',
+        saw_dir_flee: '涯看倒{p}朝{d}走遽遽！',
+        saw_dir_go: '涯看倒{p}朝{d}行去。',
+        contradiction: '等一下！{p}講在{r}，毋過{w}在{r2}看倒佢！',
+        vouch_visual: '{p}在{r}做明目個頭路，做得信！〇',
+        vouch_partner: '{p}正正摎涯共下在{r}，無問題！〇',
+        vouch_same_room: '係啊，涯乜在{r}看倒{p}！',
+        vouch_route: '係哩！涯在{r}撞倒{p}，路係合個！',
+        vouch_defend: '細義一下！{p}摎涯共下在{r}，毋係佢！',
+        vouch_thanks: '承蒙你！涯淨係做頭路定定！',
+        alibi: '涯正正就在{r}做頭路！',
+        alibi_move: '涯從{r}行去{r2}哩！',
+        alibi_with: '涯摎{p}共下在{r}。',
+        alibi_alone: '涯自家一儕在{r}，無別人。',
+        alibi_forget: '啊，涯像在{r}……無確定！',
+        alibi_saw_person: '涯在遐看倒{p}。',
+        alibi_saw_none: '涯在{r}看無半個人。',
+        alibi_route: '涯過{r}行去{r2}哩！',
+        claim_innocent: '涯係好人！一直在{r}做頭路！',
+        claim_not_with: '無影！涯無摎{p}共下！',
+        deny: '毋係按呢！涯正經在{r}！',
+        deny_flee: '涯無走遽遽！涯淨係趕去{r}做頭路！',
+        deny_vent: '無這擺事！涯無竄風管！涯在{r}！',
+        deny_room: '涯無去{r}！涯留在{r2}！',
+        deny_pass_through: '涯淨係過{r}愛去{r2}定定！',
+        frame: '{p}在{r}唇項行來行去，當怪！',
+        claim_suspect: '涯試著{p}當可疑！✕',
+        claim_lying: '{p}講個話前後無合！係毋係講白賊？！',
+        claim_saw_vent: '涯看倒{p}竄風管抑係動手！！',
+        claim_defend: '涯試著{p}無問題！莫先投票！',
+        ask_where: '{p}，你頭擺在哪位？',
+        ask_with: '{p}，你摎麼人共下？',
+        ask_saw: '{p}，你看倒麼人無？',
+        ask_evidence: '細義，對{p}個證據在哪位？',
+        ask_body_room: '哎呀，{p}在{r}現場唇項？！你做麼个？',
+        corroborate_body: '涯乜在{r}現場唇項看倒{p}！蓋怪！',
+        corroborate_safe: '涯在離現場遠個{r}看倒{p}。',
+        corroborate_flee: '正經！涯看倒{p}竄入{r}！！',
+        corroborate_dir_flee: '係！涯在{r}個{d}看倒{p}！！',
+        corroborate_dir_go: '係，涯乜在{r}個{d}看倒{p}！',
+        counter_witness: '等一下！該時{p}正正在{r}！',
+        counter_dir: '等一下！{p}在反片個{r}！',
+        counter_visual: '等一下！{p}在{r}，毋過無做頭路！',
+        counter_vouch: '毋係，涯有證據指{p}！',
+        note_dir_flee: '知得哩！在{d}有麼人看倒{p}無？',
+        note_dir_go: '記等哩，{p}朝{d}行去。',
+        note_flee_to: '知得哩！在{r}有麼人看倒{p}走過去無？',
+        note_heading_to: '記等哩，{p}去{r}哩。來核一下！',
+        agree_suspect: '係啊，涯乜懷疑{p}！愛投票無？',
+        skip_suggest: '這滿證據無夠，先跳過吧！',
+        agree_skip: '好哩，無正經證據。先跳過！',
+        disagree_skip: '做毋得，{p}太可疑哩！投票吧！'
+      }
+    }),
+
+    nb: makePack('nb-NO', 'nb-NO', {
+      rooms: {
+        upper_engine: 'Øvre motor', medbay: 'Sykestue', cafeteria: 'Kantine', weapons: 'Våpenrom',
+        reactor: 'Reaktor', security: 'Sikkerhet', electrical: 'Strømrom', admin: 'Administrasjon',
+        o2: 'Oksygen', navigation: 'Navigasjon', storage: 'Lager', shields: 'Skjold'
+      },
+      countries: {
+        poland: 'Polen', japan: 'Japan', usa: 'USA', uk: 'Storbritannia', france: 'Frankrike',
+        germany: 'Tyskland', italy: 'Italia', sweden: 'Sverige', spain: 'Spania',
+        brazil_ball: 'Brasil', swiss_ball: 'Sveits', korea_ball: 'Sør-Korea',
+        greece_ball: 'Hellas', turkey_ball: 'Tyrkia', argentina_ball: 'Argentina', portugal: 'Portugal',
+        china_ball: 'Kina', russia: 'Russland', north_korea: 'Nord-Korea',
+        mexico_ball: 'Mexico', canada_ball: 'Canada',
+        egypt_ball: 'Egypt', saudi_ball: 'Saudi-Arabia', iran_ball: 'Iran',
+        mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'Emiratene', singapore_ball: 'Singapore',
+        philippines_ball: 'Filippinene', finland_ball: 'Finland',
+        taiwan_ball: 'Taiwan', norway_ball: 'Norge', iceland_ball: 'Island', netherlands_ball: 'Nederland', belgium_ball: 'Belgia'
+      },
+      dirs: { up: 'nord (opp)', down: 'sør (ned)', left: 'vest (venstre)', right: 'øst (høyre)' },
+      corridorFmt: 'gangen nær {r}',
+      tpl: {
+        caller_body: 'Jeg fant {p} liggende i {loc}!',
+        caller_emergency: 'Hør alle sammen! Jeg trykket på nødknappen!',
+        saw_kill: 'Alarm! Jeg så {p} angripe i {r}!!',
+        saw_vent: 'Jeg så {p} hoppe ned i ventilen i {r}!!',
+        saw_flee: 'Jeg så {p} løpe bort fra {r}!',
+        saw_flee_to: 'Jeg møtte {p} som løp mot {r}!',
+        saw_heading_to: 'Jeg så {p} gå mot {r}.',
+        saw_at: 'Jeg så {p} i {r}!',
+        saw_visual: '{p} gjorde en synlig oppgave i {r}, trygg! 〇',
+        saw_dir_flee: 'Jeg så {p} rømme mot {d}!',
+        saw_dir_go: 'Jeg så {p} gå mot {d}.',
+        contradiction: 'Vent litt! {p} sier {r}, men {w} så ham i {r2}!',
+        vouch_visual: '{p} viste oppgaven i {r}, helt til å stole på! 〇',
+        vouch_partner: '{p} var sammen med meg i {r}, trygg! 〇',
+        vouch_same_room: 'Ja, jeg så også {p} i {r}!',
+        vouch_route: 'Ja! Jeg møtte {p} i {r}, ruten stemmer!',
+        vouch_defend: 'Vent! {p} var med meg i {r}, ikke ham!',
+        vouch_thanks: 'Tusen takk! Jeg gjorde bare oppgaver!',
+        alibi: 'Jeg holdt på med oppgaver i {r}!',
+        alibi_move: 'Jeg dro fra {r} til {r2}!',
+        alibi_with: 'Jeg var med {p} i {r}.',
+        alibi_alone: 'Jeg var helt alene i {r}.',
+        alibi_forget: 'Tror jeg var i {r}... litt usikker!',
+        alibi_saw_person: 'Jeg så {p} der.',
+        alibi_saw_none: 'Jeg så ingen i {r}.',
+        alibi_route: 'Jeg gikk gjennom {r} til {r2}!',
+        claim_innocent: 'Jeg er uskyldig! Jobbet i {r}!',
+        claim_not_with: 'Nei! Jeg var ikke sammen med {p}!',
+        deny: 'Feil! Jeg var virkelig i {r}!',
+        deny_flee: 'Jeg rømte ikke! Skyndte meg bare til {r}!',
+        deny_vent: 'Ikke sant! Jeg brukte ikke ventilen! Var i {r}!',
+        deny_room: 'Jeg var ikke i {r}! Ble i {r2}!',
+        deny_pass_through: 'Jeg bare gikk gjennom {r} til {r2}!',
+        frame: '{p} oppførte seg mistenkelig nær {r}!',
+        claim_suspect: 'Jeg synes {p} er mistenkelig! ✕',
+        claim_lying: '{p} motsier seg selv! Lyver han?',
+        claim_saw_vent: 'Jeg så {p} i ventilen eller angripe!!',
+        claim_defend: 'Jeg tror {p} er uskyldig! Ikke stem ennå!',
+        ask_where: '{p}, hvor var du?',
+        ask_with: '{p}, hvem var du med?',
+        ask_saw: '{p}, hvem så du?',
+        ask_evidence: 'Vent, hvor er beviset mot {p}?',
+        ask_body_room: 'Var {p} i {r} nær kroppen?! Hva gjorde du?',
+        corroborate_body: 'Jeg så også {p} i {r} nær kroppen! Mistenkelig!',
+        corroborate_safe: 'Jeg så {p} i {r}, langt unna.',
+        corroborate_flee: 'Stemmer! {p} løp inn i {r}!!',
+        corroborate_dir_flee: 'Ja! Så {p} i {r} mot {d}!!',
+        corroborate_dir_go: 'Ja, så også {p} i {r} mot {d}!',
+        counter_witness: 'Vent! {p} var i {r} akkurat da!',
+        counter_dir: 'Vent! {p} var på motsatt side i {r}!',
+        counter_visual: 'Vent! {p} var i {r}, men gjorde ingen oppgave!',
+        counter_vouch: 'Nei, jeg har bevis mot {p}!',
+        note_dir_flee: 'Skjønner! Så noen {p} mot {d}?',
+        note_dir_go: 'Greit, {p} dro mot {d}.',
+        note_flee_to: 'Skjønner! Så noen {p} løpe til {r}?',
+        note_heading_to: 'Greit, {p} gikk til {r}. La oss sjekke!',
+        agree_suspect: 'Ja, jeg mistenker også {p}! Skal vi stemme?',
+        skip_suggest: 'Ingen bevis ennå, la oss hoppe over!',
+        agree_skip: 'Enig, ikke nok bevis. Vi hopper over!',
+        disagree_skip: 'Nei, {p} er for mistenkelig! La oss stemme!'
+      }
+    }),
+
+    nn: makePack('nn-NO', 'nb-NO', {
+      rooms: {
+        upper_engine: 'Øvre maskin', medbay: 'Sjukestove', cafeteria: 'Matrom', weapons: 'Våpenkammers',
+        reactor: 'Reaktor', security: 'Vaktrom', electrical: 'Straum', admin: 'Styre',
+        o2: 'Oksygen', navigation: 'Navigasjon', storage: 'Lager', shields: 'Skjold'
+      },
+      countries: {
+        poland: 'Polen', japan: 'Japan', usa: 'USA', uk: 'Storbritannia', france: 'Frankrike',
+        germany: 'Tyskland', italy: 'Italia', sweden: 'Sverige', spain: 'Spania',
+        brazil_ball: 'Brasil', swiss_ball: 'Sveits', korea_ball: 'Sør-Korea',
+        greece_ball: 'Hellas', turkey_ball: 'Tyrkia', argentina_ball: 'Argentina', portugal: 'Portugal',
+        china_ball: 'Kina', russia: 'Russland', north_korea: 'Nord-Korea',
+        mexico_ball: 'Mexico', canada_ball: 'Canada',
+        egypt_ball: 'Egypt', saudi_ball: 'Saudi-Arabia', iran_ball: 'Iran',
+        mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'Emirata', singapore_ball: 'Singapore',
+        philippines_ball: 'Filippinane', finland_ball: 'Finland',
+        taiwan_ball: 'Taiwan', norway_ball: 'Noreg', iceland_ball: 'Island', netherlands_ball: 'Nederland', belgium_ball: 'Belgia'
+      },
+      dirs: { up: 'nord (opp)', down: 'sør (ned)', left: 'vest (venstre)', right: 'aust (høgre)' },
+      corridorFmt: 'korridoren ved {r}',
+      tpl: {
+        caller_body: 'Eg fann {p} nede i {loc}!',
+        caller_emergency: 'Høyr på meg alle! Eg klemde på alarmknappen!',
+        saw_kill: 'Naud! Eg såg at {p} gjekk laus i {r}!!',
+        saw_vent: 'Eg såg at {p} smaug ned i luka i {r}!!',
+        saw_flee: 'Eg såg at {p} sprang av garde frå {r}!',
+        saw_flee_to: 'Eg råka på {p} medan han sprang mot {r}!',
+        saw_heading_to: 'Eg såg at {p} var på veg til {r}.',
+        saw_at: 'Eg såg {p} inne i {r}!',
+        saw_visual: '{p} utførte ei synleg oppgåve i {r}, heilt rein! 〇',
+        saw_dir_flee: 'Eg såg {p} leggje på sprang mot {d}!',
+        saw_dir_go: 'Eg såg {p} fara mot {d}.',
+        contradiction: 'Stogga opp! {p} hevdar {r}, men {w} såg han i {r2}!',
+        vouch_visual: '{p} synte oppgåva si i {r}, til å lite på! 〇',
+        vouch_partner: '{p} heldt lag med meg i {r}, ingen fare! 〇',
+        vouch_same_room: 'Jau, eg såg {p} i {r} eg òg!',
+        vouch_route: 'Jau! Eg møtte {p} i {r}, vegen stemmer!',
+        vouch_defend: 'Stogga opp! {p} var saman med meg i {r}, ikkje han!',
+        vouch_thanks: 'Mange takk! Eg dreiv berre med oppgåver!',
+        alibi: 'Eg dreiv med oppgåver i {r}!',
+        alibi_move: 'Eg for frå {r} og bort til {r2}!',
+        alibi_with: 'Eg var ilag med {p} i {r}.',
+        alibi_alone: 'Eg var åleine i {r}, ingen andre.',
+        alibi_forget: 'Eg trur eg sat i {r}... ikkje heilt sikker!',
+        alibi_saw_person: 'Eg la merke til {p} der.',
+        alibi_saw_none: 'Eg fann ikkje nokon i {r}.',
+        alibi_route: 'Eg for igjennom {r} bort til {r2}!',
+        claim_innocent: 'Eg er skuldfri! Arbeidde i {r}!',
+        claim_not_with: 'Nei! Eg var ikkje ilag med {p}!',
+        deny: 'Gale! Eg var faktisk inne i {r}!',
+        deny_flee: 'Eg rømde ikkje! Skunda meg berre til {r}!',
+        deny_vent: 'Aldeles ikkje! Eg var ikkje i luka! Sat i {r}!',
+        deny_room: 'Eg gjekk aldri til {r}! Haldt meg i {r2}!',
+        deny_pass_through: 'Eg gjekk berre igjennom {r} til {r2}!',
+        frame: '{p} luska mistenkjeleg rundt {r}!',
+        claim_suspect: 'Eg finn {p} svært mistenkjeleg! ✕',
+        claim_lying: '{p} snakkar mot seg sjølv! Lyg han?',
+        claim_saw_vent: 'Eg såg {p} nede i luka eller i åtak!!',
+        claim_defend: 'Eg meiner {p} er uskuldig! Ikkje røyst enno!',
+        ask_where: '{p}, kvar var du nyss?',
+        ask_with: '{p}, kven var du ilag med?',
+        ask_saw: '{p}, kven la du merke til?',
+        ask_evidence: 'Stogga opp, kvar er prova imot {p}?',
+        ask_body_room: 'Oi, var {p} i {r} tett ved liket?! Kva gjorde du?',
+        corroborate_body: 'Eg såg {p} eg òg i {r} tett ved liket! Mistenkjeleg!',
+        corroborate_safe: 'Eg såg {p} i {r}, langt vekk.',
+        corroborate_flee: 'Sanning! {p} sprang rett inn i {r}!!',
+        corroborate_dir_flee: 'Jau! Eg såg {p} i {r} i lei av {d}!!',
+        corroborate_dir_go: 'Jau, eg såg òg {p} i {r} i lei av {d}!',
+        counter_witness: 'Stogga opp! {p} heldt til i {r} då!',
+        counter_dir: 'Stogga opp! {p} var på hi sida av {r}!',
+        counter_visual: 'Stogga opp! {p} stod i {r}, men gjorde ikkje noko!',
+        counter_vouch: 'Nei, eg sit med prov imot {p}!',
+        note_dir_flee: 'Skjønar! Såg nokon {p} mot {d}?',
+        note_dir_go: 'Greitt nok, {p} tok lei mot {d}.',
+        note_flee_to: 'Skjønar! Såg nokon {p} springe inn i {r}?',
+        note_heading_to: 'Greitt nok, {p} for mot {r}. Lat oss sjå!',
+        agree_suspect: 'Jau, eg mistenkjer òg {p}! Skal me røyste?',
+        skip_suggest: 'For lite prov enno, lat oss hoppe over!',
+        agree_skip: 'Samd, ikkje nok prov. Me hoppar over!',
+        disagree_skip: 'Nei, {p} er altfor mistenkjeleg! Lat oss røyste!'
+      }
+    }),
+
+    fkv: makePack('fkv-NO', 'fi-FI', {
+      rooms: {
+        upper_engine: 'Ylinen mootori', medbay: 'Sairashuone', cafeteria: 'Söömäpaikka', weapons: 'Asehuone',
+        reactor: 'Reaktori', security: 'Vartio', electrical: 'Sähköpaikka', admin: 'Kanslia',
+        o2: 'Ilma', navigation: 'Ohjaus', storage: 'Aitta', shields: 'Kilpi'
+      },
+      countries: {
+        poland: 'Puola', japan: 'Jaapani', usa: 'Amerika', uk: 'Britannia', france: 'Franska',
+        germany: 'Tyska', italy: 'Italia', sweden: 'Ruotti', spain: 'Spanja',
+        brazil_ball: 'Brasilia', swiss_ball: 'Sveitsi', korea_ball: 'Korea',
+        greece_ball: 'Kreikka', turkey_ball: 'Turkki', argentina_ball: 'Argentiina', portugal: 'Portugali',
+        china_ball: 'Kiina', russia: 'Ryssä', north_korea: 'Pohjais-Korea',
+        mexico_ball: 'Meksiko', canada_ball: 'Kanada',
+        egypt_ball: 'Egypti', saudi_ball: 'Saudi-Arabia', iran_ball: 'Iran',
+        mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'Emiraatit', singapore_ball: 'Singapore',
+        philippines_ball: 'Filippiinit', finland_ball: 'Suomi',
+        taiwan_ball: 'Taiwan', norway_ball: 'Norja', iceland_ball: 'Islanti', netherlands_ball: 'Hollanti', belgium_ball: 'Belgia'
+      },
+      dirs: { up: 'pohjoinen (ylhääle)', down: 'etelä (alhaale)', left: 'länsi (vasemalle)', right: 'itä (oikeale)' },
+      corridorFmt: 'kujapaikka {r} lähelä',
+      tpl: {
+        caller_body: 'Mie löysin {p} maasta paikassa {loc}!',
+        caller_emergency: 'Kuulkaa kaikki! Mie painoin häthä-nappia!',
+        saw_kill: 'Häthä! Mie näjin ko {p} löi paikassa {r}!!',
+        saw_vent: 'Mie näjin ko {p} meni luukhuun paikassa {r}!!',
+        saw_flee: 'Mie näjin ko {p} juoksi pois paikasta {r}!',
+        saw_flee_to: 'Mie kohtasin {p} juoksemassa paikhaan {r}!',
+        saw_heading_to: 'Mie näjin ko {p} meni paikhaan {r}.',
+        saw_at: 'Mie näjin {p} paikassa {r}!',
+        saw_visual: '{p} teki näkyvän työn paikassa {r}, puhas ihminen! 〇',
+        saw_dir_flee: 'Mie näjin ko {p} karkasi suunthaan {d}!',
+        saw_dir_go: 'Mie näjin ko {p} lähti suunthaan {d}.',
+        contradiction: 'Oottaas! {p} sanoi {r}, mutta {w} näki hänet paikassa {r2}!',
+        vouch_visual: '{p} näytti työnsä paikassa {r}, uskollinen! 〇',
+        vouch_partner: '{p} oli minun kans paikassa {r}, hyvä! 〇',
+        vouch_same_room: 'Joo, mieki näjin {p} paikassa {r}!',
+        vouch_route: 'Joo! Mie kohtasin {p} paikassa {r}, tie täsmää!',
+        vouch_defend: 'Oottaas! {p} oli minun kans paikassa {r}, ei se ole hän!',
+        vouch_thanks: 'Kiitoksii paljon! Mie tein vain töitä!',
+        alibi: 'Mie tein töitä paikassa {r}!',
+        alibi_move: 'Mie menin paikasta {r} paikhaan {r2}!',
+        alibi_with: 'Mie olin {p} kans paikassa {r}.',
+        alibi_alone: 'Mie olin yksin paikassa {r}, ei ketään muuta.',
+        alibi_forget: 'Mie taisin olla paikassa {r}... en tiä varmasti!',
+        alibi_saw_person: 'Mie näjin sie {p}.',
+        alibi_saw_none: 'Mie en nähny ketään paikassa {r}.',
+        alibi_route: 'Mie menin {r} läpi paikhaan {r2}!',
+        claim_innocent: 'Mie olen hyvä! Mie tein töitä paikassa {r}!',
+        claim_not_with: 'Ei! Mie en ollu {p} kans!',
+        deny: 'Väärin! Mie olin oikheasti paikassa {r}!',
+        deny_flee: 'Mie en karannu! Kiirehin vain paikhaan {r}!',
+        deny_vent: 'Ei ole totta! Mie en menny luukhuun! Olin paikassa {r}!',
+        deny_room: 'Mie en käyny paikassa {r}! Olin paikassa {r2}!',
+        deny_pass_through: 'Mie kuljin vain {r} läpi paikhaan {r2}!',
+        frame: '{p} hiipi epäilyttävästi {r} likelä!',
+        claim_suspect: 'Mie arvaan että {p} on epäilyttävä! ✕',
+        claim_lying: '{p} puhhuu ristiin! Valehteleeko hän?',
+        claim_saw_vent: 'Mie näjin {p} luukussa tai lyömässä!!',
+        claim_defend: 'Minun mielestä {p} on syytön! Älkää vielä äänestäkö!',
+        ask_where: '{p}, missä sie olit?',
+        ask_with: '{p}, kenen kans sie olit?',
+        ask_saw: '{p}, kenet sie näjit?',
+        ask_evidence: 'Oottaas, missä oon todistus {p} vasthaan?',
+        ask_body_room: 'No joo, oliko {p} paikassa {r} ruumiin likelä?! Mitä sie teit?',
+        corroborate_body: 'Mieki näjin {p} paikassa {r} ruumiin likelä! Epäilyttävää!',
+        corroborate_safe: 'Mie näjin {p} paikassa {r}, kaukana pois.',
+        corroborate_flee: 'Totta! {p} juoksi sisäle paikhaan {r}!!',
+        corroborate_dir_flee: 'Kyllä! Mie näjin {p} paikassa {r} suunthaan {d}!!',
+        corroborate_dir_go: 'Kyllä, mieki näjin {p} paikassa {r} suunthaan {d}!',
+        counter_witness: 'Oottaas! {p} oli sillon paikassa {r}!',
+        counter_dir: 'Oottaas! {p} oli toisela puolela paikassa {r}!',
+        counter_visual: 'Oottaas! {p} oli paikassa {r}, mutta ei tehny töitä!',
+        counter_vouch: 'Ei, mulla oon todistus {p} vasthaan!',
+        note_dir_flee: 'Mie ymmärrän! Näkikö kukhaan {p} suunthaan {d}?',
+        note_dir_go: 'Selvä, {p} meni suunthaan {d}.',
+        note_flee_to: 'Mie ymmärrän! Näkikö kukhaan {p} juoksemassa paikhaan {r}?',
+        note_heading_to: 'Selvä, {p} lähti paikhaan {r}. Kahtoma!',
+        agree_suspect: 'Joo, mieki epäilen {p}! Äänestämmäkö?',
+        skip_suggest: 'Ei vielä todistusta, hypätään yli!',
+        agree_skip: 'Joo, ei ole vielä merkkiä. Hypätään yli!',
+        disagree_skip: 'Ei, {p} oon liian epäilyttävä! Äänestämmä!'
+      }
+    }),
+
+    rom: makePack('rom-NO', 'nb-NO', {
+      rooms: {
+        upper_engine: 'Upre motori', medbay: 'Sastipe kher', cafeteria: 'Xabe kher', weapons: 'Arme',
+        reactor: 'Reaktori', security: 'Straza', electrical: 'Elektrika', admin: 'Admina',
+        o2: 'Bavlo', navigation: 'Navigacia', storage: 'Magazina', shields: 'Skuto'
+      },
+      countries: {
+        poland: 'Polska', japan: 'Japonia', usa: 'Amerika', uk: 'Britania', france: 'Francia',
+        germany: 'Germania', italy: 'Italia', sweden: 'Svedia', spain: 'Spania',
+        brazil_ball: 'Brazilia', swiss_ball: 'Svicaria', korea_ball: 'Korea',
+        greece_ball: 'Grechia', turkey_ball: 'Turkia', argentina_ball: 'Argentina', portugal: 'Portugalia',
+        china_ball: 'China', russia: 'Rusia', north_korea: 'Nord Korea',
+        mexico_ball: 'Mexiko', canada_ball: 'Kanada',
+        egypt_ball: 'Egipto', saudi_ball: 'Saudi Arabia', iran_ball: 'Iran',
+        mongolia_ball: 'Mongolia', palau_ball: 'Palau', uae_ball: 'Emirature', singapore_ball: 'Singapur',
+        philippines_ball: 'Filipine', finland_ball: 'Finlandia',
+        taiwan_ball: 'Tajwan', norway_ball: 'Norvegia', iceland_ball: 'Islandia', netherlands_ball: 'Olanda', belgium_ball: 'Belgia'
+      },
+      dirs: { up: 'nord (upre)', down: 'sud (tele)', left: 'vest (stingo)', right: 'est (čačo)' },
+      corridorFmt: 'drom paša {r}',
+      tpl: {
+        caller_body: 'Me arakhlom {p} tele ando {loc}!',
+        caller_emergency: 'Ašunen savore! Me tradom o butoni!',
+        saw_kill: 'Alarmi! Me dikhlom {p} sar marel ando {r}!!',
+        saw_vent: 'Me dikhlom {p} sar đal ande gropa ando {r}!!',
+        saw_flee: 'Me dikhlom {p} sar našel avri andar {r}!',
+        saw_flee_to: 'Me arakhlom {p} sar našel karing {r}!',
+        saw_heading_to: 'Me dikhlom {p} sar đal karing {r}.',
+        saw_at: 'Me dikhlom {p} ando {r}!',
+        saw_visual: '{p} kerdas dikhli buti ando {r}, uže! 〇',
+        saw_dir_flee: 'Me dikhlom {p} sar našel karing {d}!',
+        saw_dir_go: 'Me dikhlom {p} sar đal karing {d}.',
+        contradiction: 'Ačh! {p} phenel {r}, numa {w} dikhlas les ando {r2}!',
+        vouch_visual: '{p} sikadas pi buti ando {r}, čačuno! 〇',
+        vouch_partner: '{p} sas manca ando {r}, lačho! 〇',
+        vouch_same_room: 'Ja, vi me dikhlom {p} ando {r}!',
+        vouch_route: 'Ja! Maladilom {p} ando {r}, o drom si čačo!',
+        vouch_defend: 'Ačh! {p} sas manca ando {r}, na si vov!',
+        vouch_thanks: 'Nais tuke! Me kerdem feri buti!',
+        alibi: 'Me kerdem buti ando {r}!',
+        alibi_move: 'Me gelem andar {r} karing {r2}!',
+        alibi_with: 'Me simas e {p}-sa ando {r}.',
+        alibi_alone: 'Me simas korkoro ando {r}, na sas aver.',
+        alibi_forget: 'Gindisav ke simas ando {r}... na džanav čače!',
+        alibi_saw_person: 'Kothe dikhlom {p}.',
+        alibi_saw_none: 'Na dikhlom kanikas ando {r}.',
+        alibi_route: 'Me nakhlem katar {r} karing {r2}!',
+        claim_innocent: 'Me sim lačho manuš! Kerava buti ando {r}!',
+        claim_not_with: 'Na! Me na simas {p}-sa!',
+        deny: 'Xoxavno! Me čače simas ando {r}!',
+        deny_flee: 'Na našlem! Me avilem sigo ko {r}!',
+        deny_vent: 'Na si čačo! Na gelem ande gropa! Simas ando {r}!',
+        deny_room: 'Na gelem ando {r}! Ačhilem ando {r2}!',
+        deny_pass_through: 'Me feri nakhlem katar {r} karing {r2}!',
+        frame: '{p} phirelas bilačhe paša {r}!',
+        claim_suspect: 'Me gindisav ke {p} si došalo! ✕',
+        claim_lying: '{p} phenel duj šaibata! Xoxavel?',
+        claim_saw_vent: 'Me dikhlom {p} ande gropa vaj marela!!',
+        claim_defend: 'Me gindisav ke {p} si uže! Ma votin inke!',
+        ask_where: '{p}, kaj salas?',
+        ask_with: '{p}, kasa salas?',
+        ask_saw: '{p}, kas dikhljan?',
+        ask_evidence: 'Ačh, kaj si o prova kontra {p}?',
+        ask_body_room: 'Oj, sas {p} ando {r} paša o mulo?! So kerdjan?',
+        corroborate_body: 'Vi me dikhlom {p} ando {r} paša o mulo! Došalo!',
+        corroborate_safe: 'Me dikhlom {p} ando {r}, dur katar o mulo.',
+        corroborate_flee: 'Čače! {p} našlas andre ando {r}!!',
+        corroborate_dir_flee: 'Ja! Dikhlom {p} ando {r} karing {d}!!',
+        corroborate_dir_go: 'Ja, vi me dikhlom {p} ando {r} karing {d}!',
+        counter_witness: 'Ačh! {p} sas atunči ando {r}!',
+        counter_dir: 'Ačh! {p} sas pe aver rig ando {r}!',
+        counter_visual: 'Ačh! {p} sas ando {r}, numa na kerdas buti!',
+        counter_vouch: 'Na, si man prova kontra {p}!',
+        note_dir_flee: 'Ačharel! Dikhlas vareskon {p} karing {d}?',
+        note_dir_go: 'Mišto, {p} gelas karing {d}.',
+        note_flee_to: 'Ačharel! Dikhlas vareskon {p} sar našel ando {r}?',
+        note_heading_to: 'Mišto, {p} gelas ando {r}. Te dikhas!',
+        agree_suspect: 'Ja, vi me gindisav pe {p}! Votinavas?',
+        skip_suggest: 'Na si inke prova, te nakhas!',
+        agree_skip: 'Mišto, na si prova. Nakhas akana!',
+        disagree_skip: 'Na, {p} si but došalo! Te votinas!'
+      }
+    }),
+
+    lt: makePack('lt-LT', 'lt-LT', {
+      rooms: {
+        upper_engine: 'Viršutinis variklis', medbay: 'Medpunktas', cafeteria: 'Valgykla', weapons: 'Ginklinė',
+        reactor: 'Reaktorius', security: 'Apsauga', electrical: 'Elektra', admin: 'Administracija',
+        o2: 'Deguonis', navigation: 'Navigacija', storage: 'Sandėlis', shields: 'Skydai'
+      },
+      countries: {
+        poland: 'Lenkija', japan: 'Japonija', usa: 'JAV', uk: 'Britanija', france: 'Prancūzija',
+        germany: 'Vokietija', italy: 'Italija', sweden: 'Švedija', spain: 'Ispanija',
+        brazil_ball: 'Brazilija', swiss_ball: 'Šveicarija', korea_ball: 'Korėja',
+        greece_ball: 'Graikija', turkey_ball: 'Turkija', argentina_ball: 'Argentina', portugal: 'Portugalija',
+        china_ball: 'Kinija', russia: 'Rusija', north_korea: 'Šiaurės Korėja',
+        mexico_ball: 'Meksika', canada_ball: 'Kanada',
+        egypt_ball: 'Egiptas', saudi_ball: 'Saudo Arabija', iran_ball: 'Iranas',
+        mongolia_ball: 'Mongolija', palau_ball: 'Palau', uae_ball: 'JAE', singapore_ball: 'Singapūras',
+        philippines_ball: 'Filipinai', finland_ball: 'Suomija',
+        taiwan_ball: 'Taivanas', norway_ball: 'Norvegija', iceland_ball: 'Islandija', netherlands_ball: 'Nyderlandai', belgium_ball: 'Belgija'
+      },
+      dirs: { up: 'šiaurė (aukštyn)', down: 'pietūs (žemyn)', left: 'vakarai (kairėn)', right: 'rytai (dešinėn)' },
+      corridorFmt: 'koridorius prie {r}',
+      tpl: {
+        caller_body: 'Aš radau {p} vietoje {loc}!',
+        caller_emergency: 'Klausykite visi! Paspaudžiau pavojaus mygtuką!',
+        saw_kill: 'Pavojus! Aš mačiau, kaip {p} puolė patalpoje {r}!!',
+        saw_vent: 'Aš mačiau, kaip {p} įlindo į liuką patalpoje {r}!!',
+        saw_flee: 'Aš mačiau, kaip {p} bėgo iš {r}!',
+        saw_flee_to: 'Sutikau {p}, jis bėgo į {r}!',
+        saw_heading_to: 'Mačiau, kad {p} ėjo link {r}.',
+        saw_at: 'Aš mačiau {p} patalpoje {r}!',
+        saw_visual: '{p} atliko matomą užduotį patalpoje {r}, švarus! 〇',
+        saw_dir_flee: 'Mačiau, kaip {p} spruko kryptimi {d}!',
+        saw_dir_go: 'Mačiau, kad {p} ėjo kryptimi {d}.',
+        contradiction: 'Palaukite! {p} sako {r}, bet {w} matė jį patalpoje {r2}!',
+        vouch_visual: '{p} parodė užduotį patalpoje {r}, patikimas! 〇',
+        vouch_partner: '{p} buvo su manimi patalpoje {r}, saugus! 〇',
+        vouch_same_room: 'Taip, aš irgi mačiau {p} patalpoje {r}!',
+        vouch_route: 'Taip! Sutikau {p} patalpoje {r}, kelias sutampa!',
+        vouch_defend: 'Palaukite! {p} buvo su manimi patalpoje {r}, ne jis!',
+        vouch_thanks: 'Ačiū! Aš tiesiog vykdžiau užduotis!',
+        alibi: 'Aš vykdžiau užduotis patalpoje {r}!',
+        alibi_move: 'Aš ėjau iš {r} į {r2}!',
+        alibi_with: 'Buvau kartu su {p} patalpoje {r}.',
+        alibi_alone: 'Buvau vienas patalpoje {r}.',
+        alibi_forget: 'Atrodo, buvau patalpoje {r}... nesu tikras!',
+        alibi_saw_person: 'Ten mačiau {p}.',
+        alibi_saw_none: 'Patalpoje {r} nieko nemačiau.',
+        alibi_route: 'Perėjau per {r} į {r2}!',
+        claim_innocent: 'Aš nekaltas! Atlikau užduotis patalpoje {r}!',
+        claim_not_with: 'Ne! Nebuvau kartu su {p}!',
+        deny: 'Netiesa! Aš tikrai buvau patalpoje {r}!',
+        deny_flee: 'Aš nebėgau! Tik skubėjau į {r}!',
+        deny_vent: 'Netiesa! Nelindau į liuką! Buvau patalpoje {r}!',
+        deny_room: 'Nebuvau patalpoje {r}! Likau patalpoje {r2}!',
+        deny_pass_through: 'Tiesiog praėjau per {r} į {r2}!',
+        frame: '{p} įtartinai sukinėjosi prie {r}!',
+        claim_suspect: 'Man {p} atrodo įtartinas! ✕',
+        claim_lying: '{p} prieštarauja pats sau! Ar meluoja?',
+        claim_saw_vent: 'Mačiau {p} liuke arba puolantį!!',
+        claim_defend: 'Manau, {p} yra nekaltas! Dar nebalsuokime!',
+        ask_where: '{p}, kur tu buvai?',
+        ask_with: '{p}, su kuo tu buvai?',
+        ask_saw: '{p}, ką tu matei?',
+        ask_evidence: 'Palaukite, kur įrodymai prieš {p}?',
+        ask_body_room: 'Ar {p} buvo patalpoje {r} šalia kūno?! Ką darei?',
+        corroborate_body: 'Aš irgi mačiau {p} patalpoje {r} šalia kūno! Įtartina!',
+        corroborate_safe: 'Mačiau {p} patalpoje {r}, toli nuo ten.',
+        corroborate_flee: 'Tiesa! {p} įbėgo į {r}!!',
+        corroborate_dir_flee: 'Taip! Mačiau {p} patalpoje {r} kryptimi {d}!!',
+        corroborate_dir_go: 'Taip, irgi mačiau {p} patalpoje {r} kryptimi {d}!',
+        counter_witness: 'Palaukite! {p} tada buvo patalpoje {r}!',
+        counter_dir: 'Palaukite! {p} buvo kitoje pusėje patalpoje {r}!',
+        counter_visual: 'Palaukite! {p} buvo patalpoje {r}, bet nedarė užduoties!',
+        counter_vouch: 'Ne, turiu įrodymų prieš {p}!',
+        note_dir_flee: 'Supratau! Ar kas matė {p} kryptimi {d}?',
+        note_dir_go: 'Gerai, {p} nuėjo kryptimi {d}.',
+        note_flee_to: 'Supratau! Ar kas matė {p} bėgantį į {r}?',
+        note_heading_to: 'Gerai, {p} nuėjo į {r}. Patikrinkime!',
+        agree_suspect: 'Taip, aš irgi įtariu {p}! Balsuojame?',
+        skip_suggest: 'Dar trūksta įrodymų, praleiskime!',
+        agree_skip: 'Sutinku, įrodymų mažai. Praleiskime!',
+        disagree_skip: 'Ne, {p} per daug įtartinas! Balsuokime!'
+      }
+    }),
+
+    is: makePack('is-IS', 'is-IS', {
+      rooms: {
+        upper_engine: 'Efri vél', medbay: 'Sjúkrastofa', cafeteria: 'Matsalur', weapons: 'Vopnabúr',
+        reactor: 'Kjarnaofn', security: 'Öryggisgæsla', electrical: 'Rafmagn', admin: 'Stjórnborð',
+        o2: 'Súrefni', navigation: 'Sigling', storage: 'Geymsla', shields: 'Skildir'
+      },
+      countries: {
+        poland: 'Pólland', japan: 'Japan', usa: 'Bandaríkin', uk: 'Bretland', france: 'Frakkland',
+        germany: 'Þýskaland', italy: 'Ítalía', sweden: 'Svíþjóð', spain: 'Spánn',
+        brazil_ball: 'Brasilía', swiss_ball: 'Sviss', korea_ball: 'Kórea',
+        greece_ball: 'Grikkland', turkey_ball: 'Tyrkland', argentina_ball: 'Argentína', portugal: 'Portúgal',
+        china_ball: 'Kína', russia: 'Rússland', north_korea: 'Norður-Kórea',
+        mexico_ball: 'Mexíkó', canada_ball: 'Kanada',
+        egypt_ball: 'Egyptaland', saudi_ball: 'Sádi-Arabía', iran_ball: 'Íran',
+        mongolia_ball: 'Mongólía', palau_ball: 'Palá', uae_ball: 'Emíratin', singapore_ball: 'Singapúr',
+        philippines_ball: 'Filippseyjar', finland_ball: 'Finnland',
+        taiwan_ball: 'Taívan', norway_ball: 'Noregur', iceland_ball: 'Ísland', netherlands_ball: 'Holland', belgium_ball: 'Belgía'
+      },
+      dirs: { up: 'norður (upp)', down: 'suður (niður)', left: 'vestur (vinstri)', right: 'austur (hægri)' },
+      corridorFmt: 'gangurinn nærri {r}',
+      tpl: {
+        caller_body: 'Ég fann {p} á gólfinu í {loc}!',
+        caller_emergency: 'Hlustið öll! Ég ýtti á neyðarhnappinn!',
+        saw_kill: 'Neyð! Ég sá {p} ráðast á í {r}!!',
+        saw_vent: 'Ég sá {p} fara niður um lúguna í {r}!!',
+        saw_flee: 'Ég sá {p} hlaupa burt frá {r}!',
+        saw_flee_to: 'Ég mætti {p} hlaupandi í átt að {r}!',
+        saw_heading_to: 'Ég sá {p} ganga í átt að {r}.',
+        saw_at: 'Ég sá {p} í {r}!',
+        saw_visual: '{p} vann sýnilegt verkefni í {r}, hreinn! 〇',
+        saw_dir_flee: 'Ég sá {p} flýja í áttina {d}!',
+        saw_dir_go: 'Ég sá {p} ganga í áttina {d}.',
+        contradiction: 'Bíddu! {p} segir {r}, en {w} sá hann í {r2}!',
+        vouch_visual: '{p} sýndi verkefnið í {r}, traustur! 〇',
+        vouch_partner: '{p} var með mér í {r}, í lagi! 〇',
+        vouch_same_room: 'Já, ég sá {p} líka í {r}!',
+        vouch_route: 'Já! Ég mætti {p} í {r}, leiðin passar!',
+        vouch_defend: 'Bíddu! {p} var með mér í {r}, ekki hann!',
+        vouch_thanks: 'Takk fyrir! Ég var bara í verkefnum!',
+        alibi: 'Ég var að vinna verkefni í {r}!',
+        alibi_move: 'Ég fór frá {r} til {r2}!',
+        alibi_with: 'Ég var með {p} í {r}.',
+        alibi_alone: 'Ég var aleinn í {r}.',
+        alibi_forget: 'Held ég hafi verið í {r}... ekki viss!',
+        alibi_saw_person: 'Ég sá {p} þar.',
+        alibi_saw_none: 'Ég sá engan í {r}.',
+        alibi_route: 'Ég gekk í gegnum {r} til {r2}!',
+        claim_innocent: 'Ég er saklaus! Vann verkefni í {r}!',
+        claim_not_with: 'Nei! Ég var ekki með {p}!',
+        deny: 'Rangt! Ég var í alvöru í {r}!',
+        deny_flee: 'Ég flúði ekki! Flýtti mér bara í {r}!',
+        deny_vent: 'Ekki satt! Ég fór ekki í lúguna! Var í {r}!',
+        deny_room: 'Ég var ekki í {r}! Sat í {r2}!',
+        deny_pass_through: 'Ég gekk bara í gegnum {r} til {r2}!',
+        frame: '{p} hegðaði sér grunsamlega nærri {r}!',
+        claim_suspect: 'Mér finnst {p} grunsamlegur! ✕',
+        claim_lying: '{p} stangast á við sjálfan sig! Lýgur hann?',
+        claim_saw_vent: 'Ég sá {p} í lúgunni eða ráðast á!!',
+        claim_defend: 'Ég held að {p} sé saklaus! Ekki kjósa strax!',
+        ask_where: '{p}, hvar varst þú?',
+        ask_with: '{p}, með hverjum varst þú?',
+        ask_saw: '{p}, hvern sást þú?',
+        ask_evidence: 'Bíddu, hvar eru sannanir gegn {p}?',
+        ask_body_room: 'Var {p} í {r} nærri líkinu?! Hvað gerðir þú?',
+        corroborate_body: 'Ég sá {p} líka í {r} nærri líkinu! Grunsamlegt!',
+        corroborate_safe: 'Ég sá {p} í {r}, langt í burtu.',
+        corroborate_flee: 'Satt! {p} hljóp inn í {r}!!',
+        corroborate_dir_flee: 'Já! Sá {p} í {r} í áttina {d}!!',
+        corroborate_dir_go: 'Já, sá líka {p} í {r} í áttina {d}!',
+        counter_witness: 'Bíddu! {p} var í {r} á þeim tíma!',
+        counter_dir: 'Bíddu! {p} var hinum megin í {r}!',
+        counter_visual: 'Bíddu! {p} var í {r}, en vann ekkert!',
+        counter_vouch: 'Nei, ég hef sannanir gegn {p}!',
+        note_dir_flee: 'Skil! Sá einhver {p} í áttina {d}?',
+        note_dir_go: 'Allt í lagi, {p} fór í áttina {d}.',
+        note_flee_to: 'Skil! Sá einhver {p} hlaupa til {r}?',
+        note_heading_to: 'Allt í lagi, {p} fór til {r}. Kíkjum!',
+        agree_suspect: 'Já, ég gruna {p} líka! Kjósum við?',
+        skip_suggest: 'Engar sannanir enn, sleppum þessari umferð!',
+        agree_skip: 'Sammála, of lítið af sönnunum. Sleppum!',
+        disagree_skip: 'Nei, {p} er of grunsamlegur! Kjósum!'
+      }
+    }),
+
+    nl: makePack('nl-NL', 'nl-NL', {
+      rooms: {
+        upper_engine: 'Bovenmotor', medbay: 'Ziekenboeg', cafeteria: 'Kantine', weapons: 'Wapenkamer',
+        reactor: 'Reactor', security: 'Beveiliging', electrical: 'Elektra', admin: 'Administratie',
+        o2: 'Zuurstof', navigation: 'Navigatie', storage: 'Opslag', shields: 'Schilden'
+      },
+      countries: {
+        poland: 'Polen', japan: 'Japan', usa: 'VS', uk: 'VK', france: 'Frankrijk',
+        germany: 'Duitsland', italy: 'Italië', sweden: 'Zweden', spain: 'Spanje',
+        brazil_ball: 'Brazilië', swiss_ball: 'Zwitserland', korea_ball: 'Zuid-Korea',
+        greece_ball: 'Griekenland', turkey_ball: 'Turkije', argentina_ball: 'Argentinië', portugal: 'Portugal',
+        china_ball: 'China', russia: 'Rusland', north_korea: 'Noord-Korea',
+        mexico_ball: 'Mexico', canada_ball: 'Canada',
+        egypt_ball: 'Egypte', saudi_ball: 'Saoedi-Arabië', iran_ball: 'Iran',
+        mongolia_ball: 'Mongolië', palau_ball: 'Palau', uae_ball: 'VAE', singapore_ball: 'Singapore',
+        philippines_ball: 'Filipijnen', finland_ball: 'Finland',
+        taiwan_ball: 'Taiwan', norway_ball: 'Noorwegen', iceland_ball: 'IJsland', netherlands_ball: 'Nederland', belgium_ball: 'België'
+      },
+      dirs: { up: 'noord (boven)', down: 'zuid (beneden)', left: 'west (links)', right: 'oost (rechts)' },
+      corridorFmt: 'de gang bij {r}',
+      tpl: {
+        caller_body: 'Ik vond {p} op de grond in {loc}!',
+        caller_emergency: 'Luister allemaal! Ik heb op de noodknop gedrukt!',
+        saw_kill: 'Alarm! Ik zag {p} aanvallen in {r}!!',
+        saw_vent: 'Ik zag {p} het luik ingaan in {r}!!',
+        saw_flee: 'Ik zag {p} wegrennen uit {r}!',
+        saw_flee_to: 'Ik kwam {p} tegen terwijl hij naar {r} rende!',
+        saw_heading_to: 'Ik zag {p} richting {r} lopen.',
+        saw_at: 'Ik zag {p} in {r}!',
+        saw_visual: '{p} deed een zichtbare taak in {r}, veilig! 〇',
+        saw_dir_flee: 'Ik zag {p} wegrennen richting {d}!',
+        saw_dir_go: 'Ik zag {p} richting {d} gaan.',
+        contradiction: 'Wacht even! {p} zegt {r}, maar {w} zag hem in {r2}!',
+        vouch_visual: '{p} liet de taak zien in {r}, betrouwbaar! 〇',
+        vouch_partner: '{p} was samen met mij in {r}, goed! 〇',
+        vouch_same_room: 'Ja, ik zag {p} ook in {r}!',
+        vouch_route: 'Ja! Ik kwam {p} tegen in {r}, de route klopt!',
+        vouch_defend: 'Wacht! {p} was met mij in {r}, hij niet!',
+        vouch_thanks: 'Bedankt! Ik deed gewoon mijn taken!',
+        alibi: 'Ik was taken aan het doen in {r}!',
+        alibi_move: 'Ik ging van {r} naar {r2}!',
+        alibi_with: 'Ik was met {p} in {r}.',
+        alibi_alone: 'Ik was helemaal alleen in {r}.',
+        alibi_forget: 'Volgens mij was ik in {r}... niet zeker!',
+        alibi_saw_person: 'Ik zag {p} daar.',
+        alibi_saw_none: 'Ik zag niemand in {r}.',
+        alibi_route: 'Ik liep via {r} naar {r2}!',
+        claim_innocent: 'Ik ben onschuldig! Werkte in {r}!',
+        claim_not_with: 'Nee! Ik was niet bij {p}!',
+        deny: 'Niet waar! Ik was echt in {r}!',
+        deny_flee: 'Ik rende niet weg! Ik haastte me naar {r}!',
+        deny_vent: 'Onzin! Ik ging niet door het luik! Ik was in {r}!',
+        deny_room: 'Ik was niet in {r}! Ik bleef in {r2}!',
+        deny_pass_through: 'Ik liep alleen via {r} naar {r2}!',
+        frame: '{p} gedroeg zich verdacht dicht bij {r}!',
+        claim_suspect: 'Ik vind {p} verdacht! ✕',
+        claim_lying: '{p} spreekt zichzelf tegen! Lieg je?',
+        claim_saw_vent: 'Ik zag {p} in het luik of aanvallen!!',
+        claim_defend: 'Volgens mij is {p} veilig! Nog niet stemmen!',
+        ask_where: '{p}, waar was je?',
+        ask_with: '{p}, met wie was je?',
+        ask_saw: '{p}, wie heb je gezien?',
+        ask_evidence: 'Wacht, waar is het bewijs tegen {p}?',
+        ask_body_room: 'Was {p} in {r} bij het lichaam?! Wat deed je?',
+        corroborate_body: 'Ik zag {p} ook in {r} bij het lichaam! Verdacht!',
+        corroborate_safe: 'Ik zag {p} in {r}, ver weg.',
+        corroborate_flee: 'Klopt! {p} rende {r} binnen!!',
+        corroborate_dir_flee: 'Ja! Zag {p} in {r} richting {d}!!',
+        corroborate_dir_go: 'Ja, zag {p} ook in {r} richting {d}!',
+        counter_witness: 'Wacht! {p} was toen in {r}!',
+        counter_dir: 'Wacht! {p} zat aan de andere kant van {r}!',
+        counter_visual: 'Wacht! {p} was in {r}, maar deed geen taak!',
+        counter_vouch: 'Nee, ik heb bewijs tegen {p}!',
+        note_dir_flee: 'Begrepen! Heeft iemand {p} gezien richting {d}?',
+        note_dir_go: 'Goed, {p} ging richting {d}.',
+        note_flee_to: 'Begrepen! Heeft iemand {p} zien rennen naar {r}?',
+        note_heading_to: 'Goed, {p} liep naar {r}. Even checken!',
+        agree_suspect: 'Ja, ik verdenk {p} ook! Stemmen?',
+        skip_suggest: 'Nog geen bewijs, laten we overslaan!',
+        agree_skip: 'Eens, te weinig bewijs. Overslaan maar!',
+        disagree_skip: 'Nee, {p} is te verdacht! Stemmen!'
+      }
+    }),
+
+    fy: makePack('fy-NL', 'nl-NL', {
+      rooms: {
+        upper_engine: 'Boppe-motor', medbay: 'Sikekeamer', cafeteria: 'Ytseal', weapons: 'Wapenskeamer',
+        reactor: 'Reaktor', security: 'Befeiliging', electrical: 'Elektrisiteit', admin: 'Administraasje',
+        o2: 'Soerstof', navigation: 'Navigaasje', storage: 'Opslach', shields: 'Skylden'
+      },
+      countries: {
+        poland: 'Poalen', japan: 'Japan', usa: 'FS', uk: 'Grut-Brittanje', france: 'Frankryk',
+        germany: 'Dútslân', italy: 'Itaalje', sweden: 'Sweden', spain: 'Spanje',
+        brazil_ball: 'Brazylje', swiss_ball: 'Switserlân', korea_ball: 'Súd-Korea',
+        greece_ball: 'Grikelân', turkey_ball: 'Turkije', argentina_ball: 'Argentynje', portugal: 'Portugal',
+        china_ball: 'Sina', russia: 'Ruslân', north_korea: 'Noard-Korea',
+        mexico_ball: 'Meksiko', canada_ball: 'Kanada',
+        egypt_ball: 'Egypte', saudi_ball: 'Saûdy-Araabje', iran_ball: 'Iran',
+        mongolia_ball: 'Mongoalje', palau_ball: 'Palau', uae_ball: 'FAE', singapore_ball: 'Singapore',
+        philippines_ball: 'Filipinen', finland_ball: 'Finlân',
+        taiwan_ball: 'Taiwan', norway_ball: 'Noarwegen', iceland_ball: 'Yslân', netherlands_ball: 'Nederlân', belgium_ball: 'Belgje'
+      },
+      dirs: { up: 'noard (boppe)', down: 'súd (ûnder)', left: 'west (lofts)', right: 'east (rjochts)' },
+      corridorFmt: 'de gong tichtby {r}',
+      tpl: {
+        caller_body: 'Ik fûn {p} del yn {loc}!',
+        caller_emergency: 'Harkje allegear! Ik haw op de needknop drukt!',
+        saw_kill: 'Alarm! Ik seach dat {p} oanfoel yn {r}!!',
+        saw_vent: 'Ik seach dat {p} troch it lûk gie yn {r}!!',
+        saw_flee: 'Ik seach {p} fuortdraven út {r}!',
+        saw_flee_to: 'Ik kaam {p} tsjin, hy draafde nei {r}!',
+        saw_heading_to: 'Ik seach {p} rinnen nei {r}.',
+        saw_at: 'Ik seach {p} yn {r}!',
+        saw_visual: '{p} die in sichtbere taak yn {r}, feilich! 〇',
+        saw_dir_flee: 'Ik seach {p} útnaaien nei {d}!',
+        saw_dir_go: 'Ik seach {p} gean nei {d}.',
+        contradiction: 'Wachtsje! {p} seit {r}, mar {w} seach him yn {r2}!',
+        vouch_visual: '{p} liet de taak sjen yn {r}, betrouber! 〇',
+        vouch_partner: '{p} wie mei my yn {r}, goed! 〇',
+        vouch_same_room: 'Ja, ik seach {p} ek yn {r}!',
+        vouch_route: 'Ja! Ik trof {p} yn {r}, de rûte kloppet!',
+        vouch_defend: 'Wachtsje! {p} wie by my yn {r}, hy net!',
+        vouch_thanks: 'Tige tank! Ik die gewoan myn taken!',
+        alibi: 'Ik wie dwaande mei taken yn {r}!',
+        alibi_move: 'Ik gie fan {r} nei {r2}!',
+        alibi_with: 'Ik wie tegearre mei {p} yn {r}.',
+        alibi_alone: 'Ik wie allinne yn {r}, gjin oar.',
+        alibi_forget: 'Ik tink dat ik yn {r} wie... net wis!',
+        alibi_saw_person: 'Ik seach {p} dêr.',
+        alibi_saw_none: 'Ik seach net ien yn {r}.',
+        alibi_route: 'Ik rûn fia {r} nei {r2}!',
+        claim_innocent: 'Ik bin ûnskuldich! Oan it wurk yn {r}!',
+        claim_not_with: 'Nee! Ik wie net mei {p}!',
+        deny: 'Net wier! Ik wie echt yn {r}!',
+        deny_flee: 'Ik naaide net út! Ik hie gewoan haast nei {r}!',
+        deny_vent: 'Gjin sprake fan! Ik gie net troch it lûk! Wie yn {r}!',
+        deny_room: 'Ik wie net yn {r}! Ik bleau yn {r2}!',
+        deny_pass_through: 'Ik gie allinne fia {r} nei {r2}!',
+        frame: '{p} die fertocht tichtby {r}!',
+        claim_suspect: 'Ik fyn {p} hiel fertocht! ✕',
+        claim_lying: '{p} sprekt himsels tsjin! Liicht er?',
+        claim_saw_vent: 'Ik seach {p} yn it lûk of oanfallen!!',
+        claim_defend: 'Neffens my is {p} skjin! Noch net stimme!',
+        ask_where: '{p}, wêr wiest do?',
+        ask_with: '{p}, mei wa wiest do?',
+        ask_saw: '{p}, wa hasto sjoen?',
+        ask_evidence: 'Wachtsje, wêr is it bewiis tsjin {p}?',
+        ask_body_room: 'Wie {p} yn {r} by it lyk?! Wat diest?',
+        corroborate_body: 'Ik seach {p} ek yn {r} by it lyk! Fertocht!',
+        corroborate_safe: 'Ik seach {p} yn {r}, fier fuort.',
+        corroborate_flee: 'Wier! {p} draafde {r} yn!!',
+        corroborate_dir_flee: 'Ja! Seach {p} yn {r} rjochting {d}!!',
+        corroborate_dir_go: 'Ja, seach {p} ek yn {r} rjochting {d}!',
+        counter_witness: 'Wachtsje! {p} wie doe yn {r}!',
+        counter_dir: 'Wachtsje! {p} siet oan de oare kant fan {r}!',
+        counter_visual: 'Wachtsje! {p} wie yn {r}, mar die gjin taak!',
+        counter_vouch: 'Nee, ik haw bewiis tsjin {p}!',
+        note_dir_flee: 'Dúdlik! Hat immen {p} sjoen nei {d}?',
+        note_dir_go: 'Goed, {p} gie nei {d}.',
+        note_flee_to: 'Dúdlik! Hat immen {p} draven sjoen nei {r}?',
+        note_heading_to: 'Goed, {p} rûn nei {r}. Lit ús sjen!',
+        agree_suspect: 'Ja, ik fertink {p} ek! Sille wy stimme?',
+        skip_suggest: 'Noch gjin bewiis, lit ús oerslaan!',
+        agree_skip: 'Iens, te min bewiis. Oerslaan!',
+        disagree_skip: 'Nee, {p} is te fertocht! Stimme!'
+      }
+    }),
+
+    nds: makePack('nds-NL', 'nl-NL', {
+      rooms: {
+        upper_engine: 'Boavenmotor', medbay: 'Zeeknkamer', cafeteria: 'Eetzaal', weapons: 'Wapenkamer',
+        reactor: 'Reakter', security: 'Waak', electrical: 'Stroom', admin: 'Kantoor',
+        o2: 'Zuurstof', navigation: 'Stuurhutte', storage: 'Schure', shields: 'Schilden'
+      },
+      countries: {
+        poland: 'Pooln', japan: 'Japan', usa: 'VS', uk: 'Brittannië', france: 'Frankriek',
+        germany: 'Duutslaand', italy: 'Italië', sweden: 'Zwedn', spain: 'Spanje',
+        brazil_ball: 'Brazilië', swiss_ball: 'Zwitserlaand', korea_ball: 'Zuud-Korea',
+        greece_ball: 'Greeknlaand', turkey_ball: 'Turkieje', argentina_ball: 'Argentinië', portugal: 'Portugal',
+        china_ball: 'China', russia: 'Ruslaand', north_korea: 'Noord-Korea',
+        mexico_ball: 'Mexiko', canada_ball: 'Kanada',
+        egypt_ball: 'Egypte', saudi_ball: 'Saoedi-Arabië', iran_ball: 'Iran',
+        mongolia_ball: 'Mongolië', palau_ball: 'Palau', uae_ball: 'Emiraatn', singapore_ball: 'Singapore',
+        philippines_ball: 'Filipienn', finland_ball: 'Finlaand',
+        taiwan_ball: 'Taiwan', norway_ball: 'Noorweegn', iceland_ball: 'Ieslaand', netherlands_ball: 'Nederlaand', belgium_ball: 'België'
+      },
+      dirs: { up: 'noorden (boaven)', down: 'zuden (oonder)', left: 'westen (links)', right: 'oosten (rechts)' },
+      corridorFmt: 'den gaank biej {r}',
+      tpl: {
+        caller_body: 'Ik von {p} plat in {loc}!',
+        caller_emergency: 'Heurt allemoal! Ik heb de noodknop indrukt!',
+        saw_kill: 'Alarm! Ik zag {p} toohauwn in {r}!!',
+        saw_vent: 'Ik zag {p} et luuk inkruupn in {r}!!',
+        saw_flee: 'Ik zag {p} votloopn uut {r}!',
+        saw_flee_to: 'Ik kwam {p} teegn, hee leup noar {r}!',
+        saw_heading_to: 'Ik zag {p} goan noar {r}.',
+        saw_at: 'Ik zag {p} biej {r}!',
+        saw_visual: '{p} deu zichtboar wärk in {r}, good! 〇',
+        saw_dir_flee: 'Ik zag {p} vortloopn noar {d}!',
+        saw_dir_go: 'Ik zag {p} goan noar {d}.',
+        contradiction: 'Ho ins! {p} zeg {r}, mear {w} zag hum in {r2}!',
+        vouch_visual: '{p} leut et wärk zeen in {r}, te vertrouwn! 〇',
+        vouch_partner: '{p} was met miej in {r}, best! 〇',
+        vouch_same_room: 'Joa, ik heb {p} ok in {r} zeen!',
+        vouch_route: 'Joa! Ik trof {p} in {r}, den weg klopt!',
+        vouch_defend: 'Ho ins! {p} zat met miej in {r}, hee neet!',
+        vouch_thanks: 'Groten daank! Ik deu allennig mien klussen!',
+        alibi: 'Ik was an et wärk in {r}!',
+        alibi_move: 'Ik gung van {r} noar {r2}!',
+        alibi_with: 'Ik was bie {p} in {r}.',
+        alibi_alone: 'Ik was allene in {r}, ginnen aander.',
+        alibi_forget: 'Meen ik zat in {r}... weet neet zeker!',
+        alibi_saw_person: 'Ik zag {p} doar.',
+        alibi_saw_none: 'Ik zag gin meansk in {r}.',
+        alibi_route: 'Ik leup oaver {r} noar {r2}!',
+        claim_innocent: 'Ik bin good! Heb wärkt in {r}!',
+        claim_not_with: 'Nee! Ik was neet bie {p}!',
+        deny: 'Neet woar! Ik zat echt in {r}!',
+        deny_flee: 'Ik leup neet vot! Heb miej haast noar {r}!',
+        deny_vent: 'Kul! Ik gung neet deur et luuk! Zat in {r}!',
+        deny_room: 'Ik kwam neet in {r}! Bleef in {r2}!',
+        deny_pass_through: 'Ik leup allennig deur {r} noar {r2}!',
+        frame: '{p} deu hellig verdacht kort biej {r}!',
+        claim_suspect: 'Miej dunkt {p} verdacht! ✕',
+        claim_lying: '{p} löp zichzelf dwars! Lög hee?',
+        claim_saw_vent: 'Ik zag {p} in et luuk of an et slaan!!',
+        claim_defend: 'Miej dunkt {p} is veilig! Nog neet stemmen!',
+        ask_where: '{p}, woar wazzen ie?',
+        ask_with: '{p}, met wee wazzen ie?',
+        ask_saw: '{p}, wee hest zeen?',
+        ask_evidence: 'Ho ins, woar is et bewies teegn {p}?',
+        ask_body_room: 'Zat {p} in {r} biej den doon?! Wat deu ie?',
+        corroborate_body: 'Ik zag {p} ok in {r} kort biej den doon! Verdacht!',
+        corroborate_safe: 'Ik zag {p} in {r}, wied vot.',
+        corroborate_flee: 'Klopt! {p} vloog {r} in!!',
+        corroborate_dir_flee: 'Joa! Zag {p} in {r} noar {d}!!',
+        corroborate_dir_go: 'Joa, zag {p} ok in {r} noar {d}!',
+        counter_witness: 'Ho ins! {p} was toon in {r}!',
+        counter_dir: 'Ho ins! {p} zat an de aandere kaante in {r}!',
+        counter_visual: 'Ho ins! {p} zat in {r}, mear deu ginnen klus!',
+        counter_vouch: 'Nee, ik heb bewies teegn {p}!',
+        note_dir_flee: 'Begreepn! Hef ene {p} zeen noar {d}?',
+        note_dir_go: 'Good dan, {p} gung noar {d}.',
+        note_flee_to: 'Begreepn! Hef ene {p} loopn zeen noar {r}?',
+        note_heading_to: 'Good dan, {p} trok noar {r}. Loats kiekn!',
+        agree_suspect: 'Joa, ik verdenk {p} ok! Zöw stemmen?',
+        skip_suggest: 'Nog gin bewies, loats oaversloan!',
+        agree_skip: 'Goed, to weinig bewies. Oaversloan!',
+        disagree_skip: 'Nee, {p} is völs te verdacht! Stemmen!'
       }
     })
   };
